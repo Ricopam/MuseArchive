@@ -223,5 +223,14 @@
   "license": "cc0",
   "source": "drawing",
   "url": ""
+ },
+ {
+  "slot": "cover-bluray",
+  "file": "assets/photos/cover-bluray.jpg",
+  "title": "자체 제작 추상 그림(Blu-ray 묶음 대표)",
+  "author": "MuseArchive 시안",
+  "license": "cc0",
+  "source": "drawing",
+  "url": ""
  }
 ]

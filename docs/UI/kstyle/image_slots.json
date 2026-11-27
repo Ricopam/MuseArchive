@@ -289,5 +289,15 @@
   "ratio": "1:1",
   "kind": "drawing",
   "queries": []
+ },
+ {
+  "slot": "cover-bluray",
+  "screens": [
+   "categories"
+  ],
+  "what": "Blu-ray 묶음 대표 추상 그림(시안용)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
  }
 ]

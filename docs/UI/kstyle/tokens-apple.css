@@ -1,0 +1,107 @@
+/* 애플 감성 테마 — Spotify 시드 토큰을 Apple HIG 기준으로 조정한 비교용 변형
+   근거: HIG Typography(기본 글자 크기 표), Color(grouped background·label 위계), Materials(바 영역만 반투명), Motion(짧고 끌 수 있게)
+   SF Pro는 Apple 플랫폼 전용 라이선스라 Android에서는 Pretendard로 크기·행간·굵기 체계만 맞춘다. */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+
+:root {
+  /* 색 — 무채색 grouped 배경 위계, 브랜드는 행동에만 */
+  --c-bg: #F2F2F7;
+  --c-surface: #FFFFFF;
+  --c-line: #F2F2F7;
+  --c-text-1: #1C1C1E;
+  --c-text-2: #636366;
+  --c-text-3: #636366;
+  --c-brand: #12833A;
+  --c-on-brand: #FFFFFF;
+  --c-brand-line: #12833A;
+  --c-brand-text: #0F7333;
+  --c-brand-tint: #E8F3EC;
+  --c-brand-tint-text: #0F7333;
+  --c-danger: #D70015;
+  --c-danger-tint: #FDECEE;
+  --c-danger-tint-text: #C40013;
+
+  --c-accent: #0F7333;
+  --c-accent-text: #0F7333;
+
+  --c-success: #0C7A4A; --c-success-tint: #E7F4EE; --c-success-tint-text: #0A6E43;
+  --c-warning: #946200; --c-warning-tint: #FBF4E3; --c-warning-tint-text: #8A5B00;
+  --c-info: #0A63D1; --c-info-tint: #E8F0FB; --c-info-tint-text: #095BC0;
+
+  --c-brand-pressed: #0F7333;
+  --c-focus: #0A63D1;
+  --c-line-strong: #C6C6C8;
+  --c-text-disabled: #8E8E93;
+  --c-disabled-bg: #E5E5EA;
+  --c-overlay: rgba(28, 28, 30, .40);
+  /* 그림자 — 짧은 접촉 그림자 + 넓고 옅은 확산 그림자 두 겹 */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 14px rgba(0, 0, 0, .06);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, .08), 0 14px 36px rgba(0, 0, 0, .14);
+
+  /* 타이포 — HIG 기본 크기(Large Title 34·Title2 22·Body 17·Subhead 15·Footnote 13), 가는 굵기 금지 */
+  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  --tracking: -0.015em;
+  --fs-title: 34px; --fw-title: 700; --lh-title: 1.21;
+  --fs-h2: 22px; --fw-h2: 700; --lh-h2: 1.27;
+  --fs-body: 17px; --fw-body: 400; --lh-body: 1.41;
+  --fs-strong: 17px; --fw-strong: 600; --lh-strong: 1.35;
+  --fs-sub: 15px; --fw-sub: 400; --lh-sub: 1.33;
+  --fs-caption: 13px; --fw-caption: 400; --lh-caption: 1.38;
+
+  /* 여백 — 화면 가장자리 16, 묶음 안쪽 16 */
+  --page-x: 16px;
+  --block-pad: 16px;
+  --block-gap: 20px;
+  --row-py: 12px;
+  --stack-s: 8px;
+  --stack-m: 16px;
+  --stack-l: 28px;
+
+  /* 모양 */
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 14px;
+  --r-pill: 999px;
+
+  --h-appbar: 52px; --h-btn: 50px; --h-btn-s: 44px; --h-tab: 60px; --h-row: 52px; --icon: 24px;
+}
+
+.text-large {
+  --fs-title: 34px; --fw-title: 700; --lh-title: 1.21;
+  --fs-h2: 24px; --fw-h2: 700; --lh-h2: 1.27;
+  --fs-body: 19px; --fw-body: 400; --lh-body: 1.41;
+  --fs-strong: 19px; --fw-strong: 600; --lh-strong: 1.35;
+  --fs-sub: 17px; --fw-sub: 400; --lh-sub: 1.33;
+  --fs-caption: 15px; --fw-caption: 400; --lh-caption: 1.38;
+}
+
+/* 부품 규칙은 components.css보다 먼저 읽혀 :root 접두로 우선순위를 올린다 */
+/* 버튼 — 짙은 브랜드로 흰 글자 4.5:1 이상, Apple 큰 버튼처럼 17px/600 */
+:root .btn.primary { font-size: 17px; font-weight: 600; }
+
+/* 재질 — 내비게이션 층(앱바·탭바)만 반투명 흐림, 콘텐츠 층에는 쓰지 않는다 */
+:root .appbar, :root .tabbar {
+  background: rgba(255, 255, 255, .80);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+:root .tabbar { border-top: .5px solid var(--c-line-strong); }
+
+/* 목록 — 아이콘 너비만큼 들여 쓴 0.5px 구분선 */
+:root .block.is-list .row + .row { border-top: .5px solid var(--c-line-strong); }
+
+/* 앨범 커버 — 둥근 모서리 + 접촉 그림자로 실물 음반처럼 */
+:root .p-card .photo, :root .block > .photo, :root .thumb, :root .row-art { border-radius: var(--r-s); overflow: hidden; box-shadow: var(--shadow-1); }
+
+/* 누름 피드백 — 짧고 즉시 되돌아오게(HIG Motion: 짧고 정확하게) */
+:root .p-card, :root .row, :root .btn, :root .chip, :root .seg-item, :root .s-circle { transition: transform .12s ease-out, opacity .12s ease-out; }
+:root .p-card:active, :root .row:active, :root .s-circle:active { transform: scale(.97); opacity: .85; }
+:root .btn:active, :root .chip:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+:root .p-card, :root .row, :root .btn, :root .chip, :root .seg-item, :root .s-circle { transition: none; }
+:root .p-card:active, :root .row:active, :root .s-circle:active, :root .btn:active, :root .chip:active { transform: none; }
+}
+
+/* 큰 제목 — 위 여백을 줄이고 제목과 보조 줄 간격을 좁힌다 */
+:root .hero { padding-top: var(--stack-m); padding-bottom: var(--stack-s); gap: 4px; }
+:root .search { margin-bottom: 12px; }

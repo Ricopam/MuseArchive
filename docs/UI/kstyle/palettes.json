@@ -28,6 +28,16 @@
    "why": [
     "성격(차분)"
    ]
+  },
+  {
+   "slug": "apple",
+   "name": "애플 감성",
+   "brand": "#12833A",
+   "source": "Spotify 시드를 Apple HIG 기준(글자 크기 표·grouped 배경·바 재질·짧은 누름 피드백)으로 조정",
+   "why": [
+    "사용자 요청: 애플 같은 디테일",
+    "HIG Typography·Color·Materials·Motion 원문 기준"
+   ]
   }
  ]
 }

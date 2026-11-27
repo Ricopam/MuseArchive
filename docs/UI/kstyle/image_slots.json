@@ -225,5 +225,69 @@
   "ratio": "1:1",
   "kind": "drawing",
   "queries": []
+ },
+ {
+  "slot": "cover-a13",
+  "screens": [],
+  "what": "LEO-NiNE 추상 커버 그림(시안용)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "cover-a14",
+  "screens": [],
+  "what": "Editorial 추상 커버 그림(시안용)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "cover-a15",
+  "screens": [],
+  "what": "ANTENNA 추상 커버 그림(시안용)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "cover-a16",
+  "screens": [],
+  "what": "15 추상 커버 그림(시안용)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "cover-a17",
+  "screens": [],
+  "what": "LOVE ALL SERVE ALL 추상 커버 그림(시안용)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "cover-a18",
+  "screens": [],
+  "what": "THE GREATEST UNKNOWN 추상 커버 그림(시안용)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "cover-dvd",
+  "screens": [],
+  "what": "LIVE DVD 추상 커버 그림(시안용)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "single-undead",
+  "screens": [],
+  "what": "UNDEAD 추상 커버 그림(시안용)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
  }
 ]

@@ -4,14 +4,15 @@
 <link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script>
 </head>
 <body class="has-tab">
-<header class="appbar"><span></span><p class="appbar-title">보관함</p><a class="appbar-btn" href="add-album.html" aria-label="앨범 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></header>
+<header class="appbar"><a class="appbar-btn" href="home-select.html">선택</a><p class="appbar-title">보관함</p><a class="appbar-btn" href="add-album.html" aria-label="앨범 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></header>
 <main class="page">
   <header class="hero">
     <h1 class="title">보관함 128장</h1>
   </header>
-  <div class="seg" role="radiogroup"><button class="seg-item is-selected" role="radio" aria-checked="true">보관함</button><a class="seg-item" role="radio" aria-checked="false" href="home-select.html">위시리스트</a></div>
+  <div class="seg" role="radiogroup"><button class="seg-item is-selected" role="radio" aria-checked="true">보관함</button><a class="seg-item" role="radio" aria-checked="false" href="wishlist.html">위시리스트</a></div>
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="앨범·아티스트 찾기"></label>
   <div class="chips"><button class="chip is-selected">전체</button><button class="chip">LP</button><button class="chip">CD</button><button class="chip">DVD</button></div>
+  <div class="toolbar"><p class="toolbar-count">128장</p><button class="toolbar-btn" data-stay="정렬 시트가 열려요. 직접 순서를 고르면 끌어서 순서를 바꿔요">최신순<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
   <div class="product-grid" data-anchor>
     <a class="p-card" href="album-detail.html"><div class="photo is-1x1"><img src="../assets/photos/cover-a1.jpg" alt="YOASOBI THE BOOK CD 커버"></div><p class="p-brand">YOASOBI</p><p class="p-name">THE BOOK</p><p class="p-meta">CD · 2021 <span class="badge">묶음 후보</span></p></a>
     <a class="p-card" href="album-detail.html"><div class="photo is-1x1"><img src="../assets/photos/cover-a2.jpg" alt="YOASOBI THE BOOK LP 레코드"></div><p class="p-brand">YOASOBI</p><p class="p-name">THE BOOK</p><p class="p-meta">LP · 2021 <span class="badge">묶음 후보</span></p></a>

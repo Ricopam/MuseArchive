@@ -8,6 +8,7 @@
    "quote": "보관함·위시리스트에서 여러 앨범을 선택하는 모드를 제공한다.",
    "covered_by": [
     "home",
+    "wishlist",
     "home-select"
    ]
   },
@@ -81,7 +82,8 @@
    "name": "곡의 수록 앨범",
    "quote": "그 곡이 실린 앨범 목록을 보여 준다.",
    "covered_by": [
-    "song-albums"
+    "song-albums",
+    "song-albums-off"
    ]
   },
   {

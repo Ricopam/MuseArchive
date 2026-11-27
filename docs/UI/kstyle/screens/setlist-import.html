@@ -6,18 +6,18 @@
 <body>
 <header class="appbar"><a class="appbar-btn" data-back aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a><h1 class="appbar-title">새 공연</h1><span></span></header>
 <main class="page">
-  <section class="block is-list">
-    <div class="block-head"><h2 class="h2">곡 목록은 어떻게 채울까요</h2></div>
-    <a class="row" data-stay="setlist.fm 검색 결과가 이미 열려 있어요"><span class="row-art"><img src="../assets/fluent/clipboard.svg" alt=""></span><div class="row-main"><span class="badge is-danger">미설정</span><p class="row-title">setlist.fm에서 불러오기</p><p class="row-sub">아티스트와 날짜로 찾아요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
-    <p class="info"><span>API 키가 아직 없어요. <a class="block-link" href="settings.html">설정에서 키 넣기</a></span></p>
-    <a class="row" href="song-match.html"><span class="row-art"><img src="../assets/fluent/phone.svg" alt=""></span><div class="row-main"><p class="row-title">Spotify 플레이리스트 링크</p><p class="row-sub">공연 뒤 만든 목록을 가져와요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
-    <a class="row" data-stay="곡을 한 줄씩 적을 수 있어요"><span class="row-art"><img src="../assets/fluent/pin.svg" alt=""></span><div class="row-main"><p class="row-title">직접 입력</p><p class="row-sub">곡을 한 줄씩 적어요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
-  </section>
   <section class="block">
     <div class="block-head"><h2 class="h2">공연 정보</h2></div>
     <div class="field"><label class="label" for="n">공연 이름</label><input class="input" id="n" value="YOASOBI 도쿄 공연"></div>
+    <div class="field"><label class="label" for="ar">아티스트</label><input class="input" id="ar" value="YOASOBI"></div>
     <div class="field"><label class="label" for="d">날짜</label><input class="input" id="d" value="2026-04-05"></div>
     <div class="field"><label class="label" for="p">장소</label><input class="input" id="p" value="MUFG Stadium"></div>
+  </section>
+  <section class="block is-list">
+    <div class="block-head"><h2 class="h2">곡 목록 채우기</h2></div>
+    <a class="row" data-stay="setlist.fm 검색 결과가 이미 열려 있어요"><span class="row-art"><img src="../assets/fluent/clipboard.svg" alt=""></span><div class="row-main"><p class="row-title">setlist.fm에서 불러오기</p><p class="row-sub">아티스트와 날짜로 찾아요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" href="song-match.html"><span class="row-art"><img src="../assets/fluent/phone.svg" alt=""></span><div class="row-main"><p class="row-title">Spotify 플레이리스트 링크</p><p class="row-sub">공연 뒤 만든 목록을 가져와요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" data-stay="곡 입력 칸이 열려요. 다 적으면 곡 맞추기로 넘어가요"><span class="row-art"><img src="../assets/fluent/pin.svg" alt=""></span><div class="row-main"><p class="row-title">직접 입력</p><p class="row-sub">곡을 한 줄씩 적어요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
   </section>
 </main>
 <div class="dim"></div><div class="sheet" role="dialog" aria-label="setlist.fm 검색 결과">

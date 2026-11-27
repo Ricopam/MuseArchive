@@ -1,0 +1,301 @@
+{
+ "mode": "spec",
+ "items": [
+  {
+   "id": "S1",
+   "kind": "screen",
+   "name": "보관함·위시리스트 (일괄 선택 모드 포함)",
+   "quote": "보관함·위시리스트에서 여러 앨범을 선택하는 모드를 제공한다.",
+   "covered_by": [
+    "home",
+    "home-select"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "screen",
+   "name": "카테고리 (자동 묶음)",
+   "quote": "이미 저장된 장르·스타일·포맷·레이블·발매 연도로 앱이 자동으로 묶어 보여 준다.",
+   "covered_by": [
+    "categories"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "screen",
+   "name": "사용자 폴더",
+   "quote": "사용자가 이름을 붙인 폴더를 만들고 앨범을 넣거나 뺀다.",
+   "covered_by": [
+    "category-detail",
+    "folder-new"
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "screen",
+   "name": "공연 플레이리스트 목록",
+   "quote": "공연 플레이리스트 목록 | - | 플레이리스트 없음 + 만들기 버튼",
+   "covered_by": [
+    "concerts"
+   ]
+  },
+  {
+   "id": "S5",
+   "kind": "screen",
+   "name": "공연 플레이리스트 만들기·편집",
+   "quote": "공연 이름과 날짜를 붙인 플레이리스트를 만든다.",
+   "covered_by": [
+    "concert-new"
+   ]
+  },
+  {
+   "id": "S6",
+   "kind": "screen",
+   "name": "공연 플레이리스트 상세 (해금 표시)",
+   "quote": "플레이리스트마다 해금 진행도(예: 12/20곡)를 보여 준다.",
+   "covered_by": [
+    "concert-detail"
+   ]
+  },
+  {
+   "id": "S7",
+   "kind": "screen",
+   "name": "setlist.fm·Spotify 불러오기",
+   "quote": "setlist.fm 불러오기: 아티스트와 공연 날짜로 셋리스트를 찾아서 불러온다.",
+   "covered_by": [
+    "setlist-import"
+   ]
+  },
+  {
+   "id": "S8",
+   "kind": "screen",
+   "name": "곡 맞추기 (후보 확인)",
+   "quote": "앱이 내 앨범의 곡 중 후보를 제안하고, 사용자가 확인한 것만 연결한다.",
+   "covered_by": [
+    "song-match"
+   ]
+  },
+  {
+   "id": "S9",
+   "kind": "screen",
+   "name": "곡의 수록 앨범",
+   "quote": "그 곡이 실린 앨범 목록을 보여 준다.",
+   "covered_by": [
+    "song-albums"
+   ]
+  },
+  {
+   "id": "S10",
+   "kind": "screen",
+   "name": "같은 앨범 묶음 카드 펼침",
+   "quote": "누르면 각 판을 펼쳐 본다.",
+   "covered_by": [
+    "album-detail"
+   ]
+  },
+  {
+   "id": "S11",
+   "kind": "screen",
+   "name": "같은 앨범 묶기 제안",
+   "quote": "앱이 같아 보이는 앨범 후보를 찾아 \"묶을까요?\"라고 제안하고",
+   "covered_by": [
+    "group-suggest"
+   ]
+  },
+  {
+   "id": "S12",
+   "kind": "screen",
+   "name": "앨범 상세",
+   "quote": "앨범 상세, 추가·수정(자동 저장, API 검색, 바코드)",
+   "covered_by": [
+    "album-detail"
+   ]
+  },
+  {
+   "id": "S13",
+   "kind": "screen",
+   "name": "앨범 추가·수정 (자동 저장, API 검색, 바코드)",
+   "quote": "앨범 상세, 추가·수정(자동 저장, API 검색, 바코드)",
+   "covered_by": [
+    "add-album"
+   ]
+  },
+  {
+   "id": "S14",
+   "kind": "screen",
+   "name": "검색·보기 모드·정렬·순서 변경",
+   "quote": "보관함·위시리스트, 검색, 보기 모드, 정렬, 순서 변경",
+   "covered_by": [
+    "home"
+   ]
+  },
+  {
+   "id": "S15",
+   "kind": "screen",
+   "name": "모든 곡 / 아티스트 상세",
+   "quote": "모든 곡, 아티스트 상세, 설정(API 키, 백업·복원, 업데이트)",
+   "decision": "1차 시안 제외 — 기존 모든 곡·아티스트 상세 화면을 그대로 유지(새 구조와 관계 적음)"
+  },
+  {
+   "id": "S16",
+   "kind": "screen",
+   "name": "설정 (API 키, 백업·복원, 업데이트)",
+   "quote": "설정(API 키, 백업·복원, 업데이트)",
+   "covered_by": [
+    "settings"
+   ]
+  },
+  {
+   "id": "R1",
+   "kind": "rule",
+   "name": "일괄 삭제는 확인을 받는다",
+   "quote": "일괄 삭제는 확인을 받고, 실행 취소를 제공한다.",
+   "screen_hint": "S1",
+   "state_hint": "confirm",
+   "target": "home-select",
+   "state": "confirm"
+  },
+  {
+   "id": "R2",
+   "kind": "rule",
+   "name": "삭제 뒤 실행 취소",
+   "quote": "일괄 삭제는 확인을 받고, 실행 취소를 제공한다.",
+   "screen_hint": "S1",
+   "state_hint": "done",
+   "target": "home-select",
+   "state": "done"
+  },
+  {
+   "id": "R3",
+   "kind": "rule",
+   "name": "폴더를 지워도 앨범은 남는다",
+   "quote": "폴더를 지워도 앨범은 지워지지 않는다.",
+   "screen_hint": "S3",
+   "state_hint": "confirm",
+   "target": "category-detail",
+   "state": "confirm"
+  },
+  {
+   "id": "R4",
+   "kind": "rule",
+   "name": "폴더 저장 실패 + 재시도",
+   "quote": "저장 실패 + 재시도",
+   "screen_hint": "S3",
+   "state_hint": "error",
+   "target": "folder-new",
+   "state": "error"
+  },
+  {
+   "id": "R5",
+   "kind": "rule",
+   "name": "묶음 풀기",
+   "quote": "묶음을 풀 수 있어야 한다.",
+   "screen_hint": "S10",
+   "state_hint": "confirm",
+   "target": "album-detail",
+   "state": "confirm"
+  },
+  {
+   "id": "R6",
+   "kind": "rule",
+   "name": "API 키 미설정 시 설정 안내",
+   "quote": "API 키 미설정 시 설정 안내",
+   "screen_hint": "S7",
+   "state_hint": "policy",
+   "policy": "concert-new"
+  },
+  {
+   "id": "R7",
+   "kind": "rule",
+   "name": "네트워크·인증 오류 구분 + 재시도·설정 이동",
+   "quote": "네트워크·인증 오류 구분 + 재시도·설정 이동",
+   "screen_hint": "S7",
+   "state_hint": "error",
+   "target": "setlist-import",
+   "state": "error"
+  },
+  {
+   "id": "R8",
+   "kind": "rule",
+   "name": "결과 없음 + 직접 입력 안내",
+   "quote": "결과 없음 + 직접 입력 안내",
+   "screen_hint": "S7",
+   "state_hint": "error",
+   "policy": "setlist-import"
+  },
+  {
+   "id": "R9",
+   "kind": "rule",
+   "name": "외부 조회 실패 시 내 앨범만 표시 + 재시도",
+   "quote": "외부 조회 실패 시 내 앨범만 표시 + 재시도",
+   "screen_hint": "S9",
+   "state_hint": "error",
+   "policy": "song-albums"
+  },
+  {
+   "id": "R10",
+   "kind": "rule",
+   "name": "오프라인 시 외부 결과 비활성",
+   "quote": "오프라인 시 외부 결과 비활성",
+   "screen_hint": "S9",
+   "state_hint": "policy",
+   "policy": "song-albums"
+  },
+  {
+   "id": "R11",
+   "kind": "rule",
+   "name": "상태 바뀌는 순간 불 켜지는 연출 (감속 모션 시 생략)",
+   "quote": "상태가 바뀌는 순간 불이 켜지는 듯한 연출을 보여 준다.",
+   "screen_hint": "S6",
+   "state_hint": "done",
+   "policy": "concert-done"
+  }
+ ],
+ "objects": [
+  {
+   "id": "O1",
+   "name": "공연 플레이리스트",
+   "quote": "공연 이름과 날짜를 붙인 플레이리스트를 만든다.",
+   "create": "concert-new",
+   "view": "concert-detail",
+   "edit": "concert-new",
+   "after": "concert-done"
+  },
+  {
+   "id": "O2",
+   "name": "사용자 폴더",
+   "quote": "사용자가 이름을 붙인 폴더를 만들고 앨범을 넣거나 뺀다.",
+   "create": "folder-new",
+   "view": "category-detail",
+   "edit": "category-detail",
+   "after": "folder-new--done"
+  },
+  {
+   "id": "O3",
+   "name": "같은 앨범 묶음",
+   "quote": "같은 앨범의 여러 판을 카드 한 장으로 묶는다.",
+   "create": "group-suggest",
+   "view": "album-detail",
+   "edit": "album-detail",
+   "after": "group-suggest--done"
+  },
+  {
+   "id": "O4",
+   "name": "앨범",
+   "quote": "앨범 상세, 추가·수정(자동 저장, API 검색, 바코드)",
+   "create": "add-album",
+   "view": "album-detail",
+   "edit": "add-album",
+   "after": "add-album--done"
+  },
+  {
+   "id": "O5",
+   "name": "곡-앨범 연결",
+   "quote": "연결 결과는 저장해 다시 묻지 않는다.",
+   "create": "song-match",
+   "view": "song-albums",
+   "edit": "song-match",
+   "after": "concert-done"
+  }
+ ]
+}

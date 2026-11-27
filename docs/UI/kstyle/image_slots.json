@@ -1,0 +1,229 @@
+[
+ {
+  "slot": "cover-a1",
+  "screens": [
+   "home",
+   "home-select",
+   "album-detail",
+   "song-albums",
+   "group-suggest",
+   "category-detail"
+  ],
+  "what": "YOASOBI THE BOOK CD 앨범 커버 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "YOASOBI THE BOOK CD",
+   "YOASOBI THE BOOK album cover"
+  ]
+ },
+ {
+  "slot": "cover-a2",
+  "screens": [
+   "album-detail",
+   "group-suggest",
+   "category-detail",
+   "home"
+  ],
+  "what": "YOASOBI THE BOOK LP 바이닐 레코드 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "YOASOBI THE BOOK vinyl LP",
+   "YOASOBI THE BOOK レコード"
+  ]
+ },
+ {
+  "slot": "cover-a3",
+  "screens": [
+   "home",
+   "category-detail"
+  ],
+  "what": "King Gnu CEREMONY 앨범 커버 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "King Gnu CEREMONY album",
+   "King Gnu CEREMONY CD"
+  ]
+ },
+ {
+  "slot": "cover-a4",
+  "screens": [
+   "home"
+  ],
+  "what": "하츠네 미쿠 매지컬미라이 2024 앨범 커버 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "マジカルミライ 2024 OFFICIAL ALBUM",
+   "Magical Mirai 2024 album"
+  ]
+ },
+ {
+  "slot": "cover-a5",
+  "screens": [
+   "home"
+  ],
+  "what": "요네즈 켄시 STRAY SHEEP 앨범 커버 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "米津玄師 STRAY SHEEP",
+   "Kenshi Yonezu STRAY SHEEP album cover"
+  ]
+ },
+ {
+  "slot": "cover-a6",
+  "screens": [
+   "home-select",
+   "category-detail"
+  ],
+  "what": "요네즈 켄시 LOST CORNER 앨범 커버 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "米津玄師 LOST CORNER",
+   "Kenshi Yonezu LOST CORNER album"
+  ]
+ },
+ {
+  "slot": "cover-a7",
+  "screens": [
+   "home-select",
+   "song-albums",
+   "concert-detail"
+  ],
+  "what": "YOASOBI THE BOOK 3 앨범 커버 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "YOASOBI THE BOOK 3",
+   "YOASOBI THE BOOK 3 album cover"
+  ]
+ },
+ {
+  "slot": "cover-a8",
+  "screens": [
+   "home",
+   "category-detail"
+  ],
+  "what": "후지이 카제 HELP EVER HURT NEVER 앨범 커버 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "藤井風 HELP EVER HURT NEVER",
+   "Fujii Kaze HELP EVER HURT NEVER vinyl"
+  ]
+ },
+ {
+  "slot": "cover-a9",
+  "screens": [
+   "add-album"
+  ],
+  "what": "Ado 狂言 CD 앨범 커버 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "Ado 狂言 CD",
+   "Ado Kyogen album cover"
+  ]
+ },
+ {
+  "slot": "single-yoru",
+  "screens": [
+   "song-albums"
+  ],
+  "what": "YOASOBI 夜に駆ける 싱글 커버 (이미지 검색 실패로 추상 커버 그림으로 대체)",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": [
+   "YOASOBI 夜に駆ける",
+   "YOASOBI Yoru ni Kakeru single cover"
+  ]
+ },
+ {
+  "slot": "concert-c1",
+  "screens": [
+   "concerts",
+   "concert-detail",
+   "concert-done",
+   "concert-new"
+  ],
+  "what": "도쿄 대형 스타디움 콘서트 관객석과 무대 조명, 뒷모습",
+  "ratio": "16:9",
+  "kind": "photo",
+  "queries": [
+   "스타디움 콘서트 관객 무대 조명",
+   "stadium concert crowd stage lights tokyo"
+  ]
+ },
+ {
+  "slot": "concert-c2",
+  "screens": [
+   "concerts"
+  ],
+  "what": "보카로 라이브 공연장 무대와 파란 펜라이트 객석",
+  "ratio": "16:9",
+  "kind": "photo",
+  "queries": [
+   "콘서트 펜라이트 객석",
+   "concert hall glow sticks crowd blue"
+  ]
+ },
+ {
+  "slot": "cover-a10",
+  "screens": [
+   "home-select",
+   "home-select--done"
+  ],
+  "what": "Walpurgis 추상 커버 그림",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "cover-a11",
+  "screens": [
+   "home-select",
+   "home-select--done"
+  ],
+  "what": "ぐされ 추상 커버 그림",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "cover-a12",
+  "screens": [
+   "home-select",
+   "home-select--done"
+  ],
+  "what": "strobo 추상 커버 그림",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "cover-a7-dim",
+  "screens": [
+   "concert-detail",
+   "song-albums"
+  ],
+  "what": "THE BOOK 3 커버를 흐리게 만든 반쯤 켜짐 표시",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ },
+ {
+  "slot": "locked",
+  "screens": [
+   "concert-detail",
+   "song-albums"
+  ],
+  "what": "꺼진 곡 자리의 검은 레코드 그림",
+  "ratio": "1:1",
+  "kind": "drawing",
+  "queries": []
+ }
+]

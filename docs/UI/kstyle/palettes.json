@@ -1,0 +1,33 @@
+{
+ "default": "seed-spotify",
+ "options": [
+  {
+   "slug": "seed-spotify",
+   "name": "Spotify",
+   "brand": "#18AA4C",
+   "source": "브랜드 시드(https://www.spotify.com)",
+   "why": [
+    "라이브러리에 맞는 도메인이 없어 시드로 만듦",
+    "도메인(음악)"
+   ]
+  },
+  {
+   "slug": "seed-flo",
+   "name": "FLO",
+   "brand": "#3F3FFF",
+   "source": "브랜드 시드(https://www.music-flo.com)",
+   "why": [
+    "도메인(음악)"
+   ]
+  },
+  {
+   "slug": "seed-oliveyoung",
+   "name": "올리브영",
+   "brand": "#779F1D",
+   "source": "브랜드 시드(https://www.oliveyoung.co.kr)",
+   "why": [
+    "성격(차분)"
+   ]
+  }
+ ]
+}

@@ -408,7 +408,7 @@ button.row { width: 100%; text-align: left; }
 .photo.edition-other::after, .thumb.edition-other::after { border-color: var(--c-line-strong); }
 
 /* 스크롤 표시기 — iOS 기준(Flutter CupertinoScrollbar 기본값): 두께 3px, 가장자리·끝 여백 3px, 둥근 끝, 최소 길이 36px,
-   밝은 바탕 검정 35%·어두운 바탕 흰색 50%. 스크롤하는 동안만 보이고 멈춘 뒤 1.2초 지나 숨긴다(색은 palette.js가 넣는다).
+   밝은 바탕 검정 35%·어두운 바탕 흰색 50%. 스크롤하는 동안만 보이고 멈춘 뒤 1.2초 지나 숨긴다(색은 scrollbar.js가 넣는다).
    표준 scrollbar-color를 지정하면 ::-webkit-scrollbar가 무시되므로 둘을 @supports로 나눈다. */
 @supports selector(::-webkit-scrollbar) {
   ::-webkit-scrollbar { width: 9px; height: 9px; background: transparent; }

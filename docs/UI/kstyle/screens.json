@@ -317,6 +317,28 @@
    "over": "album-detail"
   },
   {
+   "id": "album-grouped",
+   "file": "screens/album-grouped.html",
+   "title": "THE BOOK · CD·LP 2장",
+   "group": "앨범 — 한 장을 본다",
+   "kind": "detail",
+   "archetype": "대상형",
+   "role": "everyone",
+   "purpose": "묶인 앨범의 판을 펼쳐 보고 판마다 수록곡을 바꿔 본다",
+   "policies": [
+    "판마다 구성과 판 종류를 글자로 보여 준다",
+    "LP 수록곡은 면(Side A·B·C·D)과 면 번호(A1·B1)로 나눈다",
+    "묶음 풀기는 확인을 받는다"
+   ],
+   "traits": {
+    "list_first_use": false,
+    "form": false,
+    "shares": false,
+    "large_list": false,
+    "long_task": false
+   }
+  },
+  {
    "id": "add-album",
    "title": "앨범 추가",
    "group": "앨범 — 한 장을 본다",
@@ -607,7 +629,7 @@
      "q": "같은 앨범을 몇 판 가졌나",
      "at": [
       "album-detail",
-      "group-suggest--done"
+      "album-grouped"
      ]
     }
    ],
@@ -618,7 +640,8 @@
     "home-select",
     "categories",
     "category-detail",
-    "album-detail"
+    "album-detail",
+    "album-grouped"
    ],
    "core": true
   },
@@ -691,7 +714,8 @@
   ],
   "4.3": [
    "album-detail",
-   "group-suggest"
+   "group-suggest",
+   "album-grouped"
   ],
   "4.4": [
    "concerts",
@@ -714,6 +738,13 @@
    "add-album",
    "album-detail",
    "settings"
+  ],
+  "4.7": [
+   "home",
+   "categories",
+   "album-detail",
+   "album-grouped",
+   "add-album"
   ]
  },
  "stage": "go",

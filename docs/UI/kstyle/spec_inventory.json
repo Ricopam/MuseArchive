@@ -92,7 +92,7 @@
    "name": "같은 앨범 묶음 카드 펼침",
    "quote": "누르면 각 판을 펼쳐 본다.",
    "covered_by": [
-    "album-detail"
+    "album-grouped"
    ]
   },
   {
@@ -277,8 +277,8 @@
    "name": "같은 앨범 묶음",
    "quote": "같은 앨범의 여러 판을 카드 한 장으로 묶는다.",
    "create": "group-suggest",
-   "view": "album-detail",
-   "edit": "album-detail",
+   "view": "album-grouped",
+   "edit": "album-grouped",
    "after": "group-suggest--done"
   },
   {

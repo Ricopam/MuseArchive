@@ -214,7 +214,8 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey('home-segment-collection')),
-          matching: find.text('위시리스트'),
+          // 세그먼트는 장수를 함께 보인다('위시리스트 14')
+          matching: find.textContaining('위시리스트'),
         ),
       );
       await settle(tester);
@@ -229,7 +230,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey('home-segment-wishlist')),
-          matching: find.text('보관함'),
+          matching: find.textContaining('보관함'),
         ),
       );
       await settle(tester);

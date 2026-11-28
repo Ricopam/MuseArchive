@@ -1,6 +1,7 @@
 /* foundation tokens — derive.py --brand #3F3FFF --tone brand --shape normal --density comfy --font pretendard
    이 파일은 생성물이다. 직접 고치지 말고 파라미터를 바꿔 다시 만든다. */
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+/* 일본어 곡·앨범 이름의 한자가 기본 Pretendard에 없어 Pretendard JP를 쓴다(한글·라틴·숫자 포함 확인) */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-jp.min.css');
 
 :root {
   /* 색 — --brand #3F3FFF --tone brand */
@@ -40,7 +41,7 @@
   --shadow-2: 0 8px 24px rgba(26, 26, 40, .14);
 
   /* 타이포 — pretendard */
-  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font: 'Pretendard JP', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
   --tracking: -0.02em;
   --fs-title: 28px; --fw-title: 700; --lh-title: 1.36;
   --fs-h2: 20px; --fw-h2: 700; --lh-h2: 1.4;

@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:my_album_app/main.dart' as app;
+import 'package:my_album_app/utils/design_system.dart';
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/models/track.dart';
 import 'package:my_album_app/screens/add_screen.dart';
@@ -209,7 +210,12 @@ void main() {
       await settle(tester);
       expect(find.text(seedTitle), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey('home-dock-collection')));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('home-segment-wishlist')),
+          matching: find.text('보관함'),
+        ),
+      );
       await settle(tester);
       expect(find.text(seedTitle), findsWidgets);
       expect(
@@ -279,9 +285,8 @@ void main() {
       expect(viewModel.viewMode, ViewMode.grid3);
       expect(prefs.getInt('home_view_mode'), ViewMode.grid3.index);
 
-      await tester.tap(find.byType(PopupMenuButton<String>));
-      await settle(tester);
-      await tester.tap(find.text('설정'));
+      // 설정은 탭바의 설정 탭으로 들어간다
+      await tester.tap(find.byKey(const ValueKey('tab-설정')));
       await settle(tester);
       await tester.binding.handlePopRoute();
       await settle(tester);
@@ -300,7 +305,29 @@ void main() {
     }
   });
 
-  testWidgets('S12 설정 다크 모드 → 홈 회색 테마 → 저장값 복원', (tester) async {
+  testWidgets('S20 떠 있는 탭바로 보관함·카테고리·공연·설정 이동', (tester) async {
+    app.main();
+    await settle(tester);
+
+    for (final tab in ['카테고리', '공연', '설정', '보관함']) {
+      await tester.tap(find.byKey(ValueKey('tab-$tab')));
+      await settle(tester);
+    }
+    expect(
+      find.byKey(const ValueKey('home-large-title-collection')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('tab-카테고리')));
+    await settle(tester);
+    expect(find.text('다른 기준으로 묶기'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('tab-공연')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('concert-add')), findsOneWidget);
+  });
+
+  testWidgets('S12 설정 탭 다크 모드 → 홈 어두운 테마 → 저장값 복원', (tester) async {
     app.main();
     await settle(tester);
 
@@ -312,9 +339,8 @@ void main() {
       await saveTheme(false);
       await settle(tester);
 
-      await tester.tap(find.byType(PopupMenuButton<String>));
-      await settle(tester);
-      await tester.tap(find.text('설정'));
+      // 설정은 떠 있는 탭바의 탭으로 들어간다
+      await tester.tap(find.byKey(const ValueKey('tab-설정')));
       await settle(tester);
       expect(find.byType(SettingsScreen), findsOneWidget);
 
@@ -323,6 +349,7 @@ void main() {
       expect(themeNotifier.value, ThemeMode.dark);
       expect(prefs.getBool('is_dark_mode'), isTrue);
 
+      // 뒤로 가기는 첫 탭(보관함)으로 돌아간다
       await tester.binding.handlePopRoute();
       await settle(tester);
       expect(find.byType(HomeScreen), findsOneWidget);
@@ -330,7 +357,7 @@ void main() {
         Theme.of(
           tester.element(find.byType(HomeScreen)),
         ).scaffoldBackgroundColor,
-        const Color(0xFF292C30),
+        AppTokens.dark.bg,
       );
 
       themeNotifier.value = ThemeMode.light;
@@ -411,9 +438,8 @@ void main() {
     await settle(tester);
 
     // 홈 오버플로 메뉴 → 설정 화면 진입 확인
-    await tester.tap(find.byType(PopupMenuButton<String>));
-    await settle(tester);
-    await tester.tap(find.text('설정'));
+    // 설정은 탭바의 설정 탭으로 들어간다
+    await tester.tap(find.byKey(const ValueKey('tab-설정')));
     await settle(tester);
     expect(find.byType(SettingsScreen), findsOneWidget);
 
@@ -548,9 +574,8 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byType(PopupMenuButton<String>));
-      await settle(tester);
-      await tester.tap(find.text('설정'));
+      // 설정은 탭바의 설정 탭으로 들어간다
+      await tester.tap(find.byKey(const ValueKey('tab-설정')));
       await settle(tester);
 
       await tester.scrollUntilVisible(

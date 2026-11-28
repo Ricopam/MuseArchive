@@ -65,6 +65,30 @@ void main() {
     });
   });
 
+  test('앨범 1,000장(곡 12,000개) 색인 + 공연 50곳 × 20곡 판정이 50ms 안에 끝난다', () {
+    final albums = [
+      for (var i = 0; i < 1000; i++)
+        album('$i', [for (var t = 0; t < 12; t++) 'Song $i-$t'], wish: i.isOdd),
+    ];
+    final links = [
+      for (var c = 0; c < 50; c++)
+        [for (var t = 0; t < 20; t++) 'Song ${(c * 20 + t) % 1000}-${t % 12}'],
+    ];
+    // 병렬 테스트 부하로 한 번 측정은 흔들리므로 5번 중 가장 짧은 값으로 판정한다
+    var best = 1 << 30;
+    for (var run = 0; run < 5; run++) {
+      final watch = Stopwatch()..start();
+      final index = SongIndex(albums);
+      for (final concert in links) {
+        UnlockSummary.of(concert.map(index.stateFor));
+      }
+      watch.stop();
+      if (watch.elapsedMilliseconds < best) best = watch.elapsedMilliseconds;
+    }
+    debugPrint('해금 색인+판정(5회 중 최솟값): ${best}ms');
+    expect(best, lessThan(50));
+  });
+
   group('ConcertsViewModel', () {
     test('한 줄에 한 곡: 빈 줄과 앞 번호를 버린다', () {
       final songs = ConcertsViewModel.songsFromLines(

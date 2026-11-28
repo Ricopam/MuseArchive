@@ -13,7 +13,7 @@ import '../../viewmodels/artists_viewmodel.dart';
 import '../../viewmodels/folders_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/large_title_scaffold.dart';
-import '../artist_detail_screen.dart';
+import '../artists/artist_detail_screen.dart';
 import '../artists/artists_screen.dart';
 import 'category_detail_screen.dart';
 import 'folder_sheets.dart';

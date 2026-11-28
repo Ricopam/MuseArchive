@@ -21,6 +21,8 @@ class ArtistViewModel extends ChangeNotifier {
   Artist? _currentArtist;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _imageSaveFailed = false;
+  String? _lastImageRequest;
   //endregion
 
   // endregion
@@ -32,6 +34,9 @@ class ArtistViewModel extends ChangeNotifier {
   SortOrder get sortOrder => _settings.sortOrder;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  /// 새 사진 저장이 실패해 이전 사진이 보이는 중(다시 시도 안내, 시안 artist-detail--error)
+  bool get imageSaveFailed => _imageSaveFailed;
   //endregion
 
   // endregion
@@ -99,14 +104,18 @@ class ArtistViewModel extends ChangeNotifier {
     if (_currentArtist == null) return;
 
     _isLoading = true;
+    _lastImageRequest = imagePath;
     notifyListeners();
 
     try {
       await _repository.updateArtistImage(_currentArtist!.name, imagePath);
       // 업데이트된 데이터 다시 로드
       _currentArtist = _repository.getArtistByName(_currentArtist!.name);
+      _imageSaveFailed = false;
     } catch (e) {
+      debugPrint('[ArtistViewModel] 사진 저장 실패: $e');
       _errorMessage = '이미지 업데이트 실패: $e';
+      _imageSaveFailed = true;
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -137,6 +146,12 @@ class ArtistViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// 마지막으로 고른 사진 저장을 다시 시도한다
+  Future<void> retryImage() => updateArtistImage(_lastImageRequest);
+
+  /// 발매일 정렬(설정의 최신순·오래된 순)을 적용한 새 목록
+  List<Album> sortedByRelease(List<Album> albums) => _sortAlbums(albums);
 
   void toggleSortOrder() {
     _settings.toggleSortOrder();

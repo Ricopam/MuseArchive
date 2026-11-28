@@ -18,7 +18,7 @@ import '../widgets/album/album_card.dart';
 import '../widgets/album/album_preview.dart';
 import 'home/home_app_bar.dart';
 import 'home/home_navigation.dart';
-import 'artist_detail_screen.dart';
+import 'artists/artist_detail_screen.dart';
 import '../services/i_album_repository.dart';
 
 // region 홈 화면 메인

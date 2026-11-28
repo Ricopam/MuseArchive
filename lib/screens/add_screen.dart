@@ -25,11 +25,15 @@ class AddScreen extends StatefulWidget {
   final bool isWishlist;
   final BarcodeScanCallback? barcodeScan;
 
+  /// 새 앨범의 아티스트 칸을 미리 채운다(아티스트 페이지의 '앨범 추가')
+  final String? prefillArtist;
+
   const AddScreen({
     super.key,
     this.albumToEdit,
     this.isWishlist = false,
     this.barcodeScan,
+    this.prefillArtist,
   });
 
   @override
@@ -58,7 +62,11 @@ class _AddScreenState extends State<AddScreen> {
     // Initialize synchronously to avoid late-init/dispose races.
     _viewModel = context.read<AlbumFormViewModel>();
     _viewModel.addListener(_updateControllers);
-    _viewModel.initialize(widget.albumToEdit, widget.isWishlist);
+    _viewModel.initialize(
+      widget.albumToEdit,
+      widget.isWishlist,
+      prefillArtists: [?widget.prefillArtist],
+    );
     _controllers.setupInitial(_viewModel);
     _controllers.addListener(_onFieldChanged);
   }

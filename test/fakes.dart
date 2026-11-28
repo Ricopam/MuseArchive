@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -99,8 +101,15 @@ class FakeAlbumRepository implements IAlbumRepository {
 
   // 실구현 계약: 아티스트 레코드가 없으면 조용히 아무 것도 하지 않는다.
   // artistBox 변경은 albumBox listenable을 발화시키지 않으므로 _notify도 호출하지 않는다.
+  /// 사진 저장 실패 경로 테스트용 — 남은 횟수만큼 updateArtistImage가 예외를 던진다
+  int failArtistImageTimes = 0;
+
   @override
   Future<void> updateArtistImage(String artistName, String? imagePath) async {
+    if (failArtistImageTimes > 0) {
+      failArtistImageTimes--;
+      throw const FileSystemException('저장 공간 부족(테스트)');
+    }
     final current = _artists[artistName];
     if (current == null) return;
     _artists[artistName] = Artist(

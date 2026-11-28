@@ -54,13 +54,18 @@ class AlbumFormViewModel extends ChangeNotifier {
   // endregion
 
   // region 초기화
-  void initialize(Album? albumToEdit, bool isWishlist) {
+  /// [prefillArtists]: 아티스트 페이지에서 '앨범 추가'로 들어오면 그 아티스트를 미리 채운다
+  void initialize(
+    Album? albumToEdit,
+    bool isWishlist, {
+    List<String> prefillArtists = const [],
+  }) {
     if (albumToEdit != null) {
       _currentAlbum = albumToEdit;
     } else {
       _currentAlbum = Album(
         title: '',
-        artists: [],
+        artists: [...prefillArtists],
         releaseDate: ReleaseDate(DateTime.now()),
         isWishlist: isWishlist,
         tracks: [],

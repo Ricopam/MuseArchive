@@ -8,7 +8,10 @@ import 'package:my_album_app/models/value_objects/release_date.dart';
 import 'package:my_album_app/screens/songs/all_songs_screen.dart';
 import 'package:my_album_app/screens/detail_screen.dart';
 import 'package:my_album_app/screens/home_screen.dart';
+import 'package:my_album_app/screens/artists/artist_detail_screen.dart';
+import 'package:my_album_app/screens/artists/artists_screen.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
+import 'package:my_album_app/viewmodels/global_artist_settings.dart';
 import 'package:my_album_app/viewmodels/home_viewmodel.dart';
 
 import 'fakes.dart';
@@ -120,5 +123,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(DetailScreen), findsOneWidget);
+  });
+
+  testWidgets('아티스트 상세·아티스트 목록이 텍스트 2.0x에서 오버플로우 없다', (tester) async {
+    final album = stressAlbum();
+    repository = FakeAlbumRepository(albums: [album]);
+    final viewModel = HomeViewModel(repository);
+    addTearDown(viewModel.dispose);
+    usePhoneViewport(tester);
+    final artist = album.artists.first;
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => GlobalArtistSettings(),
+        child: app(
+          ArtistDetailScreen(artistName: artist),
+          viewModel: viewModel,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('많이 가진 곡'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('정보'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => GlobalArtistSettings(),
+        child: app(const ArtistsScreen(), viewModel: viewModel),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(artist), findsOneWidget);
   });
 }

@@ -6,16 +6,41 @@ import '../../domain/song_identity.dart';
 import '../../models/concert.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
+import '../../services/i_album_repository.dart';
+import '../../viewmodels/album_links_viewmodel.dart';
 import '../../viewmodels/concerts_viewmodel.dart';
+import '../../viewmodels/song_decisions_viewmodel.dart';
 import '../../viewmodels/songs_viewmodel.dart';
 import '../../widgets/album/album_grid.dart';
 import '../../widgets/animation_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
-import '../artist_detail_screen.dart';
+import '../artists/artist_detail_screen.dart';
 import '../concerts/concert_detail_screen.dart';
 import '../detail_screen.dart';
 import 'all_songs_screen.dart' show songCountLine;
 import 'song_sheets.dart';
+
+/// 모든 곡 밖(아티스트 페이지 등)에서 곡 상세를 연다: 곡 묶음을 새로 불러와 [lead]를 따라간다
+Future<void> openSongDetail(
+  BuildContext context, {
+  required IAlbumRepository repository,
+  required SongEntry lead,
+}) {
+  return Navigator.push(
+    context,
+    AnimatedPageRoute(
+      page: ChangeNotifierProvider(
+        create: (context) => SongsViewModel(
+          repository,
+          context.read<SongDecisionsViewModel>(),
+          context.read<AlbumLinksViewModel>(),
+          concerts: context.read<ConcertsViewModel>(),
+        )..load(),
+        child: SongDetailScreen(lead: lead),
+      ),
+    ),
+  );
+}
 
 /// 곡 상세(시안 song-detail): 버전별 수록 앨범과 공연에서 부른 기록.
 /// 결정(따로 보기·묶기) 뒤에도 [lead] 곡이 들어 있는 묶음을 따라간다.
@@ -27,6 +52,12 @@ class SongDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<SongsViewModel>();
+    if (vm.isLoading) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CupertinoActivityIndicator()),
+      );
+    }
     final group = vm.groupContaining(lead);
     if (group == null) {
       // 앨범이 지워져 곡이 사라졌다

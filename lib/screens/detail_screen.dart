@@ -16,7 +16,7 @@ import '../services/haptic_service.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/animation_widgets.dart';
 import 'add_screen.dart';
-import 'artist_detail_screen.dart';
+import 'artists/artist_detail_screen.dart';
 
 class DetailAppBarStyle {
   static const Color _expandedActionBackground = Color(0x52000000);

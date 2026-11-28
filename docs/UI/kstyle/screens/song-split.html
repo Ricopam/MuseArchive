@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=375, initial-scale=1">
+<title>이 곡 따로 볼까요?</title>
+<link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script><script src="../motion.js" defer></script>
+</head>
+<body>
+<header class="appbar"><a class="appbar-btn" href="songs.html" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><p class="appbar-title">夜に駆ける</p><a class="appbar-btn" data-stay="따로 보기 시트가 이미 열려 있어요" aria-label="곡 메뉴">···</a></header>
+<main class="page">
+  <header class="hero">
+    <h1 class="title">夜に駆ける</h1>
+    <p class="lead">YOASOBI · 앨범 2장 · 버전 2 · 보관함 1 · 위시 1</p>
+  </header>
+  <section class="block is-list" data-anchor>
+    <div class="block-head"><h2 class="h2">원곡 · 앨범 2장</h2></div>
+    <a class="row" href="album-grouped.html"><span class="thumb edition-signed"><img src="../assets/photos/cover-a1.jpg" alt=""></span><div class="row-main"><p class="row-title">THE BOOK</p><p class="row-sub">CD·LP 2장 · 초회판·사인반 · 보관함</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" data-stay="싱글 앨범 상세가 열려요. 길게 누르면 ‘이 곡 따로 보기’가 떠요"><span class="thumb"><img src="../assets/photos/single-yoru.jpg" alt=""></span><div class="row-main"><p class="row-title">夜に駆ける</p><p class="row-sub">싱글 · CD · 2019 · 위시리스트</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+  </section>
+  <section class="block is-list">
+    <div class="block-head"><h2 class="h2">Live · 앨범 1장</h2></div>
+    <a class="row" href="album-detail.html"><span class="thumb"><img src="../assets/photos/cover-bluray.jpg" alt=""></span><div class="row-main"><p class="row-title">THE BOOK</p><p class="row-sub">Disc 2 · Blu-ray · 夜に駆ける (Live) · 보관함</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+  </section>
+  <section class="block is-list">
+    <div class="block-head"><h2 class="h2">공연에서 부른 기록</h2></div>
+    <a class="row" href="concert-detail.html"><span class="thumb"><img src="../assets/photos/concert-c1.jpg" alt=""></span><div class="row-main"><p class="row-title">YOASOBI 도쿄 공연</p><p class="row-sub">2026-04-05 · MUFG Stadium · 켜짐</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+  </section>
+  <p class="block-note">앨범 줄을 길게 누르거나 오른쪽 위 메뉴에서 ‘이 곡 따로 보기’를 고르면 잘못 묶인 곡을 나눌 수 있어요</p>
+</main>
+<div class="dim" data-back data-href="song-detail.html"></div><div class="sheet" role="dialog" aria-label="이 곡 따로 볼까요?">
+  <span class="sheet-grip"></span>
+  <div class="sheet-head"><p class="h2">이 곡 따로 볼까요?</p></div>
+  <p class="lead">싱글 ‘夜に駆ける’의 곡을 다른 곡으로 나눠요. 다시 같은 곡으로 제안하지 않아요</p>
+  <div class="is-list">
+    <p class="label">나눈 뒤</p>
+    <div class="row"><span class="thumb-stack" aria-hidden="true"><img src="../assets/photos/cover-a1.jpg" alt=""><img src="../assets/photos/cover-bluray.jpg" alt=""></span><div class="row-main"><p class="row-title">夜に駆ける</p><p class="row-sub">앨범 1장(THE BOOK) · 버전 2</p></div></div>
+    <div class="row"><span class="thumb"><img src="../assets/photos/single-yoru.jpg" alt=""></span><div class="row-main"><p class="row-title">夜に駆ける</p><p class="row-sub">앨범 1장(싱글) · 위시리스트</p></div></div>
+  </div>
+  <a class="btn primary full" href="#" data-stay="따로 나눴어요. 아래 알림에서 되돌릴 수 있어요">따로 보기</a>
+  <a class="btn secondary full" href="#" data-back>취소</a>
+</div>
+</body></html>

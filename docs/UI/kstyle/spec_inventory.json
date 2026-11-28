@@ -307,6 +307,15 @@
    "view": "concert-group",
    "edit": "concert-group",
    "after": "group-new--done"
+  },
+  {
+   "id": "O7",
+   "name": "같은 곡 결정",
+   "quote": "사용자가 승인한 묶기·나누기·'다른 곡' 결정만 별도 저장소에 두고 자동 판정보다 우선한다",
+   "create": "song-suggest",
+   "view": "song-detail",
+   "edit": "song-split",
+   "after": "song-suggest--done"
   }
  ]
 }

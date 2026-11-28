@@ -432,3 +432,12 @@ button.row { width: 100%; text-align: left; }
 
 /* 단색 기호 — 기본 테마는 컬러 일러스트를 쓰고, 애플 테마(tokens-apple.css)는 같은 자리에 단색 선 기호를 쓴다 */
 .sym { display: none; }
+
+/* 여러 앨범에 실린 곡: 커버를 최대 3장 비켜 겹친다(곡 목록) */
+.thumb-stack { flex: none; position: relative; width: 56px; height: 56px; }
+.thumb-stack img { position: absolute; width: 44px; height: 44px; border-radius: var(--r-s); object-fit: cover; border: 2px solid var(--c-surface); }
+.thumb-stack img:nth-child(1) { left: 0; top: 0; }
+.thumb-stack img:nth-child(2) { left: 6px; top: 6px; }
+.thumb-stack img:nth-child(3) { left: 12px; top: 12px; }
+.row-title.is-dim { color: var(--c-text-2); }
+.toolbar-btn.is-link { min-width: 44px; justify-content: center; color: var(--c-brand-text); }

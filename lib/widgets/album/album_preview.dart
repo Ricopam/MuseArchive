@@ -106,10 +106,14 @@ class AlbumPreviewRow extends StatelessWidget {
     super.key,
     required this.album,
     required this.onSelect,
+    this.stackSummary,
   });
 
   final Album album;
   final VoidCallback onSelect;
+
+  /// 같은 앨범으로 묶인 판 요약(예: 'CD·LP 2장')
+  final String? stackSummary;
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +157,9 @@ class AlbumPreviewRow extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        album.artist,
+                        stackSummary == null
+                            ? album.artist
+                            : '${album.artist} · $stackSummary',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(

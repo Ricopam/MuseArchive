@@ -23,6 +23,7 @@ class AlbumCard extends StatelessWidget {
     required this.album,
     this.isCompact = false,
     this.menuActions = const [],
+    this.stackSummary,
   });
 
   final Album album;
@@ -30,6 +31,9 @@ class AlbumCard extends StatelessWidget {
 
   /// 화면마다 길게 누르기 메뉴에 더할 항목
   final List<AlbumMenuAction> menuActions;
+
+  /// 같은 앨범 여러 판을 카드 한 장으로 보일 때의 요약(예: 'CD·LP 2장')
+  final String? stackSummary;
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +65,12 @@ class AlbumCard extends StatelessWidget {
 
     final artistLabel = album.artists.join(', ');
     return Semantics(
-      label: artistLabel.isEmpty
-          ? '${album.title} 앨범'
-          : '${album.title}, $artistLabel 앨범',
+      label: [
+        artistLabel.isEmpty
+            ? '${album.title} 앨범'
+            : '${album.title}, $artistLabel 앨범',
+        if (stackSummary != null) '같은 앨범 $stackSummary',
+      ].join(', '),
       button: true,
       selected: isSelecting ? isSelected : null,
       // 스크린리더 활성화 액션이 실제 카드 제스처와 동일하게 동작하도록 연결한다
@@ -188,6 +195,31 @@ class AlbumCard extends StatelessWidget {
   }
 
   Widget _buildFormatBadge(bool isCompact) {
+    final summary = stackSummary;
+    if (summary != null) {
+      // 묶인 판은 포맷 배지 대신 판 구성 요약을 보인다
+      return Positioned(
+        top: isCompact ? 4 : 8,
+        left: isCompact ? 4 : 8,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            child: Text(
+              summary,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     if (album.formats.isEmpty) return const SizedBox.shrink();
     return Positioned(
       top: isCompact ? 4 : 8,

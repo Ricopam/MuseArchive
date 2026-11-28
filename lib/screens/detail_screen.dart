@@ -6,6 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../domain/disc_layout.dart';
 import '../domain/edition.dart';
 import '../models/album.dart';
+import '../viewmodels/album_links_viewmodel.dart';
+import '../viewmodels/home_viewmodel.dart';
+import '../widgets/album/album_editions_section.dart';
+import '../widgets/album/album_tracklist.dart';
 import '../services/i_album_repository.dart';
 import '../utils/file_utils.dart';
 import '../services/haptic_service.dart';
@@ -276,6 +280,18 @@ class _DetailScreenState extends State<DetailScreen> {
               FadeSlideIn(child: _buildHeader(context)),
               const SizedBox(height: 24),
               FadeSlideIn(
+                delay: const Duration(milliseconds: 50),
+                child: AlbumEditionsSection(
+                  album: _currentAlbum,
+                  allAlbums: _allAlbums(context),
+                  onOpenEdition: (edition) => Navigator.pushReplacement(
+                    context,
+                    AnimatedPageRoute(page: DetailScreen(album: edition)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              FadeSlideIn(
                 delay: const Duration(milliseconds: 100),
                 child: _buildInfoSection(context),
               ),
@@ -384,65 +400,25 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
-  /// 디스크·면 구분과 디스크마다 다시 매긴 곡 번호(저장 형식은 그대로)
+  /// 판 구성 요약('구성' 정보 행)
   DiscLayout get _discLayout =>
       layoutDiscs(_currentAlbum.tracks, _currentAlbum.formats);
 
-  Widget _buildTracklistSection(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final layout = _discLayout;
-    // 디스크가 한 장이고 LP 면 구분도 없으면 머리 행 없이 곡만 보인다
-    final showHeaders =
-        layout.hasMultipleDiscs || layout.sections.any((s) => s.side != null);
+  /// 전체 앨범(같은 앨범 후보 찾기용). 홈 데이터가 없는 단독 화면에서는 이 앨범만.
+  List<Album> _allAlbums(BuildContext context) =>
+      context.watch<HomeViewModel?>()?.allAlbums ?? [_currentAlbum];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('트랙 리스트', style: textTheme.titleLarge),
-        const SizedBox(height: 8),
-        _buildSectionContainer(
-          context,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final section in layout.sections) ...[
-                if (showHeaders)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12, bottom: 4),
-                    child: Text(
-                      section.title,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                for (final item in section.tracks)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: SizedBox(
-                      width: 32,
-                      child: Text(
-                        item.number,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                    title: Text(item.track.title),
-                    subtitle:
-                        (item.track.titleKr != null &&
-                            item.track.titleKr!.isNotEmpty)
-                        ? Text(item.track.titleKr!)
-                        : null,
-                    dense: true,
-                  ),
-              ],
-            ],
-          ),
-        ),
-      ],
+  Widget _buildTracklistSection(BuildContext context) {
+    final members =
+        context.watch<AlbumLinksViewModel?>()?.membersOf(
+          _currentAlbum,
+          _allAlbums(context),
+        ) ??
+        [_currentAlbum];
+    return AlbumTracklist(
+      key: ValueKey('tracklist-${_currentAlbum.id}'),
+      editions: members,
+      initial: _currentAlbum,
     );
   }
 

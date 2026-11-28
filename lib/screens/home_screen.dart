@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 import '../utils/design_system.dart';
 import '../utils/file_utils.dart';
+import '../domain/album_match.dart';
+import '../models/album.dart';
+import '../viewmodels/album_links_viewmodel.dart';
 import '../viewmodels/home_viewmodel.dart';
 import '../viewmodels/selection_viewmodel.dart';
 import '../widgets/floating_tab_bar.dart';
@@ -352,6 +355,18 @@ class _HomeScreenState extends State<HomeScreen> {
   static String _destinationWithParticle(bool toWishlist) =>
       toWishlist ? '위시리스트로' : '보관함으로';
 
+  /// 같은 앨범 묶음을 카드 한 장으로 접는다.
+  /// 순서 변경·여러 장 선택 중에는 판마다 따로 다뤄야 하므로 접지 않는다.
+  List<AlbumStack> _stacksFor(List<Album> albums, HomeViewModel viewModel) {
+    final links = context.watch<AlbumLinksViewModel?>();
+    if (links == null || viewModel.isReorderMode || _selection.isSelecting) {
+      return [
+        for (final a in albums) AlbumStack(a, [a]),
+      ];
+    }
+    return stackLinkedAlbums(albums, links.linkIdOf);
+  }
+
   static String _viewTitle(AlbumView view) =>
       view == AlbumView.collection ? '보관함' : '위시리스트';
 
@@ -452,7 +467,10 @@ class _HomeScreenState extends State<HomeScreen> {
             (album) => album.id == selectedId,
             orElse: () => albums.first,
           );
-    final others = albums.where((album) => album.id != selected?.id).toList();
+    final others = _stacksFor(
+      albums,
+      viewModel,
+    ).where((s) => !s.members.any((a) => a.id == selected?.id)).toList();
     final theme = Theme.of(context);
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -542,8 +560,10 @@ class _HomeScreenState extends State<HomeScreen> {
       itemCount: others.length + 1,
       itemBuilder: (context, index) {
         if (index > 0) {
-          final album = others[index - 1];
+          final stack = others[index - 1];
+          final album = stack.representative;
           return AlbumPreviewRow(
+            stackSummary: stack.isStacked ? stackSummary(stack.members) : null,
             key: ValueKey('album-row-${album.id}'),
             album: album,
             onSelect: () => setState(() => _selectedAlbumIds[view] = album.id),
@@ -743,6 +763,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    final stacks = _stacksFor(albums, viewModel);
     return EntryAnimationLimiter(
       key: ValueKey('grid$crossAxisCount'),
       child: GridView.builder(
@@ -755,12 +776,18 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisSpacing: isCompact ? 12 : 16,
           childAspectRatio: 0.75,
         ),
-        itemCount: albums.length,
+        itemCount: stacks.length,
         itemBuilder: (context, index) {
-          final album = albums[index];
+          final stack = stacks[index];
           return FadeSlideIn.staggered(
             index: index,
-            child: AlbumCard(album: album, isCompact: isCompact),
+            child: AlbumCard(
+              album: stack.representative,
+              isCompact: isCompact,
+              stackSummary: stack.isStacked
+                  ? stackSummary(stack.members)
+                  : null,
+            ),
           );
         },
       ),

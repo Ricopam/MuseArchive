@@ -461,3 +461,10 @@ button.row { width: 100%; text-align: left; }
 .thumb-stack img.edition-signed { border-color: var(--c-danger); }
 .thumb-stack img.edition-limited { border-color: var(--c-warning); }
 .thumb-stack img.edition-first { border-color: var(--c-info); }
+/* 상태 화면: 화면 단위 오류 알림(칸 하나가 아닌 저장·연결 실패)과 되돌릴 수 없는 확인 버튼 */
+.done.is-error { display: flex; align-items: center; gap: var(--stack-s); background: var(--c-danger-tint); color: var(--c-danger-tint-text); }
+.done.is-error > svg { flex: none; }
+.done.is-error > span { flex: 1; }
+.plain .page > .done, .sheet .done { margin-left: 0; margin-right: 0; }
+.btn.is-danger { background: var(--c-danger-tint); color: var(--c-danger-tint-text); }
+.empty > img { width: 80px; height: 80px; }

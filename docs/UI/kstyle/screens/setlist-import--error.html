@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=375, initial-scale=1">
+<title>setlist.fm 검색 결과</title>
+<link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script><script src="../motion.js" defer></script>
+</head>
+<body>
+<header class="appbar"><a class="appbar-btn" data-back aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a><h1 class="appbar-title">새 공연</h1><span></span></header>
+<main class="page">
+  <section class="block">
+    <div class="block-head"><h2 class="h2">공연 정보</h2></div>
+    <div class="field"><label class="label" for="n">공연 이름</label><input class="input" id="n" value="YOASOBI 도쿄 공연"></div>
+    <div class="field"><label class="label" for="ar">아티스트</label><input class="input" id="ar" value="YOASOBI"></div>
+    <div class="field"><label class="label" for="d">날짜</label><input class="input" id="d" value="2026-04-05"></div>
+    <div class="field"><label class="label" for="p">장소</label><input class="input" id="p" value="MUFG Stadium"></div>
+    <div class="field"><span class="label">공연 사진</span><div class="row"><span class="thumb"><img src="../assets/photos/concert-c1.jpg" alt="고른 공연 사진"></span><div class="row-main"><p class="row-title">객석에서 찍은 사진</p><p class="row-sub">공연 카드와 저장 화면에 보여요</p></div><span class="row-trail"><button class="block-link" data-stay="갤러리에서 다른 사진을 고를 수 있어요">바꾸기</button></span></div></div>
+  </section>
+  <section class="block is-list">
+    <div class="block-head"><h2 class="h2">곡 목록 채우기</h2></div>
+    <a class="row" data-stay="setlist.fm 검색 결과가 이미 열려 있어요"><span class="row-art"><img src="../assets/brand/setlistfm.png" alt="setlist.fm"></span><div class="row-main"><p class="row-title">setlist.fm에서 불러오기</p><p class="row-sub">아티스트와 날짜로 찾아요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" href="song-match.html"><span class="row-art"><img src="../assets/brand/spotify.svg" alt="Spotify"></span><div class="row-main"><p class="row-title">Spotify 플레이리스트 링크</p><p class="row-sub">내가 만든 플레이리스트만 가져와요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" data-stay="곡 입력 칸이 열려요. 다 적으면 곡 맞추기로 넘어가요"><span class="row-art"><img src="../assets/fluent/clipboard.svg" alt=""><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5h6v3H9zM9 11.5h6M9 15.5h4"/></svg></span><div class="row-main"><p class="row-title">직접 입력</p><p class="row-sub">곡을 한 줄씩 적어요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+  </section>
+</main>
+<div class="dim" data-back data-href="concert-new.html"></div><div class="sheet" role="dialog" aria-label="setlist.fm 연결 실패">
+  <span class="sheet-grip"></span>
+  <div class="sheet-head"><p class="h2">setlist.fm 불러오기</p><a class="appbar-btn" data-back aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a></div>
+  <div class="done is-error" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></svg><span>setlist.fm에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요</span></div>
+  <p class="info"><img src="../assets/fluent/clipboard.svg" alt=""><span>API 키 문제라면 다른 안내가 나와요. 곡은 직접 입력으로도 적을 수 있어요</span></p>
+  <a class="btn primary full" href="setlist-import.html">다시 시도</a>
+</div>
+</body></html>

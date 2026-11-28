@@ -251,6 +251,16 @@
    "screen_hint": "S6",
    "state_hint": "done",
    "policy": "concert-done"
+  },
+  {
+   "id": "R12",
+   "kind": "rule",
+   "name": "사진 저장 실패 + 재시도",
+   "quote": "사진 저장 실패 + 재시도",
+   "screen_hint": "S11",
+   "state_hint": "error",
+   "target": "artist-detail",
+   "state": "error"
   }
  ],
  "objects": [

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=375, initial-scale=1">
+<title>새 폴더</title>
+<link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script><script src="../motion.js" defer></script>
+</head>
+<body class="has-tab">
+<header class="appbar"><span></span><p class="appbar-title">카테고리</p><span></span></header>
+<main class="page">
+  <header class="hero">
+    <h1 class="title">카테고리</h1>
+    <p class="lead">128장 · 포맷 4가지 · 내 폴더 2개</p>
+  </header>
+  <section class="block">
+    <div class="block-head"><h2 class="h2">내 폴더</h2></div>
+    <div class="scroller"><a class="s-circle" href="category-detail.html"><span><img src="../assets/photos/cover-a4.jpg" alt="한정판 모음 폴더 대표 커버"></span>한정판 모음 9장</a><a class="s-circle" href="category-detail.html"><span><img src="../assets/photos/cover-a5.jpg" alt="선물 받은 것 폴더 대표 커버"></span>선물 받은 것 4장</a><a class="s-circle" href="folder-new.html"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>+ 새 폴더</a></div>
+  </section>
+  <section class="block" data-anchor>
+    <div class="block-head"><h2 class="h2">포맷</h2></div>
+    <div class="product-grid is-3">
+      <a class="p-card" href="category-detail.html"><div class="photo is-1x1"><img src="../assets/photos/cover-a2.jpg" alt="LP 묶음 대표 커버"></div><p class="p-name">LP</p><p class="p-meta">41장</p></a>
+      <a class="p-card" data-stay="CD 묶음은 LP 묶음과 같은 모양으로 열려요"><div class="photo is-1x1"><img src="../assets/photos/cover-a1.jpg" alt="CD 묶음 대표 커버"></div><p class="p-name">CD</p><p class="p-meta">82장</p></a>
+      <a class="p-card" data-stay="DVD 묶음은 LP 묶음과 같은 모양으로 열려요"><div class="photo is-1x1"><img src="../assets/photos/cover-dvd.jpg" alt="DVD 묶음 대표 커버"></div><p class="p-name">DVD</p><p class="p-meta">5장</p></a>
+      <a class="p-card" data-stay="Blu-ray 묶음은 LP 묶음과 같은 모양으로 열려요"><div class="photo is-1x1"><img src="../assets/photos/cover-bluray.jpg" alt="Blu-ray 묶음 대표 커버"></div><p class="p-name">Blu-ray</p><p class="p-meta">4장</p></a>
+    </div>
+  </section>
+  <section class="block is-list">
+    <div class="block-head"><h2 class="h2">다른 기준으로 묶기</h2></div>
+    <button class="row" data-stay="장르 묶음은 LP 묶음과 같은 모양으로 열려요"><span class="row-art"><img src="../assets/fluent/clipboard.svg" alt=""><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5h6v3H9zM9 11.5h6M9 15.5h4"/></svg></span><div class="row-main"><p class="row-title">장르</p><p class="row-sub">J-Pop · Rock · Vocaloid</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="row" data-stay="레이블 묶음은 LP 묶음과 같은 모양으로 열려요"><span class="row-art"><img src="../assets/fluent/idcard.svg" alt=""><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.2V4.5h7.7l9.3 9.3-7.7 7.7z"/><circle cx="8" cy="9" r="1.4"/></svg></span><div class="row-main"><p class="row-title">레이블</p><p class="row-sub">발매한 레이블별로 모아 봐요</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="row" data-stay="발매 연도 묶음은 LP 묶음과 같은 모양으로 열려요"><span class="row-art"><img src="../assets/fluent/calendar.svg" alt=""><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><div class="row-main"><p class="row-title">발매 연도</p><p class="row-sub">2020년부터 2024년까지</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="row" data-stay="판 종류 묶음은 LP 묶음과 같은 모양으로 열려요"><span class="row-art"><img src="../assets/fluent/ticket.svg" alt=""><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16v3.2a2.3 2.3 0 0 0 0 4.6v3.2H4v-3.2a2.3 2.3 0 0 0 0-4.6z"/><path d="M14.5 6.5v11" stroke-dasharray="1.6 2.2"/></svg></span><div class="row-main"><p class="row-title">판 종류</p><p class="row-sub">한정판 · 초회판 · 사인반 · 기타</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  </section>
+</main>
+<nav class="tabbar"><a class="tab" href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>보관함</a><a class="tab" aria-current="page" href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>카테고리</a><a class="tab" href="concerts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/></svg>공연</a><a class="tab" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>설정</a></nav>
+<div class="dim" data-back data-href="categories.html"></div>
+<div class="sheet" role="dialog" aria-label="새 폴더">
+  <span class="sheet-grip"></span>
+  <div class="sheet-head"><p class="h2">새 폴더</p><button class="appbar-btn" data-back aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="done is-error" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></svg><span>폴더를 저장하지 못했어요. 고른 앨범과 이름은 그대로 있어요</span></div>
+  <div class="field"><label class="label" for="fn">폴더 이름</label><input class="input" id="fn" value="일본 공연 굿즈반"></div>
+  <div class="field"><span class="label">넣을 앨범 3장</span></div>
+  <div class="is-list">
+    <div class="row"><span class="thumb edition-signed"><img src="../assets/photos/cover-a1.jpg" alt="THE BOOK 커버"></span><div class="row-main"><p class="row-title">THE BOOK</p><p class="row-sub">YOASOBI · CD · 초회판·사인반</p></div><span class="row-trail"><button class="check" role="checkbox" aria-checked="true" aria-label="THE BOOK 넣기"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 12.5 3.5 3.5 7.5-8"/></svg></span></button></span></div>
+    <div class="row"><span class="thumb"><img src="../assets/photos/cover-a3.jpg" alt="CEREMONY 커버"></span><div class="row-main"><p class="row-title">CEREMONY</p><p class="row-sub">King Gnu · CD · 2020</p></div><span class="row-trail"><button class="check" role="checkbox" aria-checked="true" aria-label="CEREMONY 넣기"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 12.5 3.5 3.5 7.5-8"/></svg></span></button></span></div>
+    <div class="row"><span class="thumb edition-limited"><img src="../assets/photos/cover-a4.jpg" alt="매지컬미라이 2024 OFFICIAL ALBUM 커버"></span><div class="row-main"><p class="row-title">매지컬미라이 2024 OFFICIAL ALBUM</p><p class="row-sub">初音ミク · CD · 한정판</p></div><span class="row-trail"><button class="check" role="checkbox" aria-checked="true" aria-label="매지컬미라이 2024 OFFICIAL ALBUM 넣기"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 12.5 3.5 3.5 7.5-8"/></svg></span></button></span></div>
+    <a class="row is-add" href="folder-pick.html"><span class="row-lead">+</span><div class="row-main"><p class="row-title">앨범 더 고르기</p></div></a>
+  </div>
+  <a class="btn primary full" href="folder-new--done.html">다시 저장하기</a>
+</div>
+</body></html>

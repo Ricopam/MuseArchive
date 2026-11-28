@@ -90,7 +90,8 @@
     "shares": false,
     "large_list": false,
     "long_task": false
-   }
+   },
+   "states": []
   },
   {
    "id": "wishlist",
@@ -117,7 +118,8 @@
     "shares": false,
     "large_list": true,
     "long_task": false
-   }
+   },
+   "states": []
   },
   {
    "id": "home-select",
@@ -141,7 +143,8 @@
    "file": "screens/home-select.html",
    "role": "everyone",
    "states": [
-    "done"
+    "done",
+    "confirm"
    ]
   },
   {
@@ -159,6 +162,23 @@
    ],
    "policies": [
     "[R2] 삭제 뒤 실행 취소"
+   ]
+  },
+  {
+   "id": "home-select--confirm",
+   "file": "screens/home-select--confirm.html",
+   "group": "보관함 — 둘러보고 고른다",
+   "title": "위시리스트 · 5장 선택 · 확인",
+   "purpose": "일괄 삭제는 확인을 받는다",
+   "role": "everyone",
+   "kind": "list",
+   "state_of": "home-select",
+   "state": "confirm",
+   "rules": [
+    "R1"
+   ],
+   "policies": [
+    "[R1] 일괄 삭제는 확인을 받는다"
    ]
   },
   {
@@ -188,12 +208,26 @@
     }
    ],
    "traits": {
-    "list_first_use": false,
+    "list_first_use": true,
     "form": false,
     "shares": false,
     "large_list": true,
     "long_task": false
-   }
+   },
+   "states": [
+    "empty"
+   ]
+  },
+  {
+   "id": "songs--empty",
+   "file": "screens/songs--empty.html",
+   "group": "보관함 — 둘러보고 고른다",
+   "title": "모든 곡 · 처음(비어 있음)",
+   "purpose": "처음(비어 있음) 모습",
+   "role": "everyone",
+   "kind": "list",
+   "state_of": "songs",
+   "state": "empty"
   },
   {
    "id": "song-suggest",
@@ -268,7 +302,8 @@
     "shares": false,
     "large_list": false,
     "long_task": false
-   }
+   },
+   "states": []
   },
   {
    "id": "song-split",
@@ -289,7 +324,8 @@
     "shares": false,
     "large_list": false,
     "long_task": false
-   }
+   },
+   "states": []
   },
   {
    "id": "artist-songs",
@@ -317,7 +353,8 @@
     "shares": false,
     "large_list": false,
     "long_task": false
-   }
+   },
+   "states": []
   },
   {
    "id": "categories",
@@ -378,12 +415,26 @@
     }
    ],
    "traits": {
-    "list_first_use": false,
+    "list_first_use": true,
     "form": false,
     "shares": false,
     "large_list": true,
     "long_task": false
-   }
+   },
+   "states": [
+    "empty"
+   ]
+  },
+  {
+   "id": "artists--empty",
+   "file": "screens/artists--empty.html",
+   "group": "카테고리 — 묶어 본다",
+   "title": "아티스트 · 48명 · 처음(비어 있음)",
+   "purpose": "처음(비어 있음) 모습",
+   "role": "everyone",
+   "kind": "list",
+   "state_of": "artists",
+   "state": "empty"
   },
   {
    "id": "artist-detail",
@@ -432,7 +483,27 @@
     "shares": false,
     "large_list": false,
     "long_task": false
-   }
+   },
+   "states": [
+    "error"
+   ]
+  },
+  {
+   "id": "artist-detail--error",
+   "file": "screens/artist-detail--error.html",
+   "group": "카테고리 — 묶어 본다",
+   "title": "YOASOBI · 앨범 3장 · 오류",
+   "purpose": "사진 저장 실패 + 재시도",
+   "role": "everyone",
+   "kind": "detail",
+   "state_of": "artist-detail",
+   "state": "error",
+   "rules": [
+    "R12"
+   ],
+   "policies": [
+    "[R12] 사진 저장 실패 + 재시도"
+   ]
   },
   {
    "id": "category-detail",
@@ -454,7 +525,26 @@
    },
    "file": "screens/category-detail.html",
    "role": "everyone",
-   "states": []
+   "states": [
+    "confirm"
+   ]
+  },
+  {
+   "id": "category-detail--confirm",
+   "file": "screens/category-detail--confirm.html",
+   "group": "카테고리 — 묶어 본다",
+   "title": "LP · 41장 · 확인",
+   "purpose": "폴더를 지워도 앨범은 남는다",
+   "role": "everyone",
+   "kind": "list",
+   "state_of": "category-detail",
+   "state": "confirm",
+   "rules": [
+    "R3"
+   ],
+   "policies": [
+    "[R3] 폴더를 지워도 앨범은 남는다"
+   ]
   },
   {
    "id": "folder-new",
@@ -478,6 +568,7 @@
    "file": "screens/folder-new.html",
    "role": "everyone",
    "states": [
+    "error",
     "done"
    ],
    "branches": [
@@ -486,6 +577,24 @@
      "label": "앨범 더 고르기"
     }
    ]
+  },
+  {
+   "id": "folder-new--error",
+   "file": "screens/folder-new--error.html",
+   "group": "카테고리 — 묶어 본다",
+   "title": "새 폴더 · 오류",
+   "purpose": "폴더 저장 실패 + 재시도",
+   "role": "everyone",
+   "kind": "sheet",
+   "state_of": "folder-new",
+   "state": "error",
+   "rules": [
+    "R4"
+   ],
+   "policies": [
+    "[R4] 폴더 저장 실패 + 재시도"
+   ],
+   "over": "categories"
   },
   {
    "id": "folder-new--done",
@@ -519,7 +628,8 @@
     "shares": false,
     "large_list": true,
     "long_task": false
-   }
+   },
+   "states": []
   },
   {
    "id": "album-detail",
@@ -548,7 +658,26 @@
    },
    "file": "screens/album-detail.html",
    "role": "everyone",
-   "states": []
+   "states": [
+    "confirm"
+   ]
+  },
+  {
+   "id": "album-detail--confirm",
+   "file": "screens/album-detail--confirm.html",
+   "group": "앨범 — 한 장을 본다",
+   "title": "THE BOOK · CD · 확인",
+   "purpose": "묶음 풀기",
+   "role": "everyone",
+   "kind": "detail",
+   "state_of": "album-detail",
+   "state": "confirm",
+   "rules": [
+    "R5"
+   ],
+   "policies": [
+    "[R5] 묶음 풀기"
+   ]
   },
   {
    "id": "group-suggest",
@@ -606,7 +735,8 @@
     "shares": false,
     "large_list": false,
     "long_task": false
-   }
+   },
+   "states": []
   },
   {
    "id": "add-album",
@@ -628,8 +758,20 @@
    "file": "screens/add-album.html",
    "role": "everyone",
    "states": [
+    "error",
     "done"
    ]
+  },
+  {
+   "id": "add-album--error",
+   "file": "screens/add-album--error.html",
+   "group": "앨범 — 한 장을 본다",
+   "title": "앨범 추가 · 오류",
+   "purpose": "오류 모습",
+   "role": "everyone",
+   "kind": "form",
+   "state_of": "add-album",
+   "state": "error"
   },
   {
    "id": "add-album--done",
@@ -681,17 +823,20 @@
    },
    "file": "screens/concerts.html",
    "role": "everyone",
-   "states": []
+   "states": [
+    "empty"
+   ]
   },
   {
-   "id": "group-new--done",
-   "file": "screens/group-new--done.html",
-   "title": "새 그룹 · 만든 뒤",
+   "id": "concerts--empty",
+   "file": "screens/concerts--empty.html",
    "group": "공연 — 모으는 재미",
-   "kind": "sheet",
-   "over": "concerts",
+   "title": "공연 · 처음(비어 있음)",
+   "purpose": "처음(비어 있음) 모습",
    "role": "everyone",
-   "purpose": "만든 그룹과 합친 진행도를 확인한다"
+   "kind": "list",
+   "state_of": "concerts",
+   "state": "empty"
   },
   {
    "id": "group-new",
@@ -714,8 +859,33 @@
     "long_task": false
    },
    "states": [
+    "error",
     "done"
    ]
+  },
+  {
+   "id": "group-new--error",
+   "file": "screens/group-new--error.html",
+   "group": "공연 — 모으는 재미",
+   "title": "새 그룹 · 오류",
+   "purpose": "오류 모습",
+   "role": "everyone",
+   "kind": "sheet",
+   "state_of": "group-new",
+   "state": "error",
+   "over": "concerts"
+  },
+  {
+   "id": "group-new--done",
+   "file": "screens/group-new--done.html",
+   "title": "새 그룹 · 만든 뒤",
+   "group": "공연 — 모으는 재미",
+   "kind": "sheet",
+   "over": "concerts",
+   "role": "everyone",
+   "purpose": "만든 그룹과 합친 진행도를 확인한다",
+   "state_of": "group-new",
+   "state": "done"
   },
   {
    "id": "concert-group",
@@ -738,7 +908,8 @@
     "shares": false,
     "large_list": false,
     "long_task": false
-   }
+   },
+   "states": []
   },
   {
    "id": "concert-new",
@@ -769,7 +940,20 @@
    },
    "file": "screens/concert-new.html",
    "role": "everyone",
-   "states": []
+   "states": [
+    "error"
+   ]
+  },
+  {
+   "id": "concert-new--error",
+   "file": "screens/concert-new--error.html",
+   "group": "공연 — 모으는 재미",
+   "title": "새 공연 · 오류",
+   "purpose": "오류 모습",
+   "role": "everyone",
+   "kind": "form",
+   "state_of": "concert-new",
+   "state": "error"
   },
   {
    "id": "setlist-import",
@@ -791,7 +975,27 @@
    },
    "file": "screens/setlist-import.html",
    "role": "everyone",
-   "states": []
+   "states": [
+    "error"
+   ]
+  },
+  {
+   "id": "setlist-import--error",
+   "file": "screens/setlist-import--error.html",
+   "group": "공연 — 모으는 재미",
+   "title": "setlist.fm 검색 결과 · 오류",
+   "purpose": "네트워크·인증 오류 구분 + 재시도·설정 이동",
+   "role": "everyone",
+   "kind": "sheet",
+   "state_of": "setlist-import",
+   "state": "error",
+   "rules": [
+    "R7"
+   ],
+   "policies": [
+    "[R7] 네트워크·인증 오류 구분 + 재시도·설정 이동"
+   ],
+   "over": "concert-new"
   },
   {
    "id": "song-match",
@@ -812,7 +1016,20 @@
    },
    "file": "screens/song-match.html",
    "role": "everyone",
-   "states": []
+   "states": [
+    "error"
+   ]
+  },
+  {
+   "id": "song-match--error",
+   "file": "screens/song-match--error.html",
+   "group": "공연 — 모으는 재미",
+   "title": "곡 맞추기 · 8곡 · 오류",
+   "purpose": "오류 모습",
+   "role": "everyone",
+   "kind": "form",
+   "state_of": "song-match",
+   "state": "error"
   },
   {
    "id": "concert-done",
@@ -908,7 +1125,8 @@
     "shares": false,
     "large_list": false,
     "long_task": false
-   }
+   },
+   "states": []
   },
   {
    "id": "settings",
@@ -1130,6 +1348,6 @@
    "artist-songs"
   ]
  },
- "stage": "go",
- "pending_states": 9
+ "stage": "max",
+ "pending_states": 0
 }

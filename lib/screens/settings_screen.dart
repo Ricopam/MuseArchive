@@ -9,6 +9,7 @@ import '../services/spotify_service.dart';
 import '../services/theme_manager.dart';
 import '../services/update_service.dart';
 import '../widgets/common_widgets.dart';
+import 'settings/setlist_fm_settings_card.dart';
 
 // region 설정 화면 메인
 class SettingsScreen extends StatefulWidget {
@@ -537,6 +538,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
+            // setlist.fm 키 입력(별도 위젯 — 설정 화면 크기 증가 방지)
+            const SetlistFmSettingsCard(),
             const SizedBox(height: 32),
             Text(
               '백업 및 복원',

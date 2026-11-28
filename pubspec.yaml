@@ -90,6 +90,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # 외부 서비스 출처 표시용 로고(setlist.fm 사이트 favicon)
+  assets:
+    - assets/brand/
+
   # 앱 글꼴: Pretendard(SIL OFL 1.1, assets/fonts/Pretendard-LICENSE.txt). 본문·반굵게·굵게 3종만 넣는다.
   fonts:
     - family: Pretendard

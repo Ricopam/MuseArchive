@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:my_album_app/domain/edition.dart';
+import 'package:my_album_app/utils/design_system.dart';
+import 'package:my_album_app/widgets/album/edition_widgets.dart';
+
+void main() {
+  testWidgets('판 종류 칩은 여러 개를 고르고 다시 눌러 뺄 수 있다', (tester) async {
+    var selected = <Edition>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppDesign.light,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => EditionChips(
+              selected: selected,
+              onChanged: (v) => setState(() => selected = v),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('고르지 않으면 통상판'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('edition-signed')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('edition-firstPress')));
+    await tester.pump();
+    expect(selected, [Edition.firstPress, Edition.signed]);
+    expect(find.text('초회판·사인반'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('edition-signed')));
+    await tester.pump();
+    expect(selected, [Edition.firstPress]);
+  });
+
+  testWidgets('테두리는 우선순위가 가장 높은 판 종류 색 하나만 쓴다', (tester) async {
+    late BorderSide border;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppDesign.light,
+        home: Builder(
+          builder: (context) {
+            border = editionBorder(context, const [
+              Edition.limited,
+              Edition.signed,
+            ]);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(border.color, AppTokens.light.danger);
+  });
+}

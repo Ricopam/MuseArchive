@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../domain/edition.dart';
 import '../../models/album.dart';
 import '../../screens/detail_screen.dart';
 import '../../services/haptic_service.dart';
@@ -12,6 +13,7 @@ import '../../utils/file_utils.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../animation_widgets.dart';
 import '../common_widgets.dart';
+import 'edition_widgets.dart';
 
 // region 앨범 카드 위젯
 class AlbumCard extends StatelessWidget {
@@ -19,16 +21,6 @@ class AlbumCard extends StatelessWidget {
 
   final Album album;
   final bool isCompact;
-
-  Color _getBorderColor() {
-    if (album.isLimited) {
-      return Colors.amber.shade700;
-    }
-    if (album.isSpecial) {
-      return Colors.red.shade700;
-    }
-    return Colors.transparent;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +80,7 @@ class AlbumCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(Radius.circular(12)), // 기본 카드 반경
-          side: BorderSide(color: _getBorderColor(), width: 2.5),
+          side: editionBorder(context, album.editions),
         ),
         child: Stack(
           fit: StackFit.expand,
@@ -277,7 +269,12 @@ class AlbumCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           Text(
-            album.artists.join(', '),
+            // 판 종류는 색만으로 구분하지 않고 글자로도 보인다
+            [
+              album.artists.join(', '),
+              if (!isCompact && album.editions.isNotEmpty)
+                Edition.describe(album.editions),
+            ].join(' · '),
             style: (isCompact ? textTheme.labelSmall : textTheme.bodyMedium)
                 ?.copyWith(
                   color: Colors.white.withValues(alpha: 0.8),

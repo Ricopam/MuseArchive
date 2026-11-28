@@ -87,6 +87,10 @@ Map<String, dynamic> normalizeBackupAlbumMap(Map<String, dynamic> map) {
   ]) {
     normalized[key] = coerceToStringList(normalized[key]);
   }
+  // 판 종류는 새 백업에만 있다. 있을 때만 목록으로 맞추고, 없으면 두 스위치에서 옮긴다
+  if (map['editions'] != null) {
+    normalized['editions'] = coerceToStringList(map['editions']);
+  }
 
   if ((normalized['artists'] as List).isEmpty) {
     final single = map['artist'];

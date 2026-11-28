@@ -8,6 +8,7 @@ import '../models/track.dart';
 import '../models/value_objects/release_date.dart';
 import '../viewmodels/album_form_viewmodel.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/album/edition_widgets.dart';
 import '../services/haptic_service.dart';
 import '../utils/file_utils.dart';
 import 'barcode_scanner_screen.dart';
@@ -342,20 +343,16 @@ class _AddScreenState extends State<AddScreen> {
                 _buildTextField(_controllers.style, '스타일 (쉼표로 구분)'),
               ]),
               _buildSection('옵션', [
-                _buildSwitchTile('한정판', viewModel.currentAlbum!.isLimited, (v) {
-                  viewModel.updateCurrentAlbum(
-                    viewModel.currentAlbum!.copyWith(isLimited: v),
-                  );
-                  _onFieldChanged(); // 자동 저장 트리거
-                }),
-                _buildSwitchTile('특이사항', viewModel.currentAlbum!.isSpecial, (
-                  v,
-                ) {
-                  viewModel.updateCurrentAlbum(
-                    viewModel.currentAlbum!.copyWith(isSpecial: v),
-                  );
-                  _onFieldChanged();
-                }),
+                EditionChips(
+                  selected: viewModel.currentAlbum!.editions,
+                  onChanged: (editions) {
+                    viewModel.updateCurrentAlbum(
+                      viewModel.currentAlbum!.copyWith(editions: editions),
+                    );
+                    _onFieldChanged(); // 자동 저장 트리거
+                  },
+                ),
+                const SizedBox(height: 8),
                 _buildSwitchTile('위시리스트', viewModel.currentAlbum!.isWishlist, (
                   v,
                 ) {

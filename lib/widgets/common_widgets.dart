@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
+import '../domain/media.dart';
 import 'package:flutter/services.dart';
 import '../models/album.dart';
 import '../models/artist.dart';
@@ -266,42 +268,19 @@ class AlbumFormatBadges extends StatelessWidget {
     'DVD': Color(0xFF8E24AA), // 퍼플
     'Blu-ray': Color(0xFF2962FF), // 비비드 블루
   };
-  static const _priority = ['LP', 'CD', 'DVD', 'Blu-ray'];
-  static const _aliases = {
-    'LP': ['lp', 'vinyl'],
-    'CD': ['cd'],
-    'DVD': ['dvd'],
-    'Blu-ray': ['blu-ray', 'bluray'],
-  };
   static const _unknownColor = Color(0xFF616161);
 
   @override
   Widget build(BuildContext context) {
-    final badges = <Widget>[];
-    final matched = <String>{};
-
-    for (final format in _priority) {
-      final hit = formats.any((f) {
-        final lower = f.toLowerCase();
-        return _aliases[format]!.any((a) => lower.contains(a));
-      });
-      if (hit) {
-        badges.add(_Badge(format, _colors[format]!, isCompact));
-        for (final f in formats) {
-          final lower = f.toLowerCase();
-          if (_aliases[format]!.any((a) => lower.contains(a))) {
-            matched.add(lower);
-          }
-        }
-      }
-    }
-
-    // 알려진 포맷과 매칭되지 않은 값도 원문 그대로 배지로 노출한다
-    for (final f in formats) {
-      if (!matched.contains(f.toLowerCase()) && f.trim().isNotEmpty) {
-        badges.add(_Badge(f.trim(), _unknownColor, isCompact));
-      }
-    }
+    // 매체 판정은 도메인 규칙(Medium)을 공유한다
+    final badges = <Widget>[
+      for (final medium in Medium.allOf(formats))
+        _Badge(medium.label, _colors[medium.label]!, isCompact),
+      // 알려진 포맷과 매칭되지 않은 값도 원문 그대로 배지로 노출한다
+      for (final f in formats)
+        if (Medium.of(f) == null && f.trim().isNotEmpty)
+          _Badge(f.trim(), _unknownColor, isCompact),
+    ];
 
     if (badges.isEmpty) return const SizedBox.shrink();
     return ExcludeSemantics(

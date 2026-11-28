@@ -1,4 +1,5 @@
 import 'package:uuid/uuid.dart';
+import '../domain/edition.dart';
 import 'track.dart';
 import 'value_objects/release_date.dart';
 
@@ -26,9 +27,15 @@ class Album {
   // endregion
 
   // region 플래그 필드
-  final bool isLimited;
-  final bool isSpecial;
+  /// 판 종류(한정판·초회판·사인반·기타). 비어 있으면 통상판.
+  final List<Edition> editions;
   final bool isWishlist;
+
+  /// 구버전 호환: 한정판 여부
+  bool get isLimited => editions.contains(Edition.limited);
+
+  /// 구버전 호환: 특이사항 여부(한정판 외 판 종류가 하나라도 있음)
+  bool get isSpecial => editions.any((e) => e != Edition.limited);
   // endregion
 
   // region 생성자
@@ -47,10 +54,16 @@ class Album {
     List<String>? styles,
     this.linkUrl,
     List<Track>? tracks,
-    this.isLimited = false,
-    this.isSpecial = false,
+    List<Edition>? editions,
+    bool isLimited = false,
+    bool isSpecial = false,
     this.isWishlist = false,
   }) : id = id ?? const Uuid().v4(),
+       // 판 종류를 주지 않으면 구버전 두 스위치에서 옮긴다
+       editions = Edition.normalize(
+         editions ??
+             Edition.fromLegacy(isLimited: isLimited, isSpecial: isSpecial),
+       ),
        labels = labels ?? [],
        formats = formats ?? [],
        releaseDate = releaseDate ?? const ReleaseDate(null),
@@ -85,6 +98,8 @@ class Album {
       'styles': styles,
       'linkUrl': linkUrl,
       'tracks': tracks.map((t) => t.toMap()).toList(),
+      'editions': editions.map((e) => e.code).toList(),
+      // 구버전 앱이 새 백업을 열어도 테두리가 유지되도록 함께 쓴다
       'isLimited': isLimited,
       'isSpecial': isSpecial,
       'isWishlist': isWishlist,
@@ -128,8 +143,11 @@ class Album {
       styles: List<String>.from(map['styles'] ?? []),
       linkUrl: map['linkUrl'],
       tracks: safeTracks,
-      isLimited: map['isLimited'] ?? false,
-      isSpecial: map['isSpecial'] ?? false,
+      editions: map['editions'] is List
+          ? Edition.parseCodes(map['editions'] as List)
+          : null,
+      isLimited: map['isLimited'] == true,
+      isSpecial: map['isSpecial'] == true,
       isWishlist: map['isWishlist'] ?? false,
     );
   }
@@ -152,10 +170,23 @@ class Album {
     List<String>? styles,
     String? linkUrl,
     List<Track>? tracks,
+    List<Edition>? editions,
     bool? isLimited,
     bool? isSpecial,
     bool? isWishlist,
   }) {
+    // 구버전 스위치 변경(isLimited·isSpecial)은 해당 판 종류를 넣고 빼는 것으로 옮긴다
+    var nextEditions = editions ?? this.editions;
+    if (isLimited != null) {
+      nextEditions = _toggled(nextEditions, Edition.limited, isLimited);
+    }
+    if (isSpecial != null) {
+      nextEditions = isSpecial
+          ? (nextEditions.any((e) => e != Edition.limited)
+                ? nextEditions
+                : [...nextEditions, Edition.other])
+          : nextEditions.where((e) => e == Edition.limited).toList();
+    }
     return Album(
       id: id ?? this.id,
       title: title ?? this.title,
@@ -171,11 +202,13 @@ class Album {
       styles: styles ?? this.styles,
       linkUrl: linkUrl ?? this.linkUrl,
       tracks: tracks ?? this.tracks,
-      isLimited: isLimited ?? this.isLimited,
-      isSpecial: isSpecial ?? this.isSpecial,
+      editions: nextEditions,
       isWishlist: isWishlist ?? this.isWishlist,
     );
   }
+
+  static List<Edition> _toggled(List<Edition> list, Edition e, bool on) =>
+      on ? [...list, e] : list.where((x) => x != e).toList();
   // endregion
 
   // region 연산자 오버라이드

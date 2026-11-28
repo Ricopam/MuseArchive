@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../domain/disc_layout.dart';
+import '../domain/edition.dart';
 import '../models/album.dart';
 import '../services/i_album_repository.dart';
 import '../utils/file_utils.dart';
@@ -354,6 +356,11 @@ class _DetailScreenState extends State<DetailScreen> {
             _buildInfoRow('카탈로그', _currentAlbum.catalogNumber!),
           _buildInfoRow('레이블', _currentAlbum.label),
           _buildInfoRow('형식', _currentAlbum.format),
+          // 판 종류·구성은 글자로 보인다(통상판·디스크 정보 없음이면 생략)
+          if (_currentAlbum.editions.isNotEmpty)
+            _buildInfoRow('판 종류', Edition.describe(_currentAlbum.editions)),
+          if (_discLayout.composition.isNotEmpty)
+            _buildInfoRow('구성', _discLayout.composition),
           _buildInfoRow('발매일', _currentAlbum.releaseDate.format()),
           _buildInfoRow('장르', _currentAlbum.genre),
           _buildInfoRow('스타일', _currentAlbum.style, isLast: true),
@@ -377,10 +384,17 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
+  /// 디스크·면 구분과 디스크마다 다시 매긴 곡 번호(저장 형식은 그대로)
+  DiscLayout get _discLayout =>
+      layoutDiscs(_currentAlbum.tracks, _currentAlbum.formats);
+
   Widget _buildTracklistSection(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    int trackNumber = 1;
+    final layout = _discLayout;
+    // 디스크가 한 장이고 LP 면 구분도 없으면 머리 행 없이 곡만 보인다
+    final showHeaders =
+        layout.hasMultipleDiscs || layout.sections.any((s) => s.side != null);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,32 +404,42 @@ class _DetailScreenState extends State<DetailScreen> {
         _buildSectionContainer(
           context,
           child: Column(
-            children: _currentAlbum.tracks.map((track) {
-              if (track.isHeader) {
-                return Padding(
-                  padding: const EdgeInsets.only(top: 16, bottom: 8),
-                  child: Text(
-                    track.title,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final section in layout.sections) ...[
+                if (showHeaders)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12, bottom: 4),
+                    child: Text(
+                      section.title,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                );
-              }
-              return ListTile(
-                leading: Text(
-                  '${trackNumber++}.',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.6),
+                for (final item in section.tracks)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: SizedBox(
+                      width: 32,
+                      child: Text(
+                        item.number,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                    title: Text(item.track.title),
+                    subtitle:
+                        (item.track.titleKr != null &&
+                            item.track.titleKr!.isNotEmpty)
+                        ? Text(item.track.titleKr!)
+                        : null,
+                    dense: true,
                   ),
-                ),
-                title: Text(track.title),
-                subtitle: (track.titleKr != null && track.titleKr!.isNotEmpty)
-                    ? Text(track.titleKr!)
-                    : null,
-                dense: true,
-              );
-            }).toList(),
+              ],
+            ],
           ),
         ),
       ],

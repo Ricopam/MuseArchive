@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/album.dart';
+import '../widgets/album/edition_widgets.dart';
 import '../models/artist.dart';
 import '../utils/file_utils.dart';
 import '../viewmodels/artist_viewmodel.dart';
@@ -112,12 +113,8 @@ class _ArtistDetailContentState extends State<_ArtistDetailContent> {
 
   // region UI 헬퍼
   BorderSide _getAlbumBorder(Album album, bool isSourceAlbum) {
-    if (album.isLimited) {
-      return BorderSide(color: Colors.amber.shade700, width: 2.5);
-    }
-    if (album.isSpecial) {
-      return BorderSide(color: Colors.red.shade700, width: 2.5);
-    }
+    final edition = editionBorder(context, album.editions);
+    if (edition != BorderSide.none) return edition;
     if (isSourceAlbum) {
       return const BorderSide(color: Colors.indigo, width: 2);
     }

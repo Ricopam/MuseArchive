@@ -241,5 +241,14 @@
   "license": "cc0",
   "source": "drawing",
   "url": ""
+ },
+ {
+  "slot": "cover-a20",
+  "file": "assets/photos/cover-a20.jpg",
+  "title": "자체 제작 추상 그림(시안용 대체 커버)",
+  "author": "MuseArchive 시안",
+  "license": "cc0",
+  "source": "drawing",
+  "url": ""
  }
 ]

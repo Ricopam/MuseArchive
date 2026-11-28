@@ -441,3 +441,5 @@ button.row { width: 100%; text-align: left; }
 .thumb-stack img:nth-child(3) { left: 12px; top: 12px; }
 .row-title.is-dim { color: var(--c-text-2); }
 .toolbar-btn.is-link { min-width: 44px; justify-content: center; color: var(--c-brand-text); }
+.thumb.is-round { border-radius: 999px; }   /* 아티스트 목록 사진 */
+.info a, .lead a { color: var(--c-brand-text); }   /* 문장 속 아티스트 이름 링크 */

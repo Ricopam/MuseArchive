@@ -292,6 +292,34 @@
    }
   },
   {
+   "id": "artist-songs",
+   "file": "screens/artist-songs.html",
+   "title": "YOASOBI의 내 곡 · 18곡",
+   "group": "보관함 — 둘러보고 고른다",
+   "kind": "list",
+   "archetype": "행 목록",
+   "archetype_why": "아티스트별 내 곡에서 보는 것은 곡 한 줄씩의 수록 장수라서 행 목록이다",
+   "role": "everyone",
+   "purpose": "한 아티스트의 곡 중 내 앨범에 든 곡만 모아 본다",
+   "policies": [
+    "참여한 앨범의 곡도 포함한다",
+    "같은 곡은 모든 곡과 같은 규칙으로 한 줄로 묶는다"
+   ],
+   "branches": [
+    {
+     "to": "song-detail",
+     "label": "곡 열기"
+    }
+   ],
+   "traits": {
+    "list_first_use": false,
+    "form": false,
+    "shares": false,
+    "large_list": false,
+    "long_task": false
+   }
+  },
+  {
    "id": "categories",
    "title": "카테고리",
    "group": "카테고리 — 묶어 본다",
@@ -311,6 +339,10 @@
     {
      "to": "folder-new",
      "label": "+ 새 폴더"
+    },
+    {
+     "to": "artists",
+     "label": "아티스트 모두 보기"
     }
    ],
    "traits": {
@@ -323,6 +355,77 @@
    "file": "screens/categories.html",
    "role": "everyone",
    "states": []
+  },
+  {
+   "id": "artists",
+   "file": "screens/artists.html",
+   "title": "아티스트 · 48명",
+   "group": "카테고리 — 묶어 본다",
+   "kind": "list",
+   "archetype": "행 목록",
+   "archetype_why": "아티스트 목록에서 보는 것은 아티스트마다 몇 장을 가졌는가라서 행 목록이다",
+   "role": "everyone",
+   "purpose": "내 컬렉션의 아티스트를 앨범 장수·내 곡 수와 함께 보고 고른다",
+   "policies": [
+    "검색은 별명까지 찾는다",
+    "위시리스트에만 있는 아티스트는 흐리게 보인다",
+    "사진이 없으면 대표 앨범 커버를 쓴다"
+   ],
+   "branches": [
+    {
+     "to": "artist-detail",
+     "label": "아티스트 열기"
+    }
+   ],
+   "traits": {
+    "list_first_use": false,
+    "form": false,
+    "shares": false,
+    "large_list": true,
+    "long_task": false
+   }
+  },
+  {
+   "id": "artist-detail",
+   "file": "screens/artist-detail.html",
+   "title": "YOASOBI · 앨범 3장",
+   "group": "카테고리 — 묶어 본다",
+   "kind": "detail",
+   "archetype": "대상형",
+   "archetype_why": "아티스트 상세에서 보는 것은 그 아티스트 한 명의 내 앨범·내 곡이라서 대상형이다",
+   "role": "everyone",
+   "purpose": "한 아티스트의 내 곡·앨범·참여한 앨범·위시리스트·공연·별명과 그룹을 한 페이지에서 본다",
+   "policies": [
+    "아티스트 목록 첫 번째면 앨범, 그 밖이면 참여한 앨범",
+    "포맷 정보에 Single·EP가 있을 때만 싱글·EP로 나눈다",
+    "비어 있는 묶음은 숨긴다",
+    "사진 바꾸기·정보 편집·정렬은 앱바 메뉴"
+   ],
+   "branches": [
+    {
+     "to": "artist-songs",
+     "label": "내 곡 모두 보기"
+    },
+    {
+     "to": "song-detail",
+     "label": "곡 열기"
+    },
+    {
+     "to": "album-grouped",
+     "label": "앨범 열기"
+    },
+    {
+     "to": "concert-detail",
+     "label": "공연 열기"
+    }
+   ],
+   "traits": {
+    "list_first_use": false,
+    "form": false,
+    "shares": false,
+    "large_list": false,
+    "long_task": false
+   }
   },
   {
    "id": "category-detail",
@@ -864,6 +967,14 @@
       "songs",
       "song-detail"
      ]
+    },
+    {
+     "q": "이 아티스트의 판과 곡을 얼마나 모았나",
+     "at": [
+      "artists",
+      "artist-detail",
+      "artist-songs"
+     ]
     }
    ],
    "win": "산 앨범 5장을 한 번에 보관함으로 옮길 때",
@@ -876,7 +987,10 @@
     "album-detail",
     "album-grouped",
     "songs",
-    "song-detail"
+    "song-detail",
+    "artists",
+    "artist-detail",
+    "artist-songs"
    ],
    "core": true
   },
@@ -1001,6 +1115,12 @@
    "song-suggest",
    "song-suggest--done",
    "song-split"
+  ],
+  "4.11": [
+   "categories",
+   "artists",
+   "artist-detail",
+   "artist-songs"
   ]
  },
  "stage": "go",

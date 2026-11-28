@@ -180,7 +180,10 @@ class _SongsViewState extends State<_SongsView> {
       AnimatedPageRoute(
         page: ChangeNotifierProvider.value(
           value: vm,
-          child: SongDetailScreen(lead: group.lead),
+          child: SongDetailScreen(
+            lead: group.lead,
+            members: [for (final e in group.entries) e.ref],
+          ),
         ),
       ),
     );

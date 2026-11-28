@@ -29,7 +29,8 @@ Future<void> showArtistPhotoSheet(
               );
               if (picked == null) return;
               await viewModel.updateArtistImage(picked.path);
-              onChanged();
+              // 저장을 기다리는 동안 화면이 닫혔으면 요약을 새로 만들지 않는다
+              if (context.mounted) onChanged();
             },
           ),
           if (hasImage)
@@ -40,7 +41,7 @@ Future<void> showArtistPhotoSheet(
                 HapticService.warning();
                 Navigator.pop(sheet);
                 await viewModel.updateArtistImage(null);
-                onChanged();
+                if (context.mounted) onChanged();
               },
             ),
         ],
@@ -138,7 +139,7 @@ Future<void> showArtistInfoDialog(
                   .toList();
               Navigator.pop(dialog);
               await viewModel.updateArtistMetadata(aliasList, groups);
-              onChanged();
+              if (context.mounted) onChanged();
             },
             child: const Text('저장'),
           ),

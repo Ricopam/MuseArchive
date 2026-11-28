@@ -20,7 +20,8 @@ enum ArtistSort {
 /// 앨범·같은 곡 결정·같은 앨범 묶음이 바뀌면 다음에 읽을 때 다시 계산한다.
 class ArtistsViewModel extends ChangeNotifier {
   ArtistsViewModel(this._repository, this._home, this._decisions, this._links) {
-    for (final source in [_home, _decisions, _links]) {
+    _home.addListener(_onHomeChanged);
+    for (final source in [_decisions, _links]) {
       source.addListener(invalidate);
     }
   }
@@ -31,6 +32,15 @@ class ArtistsViewModel extends ChangeNotifier {
   final AlbumLinksViewModel _links;
 
   List<ArtistSummary>? _summaries;
+
+  /// 마지막으로 요약한 앨범 목록(홈의 검색어·보기 모드처럼 앨범과 무관한 알림은 건너뛴다)
+  List<Object>? _summarizedAlbums;
+
+  void _onHomeChanged() {
+    if (identical(_home.allAlbums, _summarizedAlbums)) return;
+    invalidate();
+  }
+
   String _query = '';
   ArtistSort _sort = ArtistSort.albumCount;
 
@@ -38,15 +48,20 @@ class ArtistsViewModel extends ChangeNotifier {
   ArtistSort get sort => _sort;
 
   /// 모든 아티스트(앨범 많은 순)
-  List<ArtistSummary> get all => _summaries ??= summarizeArtists(
-    _home.allAlbums,
-    groupSongs(
+  List<ArtistSummary> get all => _summaries ??= _summarize();
+
+  List<ArtistSummary> _summarize() {
+    _summarizedAlbums = _home.allAlbums;
+    return summarizeArtists(
       _home.allAlbums,
-      decisions: _decisions.decisions,
-      albumGroupOf: _links.linkIdOf,
-    ),
-    records: _repository.getAllArtists(),
-  );
+      groupSongs(
+        _home.allAlbums,
+        decisions: _decisions.decisions,
+        albumGroupOf: _links.linkIdOf,
+      ),
+      records: _repository.getAllArtists(),
+    );
+  }
 
   /// 검색(이름·별명)과 정렬을 적용한 목록
   List<ArtistSummary> get visible {
@@ -85,7 +100,8 @@ class ArtistsViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    for (final source in [_home, _decisions, _links]) {
+    _home.removeListener(_onHomeChanged);
+    for (final source in [_decisions, _links]) {
       source.removeListener(invalidate);
     }
     super.dispose();

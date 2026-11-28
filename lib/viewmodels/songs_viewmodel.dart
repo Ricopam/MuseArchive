@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/song_identity.dart';
 import '../models/album.dart';
+import '../models/song_decision.dart';
 import '../services/i_album_repository.dart';
 import '../utils/korean_search_utils.dart';
 import 'album_links_viewmodel.dart';
@@ -105,6 +106,7 @@ class SongsViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       _albums = await _repository.getAll();
+      if (_disposed) return;
       _failed = false;
     } catch (e) {
       debugPrint('[SongsViewModel] 앨범 목록 불러오기 실패: $e');
@@ -132,34 +134,40 @@ class SongsViewModel extends ChangeNotifier {
     _invalidate();
   }
 
-  /// [ref]가 들어 있는 지금의 묶음(곡 상세가 결정 뒤에도 같은 곡을 따라간다)
-  SongGroup? groupContaining(SongEntry entry) {
-    for (final g in _groups) {
-      if (g.contains(entry.ref)) return g;
+  /// [refs] 중 하나라도 들어 있는 지금의 묶음(대표 곡의 앨범을 지워도 남은 곡을 따라간다)
+  SongGroup? groupContainingAny(List<SongRef> refs) {
+    for (final ref in refs) {
+      for (final g in _groups) {
+        if (g.contains(ref)) return g;
+      }
     }
     return null;
   }
 
   void _regroup() {
-    final artist = artistName == null ? null : artistKey(artistName!);
-    final albums = artist == null
-        ? _albums
-        : _albums.where(
-            (a) => a.artists.any((name) => artistKey(name) == artist),
-          );
-    _groups = groupSongs(
-      albums,
+    // 아티스트별 내 곡도 전체 앨범으로 묶은 뒤 그 아티스트 곡만 남긴다
+    // (아티스트 상세의 곡·앨범 수와 같은 기준)
+    final all = groupSongs(
+      _albums,
       decisions: _decisions.decisions,
       albumGroupOf: _links.linkIdOf,
     );
+    final artist = artistName == null ? null : artistKey(artistName!);
+    bool isMine(SongGroup g) => g.entries.any(
+      (e) => e.album.artists.any((name) => artistKey(name) == artist),
+    );
+    _groups = artist == null ? all : all.where(isMine).toList();
     _suggestions = suggestSameSongs(_groups, decisions: _decisions.decisions);
     _invalidate();
   }
 
   void _invalidate() {
     _visible = null;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
+
+  /// 불러오는 도중 화면이 닫혀도 정리된 뒤에 알리지 않는다
+  bool _disposed = false;
 
   List<SongGroup> _applyView() {
     final matched = _query.trim().isEmpty
@@ -226,6 +234,7 @@ class SongsViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _decisions.removeListener(_regroup);
     _links.removeListener(_regroup);
     _concerts?.removeListener(_invalidate);

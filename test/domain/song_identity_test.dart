@@ -259,4 +259,31 @@ void main() {
     // CPU 경쟁으로 약 1.7배 느려지므로, 여기서는 구조적 회귀(처음 구현 502ms)를 잡는 상한만 둔다.
     expect(best, lessThanOrEqualTo(100));
   });
+
+  group('격리 리뷰 회귀', () {
+    test('제안으로 묶은 곡을 나중에 따로 보면 예전 묶기 결정이 다시 붙이지 않는다', () {
+      final albums = [
+        album('a1', ['Kaibutsu']),
+        album('a2', ['Kaibutsu']),
+        album('b1', ['Kaibutsuu']),
+      ];
+      final groups = groupSongs(
+        albums,
+        decisions: [
+          decision(SongDecisionKind.merge, ref('a1', 0), ref('b1', 0), 1),
+          decision(SongDecisionKind.split, ref('a2', 0), ref('b1', 0), 2),
+        ],
+      );
+      expect(groupOf(groups, 'a1', 0).contains(ref('b1', 0)), isFalse);
+      expect(groupOf(groups, 'a1', 0).contains(ref('a2', 0)), isTrue);
+    });
+
+    test('버전 표기는 단어 단위로만 맞춘다(Alive는 Live가 아니다)', () {
+      expect(versionOf('Song - Alive'), originalVersion);
+      expect(songKey('Song - Alive'), isNot(songKey('Song')));
+      expect(versionOf('Song (Live at Budokan)'), 'Live');
+      expect(versionOf('Song (Inst.)'), 'Instrumental');
+      expect(versionOf('Song (2019 Remastered)'), originalVersion);
+    });
+  });
 }

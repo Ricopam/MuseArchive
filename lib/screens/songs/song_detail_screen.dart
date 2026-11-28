@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../domain/song_identity.dart';
 import '../../models/concert.dart';
+import '../../models/song_decision.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
 import '../../services/i_album_repository.dart';
@@ -24,7 +25,7 @@ import 'song_sheets.dart';
 Future<void> openSongDetail(
   BuildContext context, {
   required IAlbumRepository repository,
-  required SongEntry lead,
+  required SongGroup group,
 }) {
   return Navigator.push(
     context,
@@ -36,7 +37,10 @@ Future<void> openSongDetail(
           context.read<AlbumLinksViewModel>(),
           concerts: context.read<ConcertsViewModel>(),
         )..load(),
-        child: SongDetailScreen(lead: lead),
+        child: SongDetailScreen(
+          lead: group.lead,
+          members: [for (final e in group.entries) e.ref],
+        ),
       ),
     ),
   );
@@ -45,9 +49,16 @@ Future<void> openSongDetail(
 /// 곡 상세(시안 song-detail): 버전별 수록 앨범과 공연에서 부른 기록.
 /// 결정(따로 보기·묶기) 뒤에도 [lead] 곡이 들어 있는 묶음을 따라간다.
 class SongDetailScreen extends StatelessWidget {
-  const SongDetailScreen({super.key, required this.lead});
+  const SongDetailScreen({
+    super.key,
+    required this.lead,
+    this.members = const [],
+  });
 
   final SongEntry lead;
+
+  /// 처음 열 때 같은 묶음이던 곡들(대표 곡의 앨범을 지워도 남은 곡으로 따라간다)
+  final List<SongRef> members;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +69,7 @@ class SongDetailScreen extends StatelessWidget {
         body: const Center(child: CupertinoActivityIndicator()),
       );
     }
-    final group = vm.groupContaining(lead);
+    final group = vm.groupContainingAny([lead.ref, ...members]);
     if (group == null) {
       // 앨범이 지워져 곡이 사라졌다
       return Scaffold(

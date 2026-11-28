@@ -56,22 +56,28 @@ String artistKey(String artist) {
 /// 원곡 버전 이름(Remaster 포함)
 const originalVersion = '원곡';
 
-const _versionRules = <(List<String>, String)>[
+/// 버전 표기 규칙. 영문은 단어 경계로만 맞춘다('Alive'·'Lively'는 Live가 아니다)
+final _versionRules = <(RegExp, String)>[
   (
-    ['instrumental', 'off vocal', 'karaoke', 'インスト', 'オフボーカル', 'カラオケ'],
+    _rule(r'instrumental|inst|off vocal|karaoke', 'インスト|オフボーカル|カラオケ'),
     'Instrumental',
   ),
-  (['tv size', 'tv ver', 'tv edit', 'tvサイズ'], 'TV size'),
-  (['acoustic', 'アコースティック'], 'Acoustic'),
-  (['remix', ' mix', 'リミックス'], 'Remix'),
-  (['live', 'ライブ'], 'Live'),
+  (_rule(r'tv size|tv ver|tv edit', 'tvサイズ'), 'TV size'),
+  (_rule(r'acoustic', 'アコースティック'), 'Acoustic'),
+  (_rule(r'remix|mix', 'リミックス'), 'Remix'),
+  (_rule(r'live', 'ライブ'), 'Live'),
 ];
+final _remaster = RegExp(r'\bremaster(ed)?\b');
+
+/// 영문 단어(경계 있음) 또는 일본어 표기(경계 없음)
+RegExp _rule(String latin, String japanese) =>
+    RegExp(r'\b(?:' + latin + r')\b|' + japanese);
 
 String? _versionKind(String tag) {
-  final t = ' ${toHalfWidth(tag).toLowerCase().trim()}';
-  if (t.contains('remaster')) return originalVersion;
-  for (final (words, name) in _versionRules) {
-    if (words.any(t.contains)) return name;
+  final t = toHalfWidth(tag).toLowerCase().trim();
+  if (_remaster.hasMatch(t)) return originalVersion;
+  for (final (rule, name) in _versionRules) {
+    if (rule.hasMatch(t)) return name;
   }
   return null;
 }
@@ -248,7 +254,17 @@ List<SongGroup> groupSongs(
     final kr = e.track.titleKr;
     return kr == null || kr.trim().isEmpty ? '' : songKey(kr);
   });
-  final merges = latest.where((d) => d.kind == SongDecisionKind.merge).toList();
+  // 따로 보기가 묶기보다 나중이면 그 곡을 가리키는 예전 묶기 결정은 무시한다
+  // (제안으로 묶은 뒤 그 곡을 따로 보면 다시 붙지 않게)
+  final detachedAt = <SongRef, DateTime>{
+    for (final d in latest)
+      if (d.kind == SongDecisionKind.split) d.b: d.createdAt,
+  };
+  bool supersededBySplit(SongDecision d) =>
+      [d.a, d.b].any((r) => detachedAt[r]?.isAfter(d.createdAt) ?? false);
+  final merges = latest
+      .where((d) => d.kind == SongDecisionKind.merge && !supersededBySplit(d))
+      .toList();
   if (merges.isNotEmpty) {
     // 결정이 있을 때만 곡 → 위치 색인을 만든다(결정 없는 대부분의 경우 비용 0)
     final indexOf = {
@@ -345,6 +361,9 @@ List<(SongGroup, SongGroup)> suggestSameSongs(
       for (var y = x + 1; y < members.length; y++) {
         final i = members[x], j = members[y];
         if (digits[i] != digits[j]) continue;
+        // 글자 쌍 겹침의 최댓값(2·짧은 길이/두 길이 합)이 기준 미만이면 비교하지 않는다
+        final li = keys[i].length, lj = keys[j].length;
+        if (2 * (li < lj ? li : lj) < threshold * (li + lj)) continue;
         if (!seenPairs.add((i, j))) continue;
         if (_dice(bigramsOf(i), bigramsOf(j)) < threshold) continue;
         if (hasDecision(groups[i], groups[j])) continue;

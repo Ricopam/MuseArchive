@@ -57,7 +57,7 @@ class TopSongsBlock extends StatelessWidget {
               onTap: () => openSongDetail(
                 context,
                 repository: repository,
-                lead: top[i].lead,
+                group: top[i],
               ),
             ),
         ],

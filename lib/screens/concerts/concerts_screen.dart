@@ -8,6 +8,7 @@ import '../../domain/unlock.dart';
 import '../../models/concert.dart';
 import '../../services/haptic_service.dart';
 import '../../services/setlist_fm_service.dart';
+import '../../services/spotify_playlist_service.dart';
 import '../../utils/design_system.dart';
 import '../../utils/file_utils.dart';
 import '../../viewmodels/concerts_viewmodel.dart';
@@ -17,6 +18,7 @@ import '../../widgets/large_title_scaffold.dart';
 import 'concert_detail_screen.dart';
 import 'concert_new_screen.dart';
 import 'setlist_import_sheet.dart';
+import 'spotify_import_sheet.dart';
 
 /// 공연 탭: 다녀온 공연 카드와 해금 진행도(PRD 4.4)
 class ConcertsScreen extends StatelessWidget {
@@ -77,6 +79,8 @@ class ConcertsScreen extends StatelessWidget {
           sources: [
             if (context.read<SetlistFmService?>() case final setlist?)
               setlistFmOption(setlist),
+            if (context.read<SpotifyPlaylistService?>() case final spotify?)
+              spotifyOption(spotify),
           ],
         ),
       ),

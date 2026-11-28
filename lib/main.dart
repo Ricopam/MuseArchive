@@ -7,6 +7,7 @@ import 'services/i_album_repository.dart';
 import 'screens/root_shell.dart';
 import 'services/theme_manager.dart';
 import 'services/setlist_fm_service.dart';
+import 'services/spotify_playlist_service.dart';
 import 'services/spotify_service.dart';
 import 'services/vocadb_service.dart';
 import 'services/musicbrainz_service.dart';
@@ -60,6 +61,7 @@ void main() async {
         Provider<SpotifyService>.value(value: spotifyService),
         Provider<UpdateService>.value(value: updateService),
         Provider<SetlistFmService>.value(value: SetlistFmService()),
+        Provider<SpotifyPlaylistService>.value(value: SpotifyPlaylistService()),
 
         // 뷰모델 프로바이더
         ChangeNotifierProvider(

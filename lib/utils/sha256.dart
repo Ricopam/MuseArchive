@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 /// SHA-256(FIPS 180-4). Spotify PKCE code_challenge 계산에만 쓴다.
 ///
-/// ponytail: 새 패키지(crypto)를 넣으면 사용자가 관리 중인 pubspec.lock이 바뀌어
+/// 의도적 단순화: 새 패키지(crypto)를 넣으면 사용자가 관리 중인 pubspec.lock이 바뀌어
 /// 직접 구현했다. 해시가 더 필요해지면 crypto 패키지로 바꾼다.
 Uint8List sha256(List<int> message) {
   const k = <int>[

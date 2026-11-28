@@ -558,7 +558,7 @@ class AlbumRepository implements IAlbumRepository {
   Future<String?> exportBackup() async {
     try {
       final tempDir = await getTemporaryDirectory();
-      return exportBackupFromTempDirectory(tempDir);
+      return await exportBackupFromTempDirectory(tempDir);
     } catch (e) {
       debugPrint('Backup export failed: $e');
       return null;
@@ -751,7 +751,11 @@ class AlbumRepository implements IAlbumRepository {
       final tempDir = await getTemporaryDirectory();
       final appDir = await getApplicationDocumentsDirectory();
 
-      return importBackupFromZipPath(zipPath, tempDir: tempDir, appDir: appDir);
+      return await importBackupFromZipPath(
+        zipPath,
+        tempDir: tempDir,
+        appDir: appDir,
+      );
     } catch (e) {
       debugPrint('Backup restore failed: $e');
       _lastBackupRestoreError = '파일 선택 중 오류가 발생했습니다.';

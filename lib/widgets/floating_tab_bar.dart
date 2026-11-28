@@ -152,3 +152,22 @@ class _TabButton extends StatelessWidget {
     );
   }
 }
+
+/// 탭 화면이 탭바를 잠시 숨길 때 쓰는 신호(예: 여러 장 선택의 아래 버튼)
+class RootShellScope extends InheritedWidget {
+  const RootShellScope({
+    super.key,
+    required this.tabBarHidden,
+    required super.child,
+  });
+
+  final ValueNotifier<bool> tabBarHidden;
+
+  /// 탭 구조 밖(단독 화면·테스트)에서는 null
+  static ValueNotifier<bool>? tabBarHiddenOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<RootShellScope>()?.tabBarHidden;
+
+  @override
+  bool updateShouldNotify(RootShellScope oldWidget) =>
+      tabBarHidden != oldWidget.tabBarHidden;
+}

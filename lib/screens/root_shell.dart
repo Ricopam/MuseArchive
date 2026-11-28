@@ -49,6 +49,14 @@ class RootShell extends StatefulWidget {
 
 class _RootShellState extends State<RootShell> {
   int _index = 0;
+  final _tabBarHidden = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _tabBarHidden.dispose();
+    super.dispose();
+  }
+
   bool _tabBarMinimized = false;
 
   // 처음 연 탭만 만든다(안 연 탭의 데이터 로드를 미룬다)
@@ -88,21 +96,30 @@ class _RootShellState extends State<RootShell> {
         extendBody: true,
         body: NotificationListener<UserScrollNotification>(
           onNotification: _onScroll,
-          child: IndexedStack(
-            index: _index,
-            children: [
-              for (var i = 0; i < widget.tabs.length; i++)
-                _builtTabs.contains(i)
-                    ? widget.tabs[i].builder(context)
-                    : const SizedBox.shrink(),
-            ],
+          child: RootShellScope(
+            tabBarHidden: _tabBarHidden,
+            child: IndexedStack(
+              index: _index,
+              children: [
+                for (var i = 0; i < widget.tabs.length; i++)
+                  _builtTabs.contains(i)
+                      ? widget.tabs[i].builder(context)
+                      : const SizedBox.shrink(),
+              ],
+            ),
           ),
         ),
-        bottomNavigationBar: FloatingTabBar(
-          items: [for (final tab in widget.tabs) tab.item],
-          selectedIndex: _index,
-          minimized: _tabBarMinimized,
-          onSelected: _select,
+        // 선택 모드처럼 화면이 아래 버튼을 쓰는 동안에는 탭바를 숨긴다
+        bottomNavigationBar: ValueListenableBuilder<bool>(
+          valueListenable: _tabBarHidden,
+          builder: (context, hidden, _) => hidden
+              ? const SizedBox.shrink()
+              : FloatingTabBar(
+                  items: [for (final tab in widget.tabs) tab.item],
+                  selectedIndex: _index,
+                  minimized: _tabBarMinimized,
+                  onSelected: _select,
+                ),
         ),
       ),
     );

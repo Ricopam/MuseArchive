@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -8,11 +7,13 @@ import '../../domain/edition.dart';
 import '../../models/album.dart';
 import '../../screens/detail_screen.dart';
 import '../../services/haptic_service.dart';
-import '../../services/i_album_repository.dart';
 import '../../utils/file_utils.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../animation_widgets.dart';
 import '../common_widgets.dart';
+import '../../utils/design_system.dart';
+import '../../viewmodels/selection_viewmodel.dart';
+import 'album_menu_sheet.dart';
 import 'edition_widgets.dart';
 
 // region 앨범 카드 위젯
@@ -25,8 +26,17 @@ class AlbumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.read<HomeViewModel>();
+    final selection = context.watch<SelectionViewModel?>();
+    final isSelecting = selection?.isSelecting ?? false;
+    final isSelected = selection?.isSelected(album.id) ?? false;
     // 재정렬 모드인 경우 ReorderableGridView가 사용할 수 있도록 사용자 지정 onLongPress를 비활성화합니다.
-    final canShowMenu = !viewModel.isReorderMode;
+    // 선택 중에는 누르면 고르기만 하고 메뉴는 열지 않는다.
+    final canShowMenu = !viewModel.isReorderMode && !isSelecting;
+
+    void toggleSelection() {
+      HapticService.selection();
+      selection?.toggle(album.id);
+    }
 
     void openDetail() async {
       HapticService.lightTap();
@@ -39,10 +49,7 @@ class AlbumCard extends StatelessWidget {
       }
     }
 
-    void openMenu() {
-      HapticService.dragStart();
-      showMoveAlbumSheet(context, album, viewModel);
-    }
+    void openMenu() => showAlbumMenu(context, album);
 
     final artistLabel = album.artists.join(', ');
     return Semantics(
@@ -50,16 +57,20 @@ class AlbumCard extends StatelessWidget {
           ? '${album.title} 앨범'
           : '${album.title}, $artistLabel 앨범',
       button: true,
+      selected: isSelecting ? isSelected : null,
       // 스크린리더 활성화 액션이 실제 카드 제스처와 동일하게 동작하도록 연결한다
-      onTap: openDetail,
+      onTap: isSelecting ? toggleSelection : openDetail,
       onLongPress: canShowMenu ? openMenu : null,
       child: ExcludeSemantics(
         child: _buildCard(
           context,
           viewModel,
           canShowMenu,
-          openDetail,
+          isSelecting ? toggleSelection : openDetail,
           openMenu,
+          selectionMark: isSelecting
+              ? _SelectionMark(selected: isSelected)
+              : null,
         ),
       ),
     );
@@ -70,10 +81,11 @@ class AlbumCard extends StatelessWidget {
     HomeViewModel viewModel,
     bool canShowMenu,
     VoidCallback onOpenDetail,
-    VoidCallback onOpenMenu,
-  ) {
+    VoidCallback onOpenMenu, {
+    Widget? selectionMark,
+  }) {
     return TapScaleWrapper(
-      enabled: canShowMenu,
+      enabled: canShowMenu || selectionMark != null,
       onTap: onOpenDetail,
       onLongPress: canShowMenu ? onOpenMenu : null,
       child: Card(
@@ -89,131 +101,10 @@ class AlbumCard extends StatelessWidget {
             _buildGradientOverlay(),
             _buildAlbumInfo(context),
             _buildFormatBadge(isCompact),
+            ?selectionMark,
           ],
         ),
       ),
-    );
-  }
-
-  static void showMoveAlbumSheet(
-    BuildContext context,
-    Album album,
-    HomeViewModel viewModel,
-  ) {
-    final isWishlist = album.isWishlist;
-    final theme = Theme.of(context);
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (builderContext) {
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-          child: Container(
-            decoration: BoxDecoration(
-              color: theme.cardColor.withValues(alpha: 0.85),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-              ),
-            ),
-            child: SafeArea(
-              child: Wrap(
-                children: <Widget>[
-                  // 시트 배경이 투명해 기본 showDragHandle이 카드 밖에
-                  // 뜨므로, 카드 안쪽에 핸들을 직접 그린다
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      margin: const EdgeInsets.only(top: 10),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.4,
-                        ),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Text(
-                      album.title,
-                      style: theme.textTheme.titleLarge,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: Icon(
-                      isWishlist
-                          ? Icons.collections_bookmark_outlined
-                          : Icons.favorite_border,
-                    ),
-                    title: Text(isWishlist ? '컬렉션으로 이동' : '위시리스트로 이동'),
-                    onTap: () async {
-                      HapticService.selection();
-                      Navigator.pop(builderContext);
-                      await viewModel.toggleWishlistStatus(album.id);
-
-                      if (context.mounted) {
-                        final message = isWishlist
-                            ? '앨범을 컬렉션으로 옮겼습니다.'
-                            : '앨범을 위시리스트로 옮겼습니다.';
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(message),
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24.0),
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(
-                      Icons.delete_outline,
-                      color: Colors.red,
-                    ),
-                    title: const Text(
-                      '앨범 삭제',
-                      style: TextStyle(color: Colors.red),
-                    ),
-                    onTap: () async {
-                      HapticService.warning();
-                      Navigator.pop(builderContext);
-                      final confirm = await ConfirmDialog.show(
-                        context,
-                        title: '앨범 삭제',
-                        content: '정말로 이 앨범을 삭제하시겠습니까?',
-                        confirmText: '삭제',
-                        isDestructive: true,
-                      );
-                      if (!confirm || !context.mounted) return;
-                      await deleteAlbumWithUndo(
-                        context.read<IAlbumRepository>(),
-                        album,
-                        ScaffoldMessenger.of(context),
-                      );
-                    },
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.cancel_outlined),
-                    title: const Text('취소'),
-                    onTap: () => Navigator.pop(builderContext),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 
@@ -298,3 +189,33 @@ class AlbumCard extends StatelessWidget {
   }
 }
 // endregion
+
+/// 선택 모드에서 카드 오른쪽 위에 보이는 고름 표시(색 + 체크 모양으로 구분)
+class _SelectionMark extends StatelessWidget {
+  const _SelectionMark({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Positioned(
+      top: 8,
+      right: 8,
+      child: AnimatedContainer(
+        duration: AppMotion.of(context),
+        curve: AppMotion.curve,
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: selected ? t.brand : Colors.black.withValues(alpha: 0.25),
+          border: Border.all(color: Colors.white, width: 2),
+        ),
+        child: selected
+            ? const Icon(Icons.check, size: 18, color: Colors.white)
+            : null,
+      ),
+    );
+  }
+}

@@ -154,7 +154,7 @@ void main() {
     // 카드 롱프레스 → 삭제 → 확인 다이얼로그
     await tester.longPress(seedCard);
     await settle(tester);
-    await tester.tap(find.text('앨범 삭제'));
+    await tester.tap(find.byKey(const ValueKey('album-menu-삭제')));
     await settle(tester);
     await tester.tap(find.widgetWithText(FilledButton, '삭제'));
     await settle(tester);
@@ -190,7 +190,7 @@ void main() {
 
       await tester.longPress(find.widgetWithText(TapScaleWrapper, seedTitle));
       await settle(tester);
-      await tester.tap(find.text('위시리스트로 이동'));
+      await tester.tap(find.text('위시리스트로 옮기기'));
       await settle(tester);
       expect(find.text(seedTitle), findsNothing);
 
@@ -205,7 +205,7 @@ void main() {
 
       await tester.longPress(find.widgetWithText(TapScaleWrapper, seedTitle));
       await settle(tester);
-      await tester.tap(find.text('컬렉션으로 이동'));
+      await tester.tap(find.text('보관함으로 옮기기'));
       await settle(tester);
       expect(find.text(seedTitle), findsNothing);
 

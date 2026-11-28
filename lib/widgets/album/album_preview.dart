@@ -9,7 +9,7 @@ import '../../services/haptic_service.dart';
 import '../../utils/file_utils.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../animation_widgets.dart';
-import 'album_card.dart';
+import 'album_menu_sheet.dart';
 
 class AlbumPreviewCard extends StatelessWidget {
   const AlbumPreviewCard({super.key, required this.album});
@@ -30,10 +30,7 @@ class AlbumPreviewCard extends StatelessWidget {
       if (result == true) viewModel.loadAlbums();
     }
 
-    void openMenu() {
-      HapticService.dragStart();
-      AlbumCard.showMoveAlbumSheet(context, album, viewModel);
-    }
+    void openMenu() => showAlbumMenu(context, album);
 
     return Semantics(
       label: '${album.title}, ${album.artist} 앨범 미리보기',
@@ -117,17 +114,13 @@ class AlbumPreviewRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final viewModel = context.read<HomeViewModel>();
 
     void select() {
       HapticService.selection();
       onSelect();
     }
 
-    void openMenu() {
-      HapticService.dragStart();
-      AlbumCard.showMoveAlbumSheet(context, album, viewModel);
-    }
+    void openMenu() => showAlbumMenu(context, album);
 
     return Semantics(
       label: '${album.title}, ${album.artist} 앨범 미리보기 선택',

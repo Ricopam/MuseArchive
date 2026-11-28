@@ -391,23 +391,42 @@ Future<void> deleteAlbumWithUndo(
   IAlbumRepository repository,
   Album album,
   ScaffoldMessengerState messenger,
-) async {
+) => deleteAlbumsWithUndo(
+  repository,
+  [album],
+  messenger,
+  message: '앨범이 삭제되었습니다.',
+);
+
+/// 여러 앨범을 한 번에 지우고 스낵바 하나로 모두 되돌릴 수 있게 한다(일괄 삭제).
+Future<void> deleteAlbumsWithUndo(
+  IAlbumRepository repository,
+  List<Album> albums,
+  ScaffoldMessengerState messenger, {
+  String? message,
+}) async {
+  if (albums.isEmpty) return;
   // 삭제로 아티스트 레코드가 사라질 수 있어 복원용 스냅샷을 먼저 둔다
-  final artists = album.artists
+  final artistNames = albums.expand((a) => a.artists).toSet();
+  final artists = artistNames
       .map(repository.getArtistByName)
       .whereType<Artist>()
       .toList();
 
   // 수동 정렬 순서를 되돌릴 수 있게 삭제 전 위치를 기억한다
   final before = await repository.getAll();
-  final originalIndex = before.indexWhere((a) => a.id == album.id);
+  final originalIndex = {
+    for (final a in albums) a.id: before.indexWhere((b) => b.id == a.id),
+  };
 
-  await repository.delete(album.id, preserveFiles: true);
+  for (final album in albums) {
+    await repository.delete(album.id, preserveFiles: true);
+  }
 
   messenger
       .showSnackBar(
         SnackBar(
-          content: const Text('앨범이 삭제되었습니다.'),
+          content: Text(message ?? '${albums.length}장을 삭제했어요'),
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(label: '실행 취소', onPressed: () {}),
         ),
@@ -416,14 +435,23 @@ Future<void> deleteAlbumWithUndo(
       .then((reason) async {
         try {
           if (reason == SnackBarClosedReason.action) {
-            await _restoreDeletedAlbum(
-              repository,
-              album,
-              artists,
-              originalIndex,
-            );
+            // 앞 위치부터 복원해야 뒤 앨범의 원래 위치가 어긋나지 않는다
+            final ordered = [...albums]
+              ..sort(
+                (a, b) => originalIndex[a.id]!.compareTo(originalIndex[b.id]!),
+              );
+            for (final album in ordered) {
+              await _restoreDeletedAlbum(
+                repository,
+                album,
+                artists.where((x) => album.artists.contains(x.name)).toList(),
+                originalIndex[album.id]!,
+              );
+            }
           } else {
-            await _purgePreservedFiles(album);
+            for (final album in albums) {
+              await _purgePreservedFiles(album);
+            }
           }
         } catch (e) {
           // 복원/정리 실패를 조용히 삼키지 않고 로그와 사용자 안내를 남긴다

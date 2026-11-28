@@ -94,15 +94,15 @@ flutter:
   assets:
     - assets/brand/
 
-  # 앱 글꼴: Pretendard(SIL OFL 1.1, assets/fonts/Pretendard-LICENSE.txt). 본문·반굵게·굵게 3종만 넣는다.
+  # 앱 글꼴: Pretendard JP(SIL OFL 1.1, assets/fonts/PretendardJP-LICENSE.txt). 한글·라틴에 일본어 한자 포함, 본문·반굵게·굵게 3종만 넣는다.
   fonts:
-    - family: Pretendard
+    - family: PretendardJP
       fonts:
-        - asset: assets/fonts/Pretendard-Regular.otf
+        - asset: assets/fonts/PretendardJP-Regular.otf
           weight: 400
-        - asset: assets/fonts/Pretendard-SemiBold.otf
+        - asset: assets/fonts/PretendardJP-SemiBold.otf
           weight: 600
-        - asset: assets/fonts/Pretendard-Bold.otf
+        - asset: assets/fonts/PretendardJP-Bold.otf
           weight: 700
 
   # To add assets to your application, add an assets section, like this:

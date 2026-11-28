@@ -198,7 +198,7 @@ class SpringCurve extends Curve {
 
 /// 기기 글자 배율을 따르면서 HIG 크기 체계(34·22·17·15·13)를 맞춘 앱 테마
 abstract final class AppDesign {
-  static const String fontFamily = 'Pretendard';
+  static const String fontFamily = 'PretendardJP';
 
   static ThemeData get light => _build(Brightness.light, AppTokens.light);
   static ThemeData get dark => _build(Brightness.dark, AppTokens.dark);

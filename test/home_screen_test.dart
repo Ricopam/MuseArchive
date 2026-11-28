@@ -5,12 +5,13 @@ import 'package:provider/provider.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 
 import 'package:my_album_app/models/album.dart';
-import 'package:my_album_app/screens/all_songs_screen.dart';
+import 'package:my_album_app/screens/songs/all_songs_screen.dart';
 import 'package:my_album_app/screens/home_screen.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
 import 'package:my_album_app/viewmodels/home_viewmodel.dart';
 
 import 'fakes.dart';
+import 'song_providers.dart';
 
 void main() {
   // S01: 홈 컬렉션/위시리스트 전환·검색·정렬 / S02: 보기 모드 순환·재정렬
@@ -24,6 +25,7 @@ void main() {
           providers: [
             Provider<IAlbumRepository>.value(value: repository),
             ChangeNotifierProvider<HomeViewModel>.value(value: viewModel),
+            ...songProviders(),
           ],
           child: const MaterialApp(home: HomeScreen()),
         ),

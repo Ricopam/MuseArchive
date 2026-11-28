@@ -11,6 +11,8 @@ class LargeTitleScaffold extends StatefulWidget {
     this.actions = const [],
     this.leading,
     required this.children,
+    this.itemCount = 0,
+    this.itemBuilder,
   });
 
   final String title;
@@ -18,6 +20,10 @@ class LargeTitleScaffold extends StatefulWidget {
   final List<Widget> actions;
   final Widget? leading;
   final List<Widget> children;
+
+  /// [children] 뒤에 이어지는 긴 목록(곡 1,000개 이상): 보이는 행만 만든다
+  final int itemCount;
+  final IndexedWidgetBuilder? itemBuilder;
 
   @override
   State<LargeTitleScaffold> createState() => _LargeTitleScaffoldState();
@@ -37,6 +43,25 @@ class _LargeTitleScaffoldState extends State<LargeTitleScaffold> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final head = <Widget>[
+      Semantics(
+        header: true,
+        child: Text(widget.title, style: theme.textTheme.displayLarge),
+      ),
+      if (widget.lead != null) ...[
+        const SizedBox(height: 2),
+        Text(
+          widget.lead!,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+      const SizedBox(height: AppSpacing.blockGap),
+      ...widget.children,
+    ];
+    final lazy = widget.itemBuilder == null ? 0 : widget.itemCount;
     return Scaffold(
       appBar: AppBar(
         leading: widget.leading,
@@ -49,31 +74,17 @@ class _LargeTitleScaffoldState extends State<LargeTitleScaffold> {
       ),
       body: NotificationListener<ScrollUpdateNotification>(
         onNotification: _onScroll,
-        child: ListView(
+        child: ListView.builder(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.pageX,
             0,
             AppSpacing.pageX,
             AppSpacing.tabBarClearance,
           ),
-          children: [
-            Semantics(
-              header: true,
-              child: Text(widget.title, style: theme.textTheme.displayLarge),
-            ),
-            if (widget.lead != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                widget.lead!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.blockGap),
-            ...widget.children,
-          ],
+          itemCount: head.length + lazy,
+          itemBuilder: (context, i) => i < head.length
+              ? head[i]
+              : widget.itemBuilder!(context, i - head.length),
         ),
       ),
     );

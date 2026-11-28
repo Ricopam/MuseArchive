@@ -1,0 +1,350 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../domain/song_identity.dart';
+import '../../services/haptic_service.dart';
+import '../../services/i_album_repository.dart';
+import '../../utils/design_system.dart';
+import '../../viewmodels/album_links_viewmodel.dart';
+import '../../viewmodels/song_decisions_viewmodel.dart';
+import '../../viewmodels/songs_viewmodel.dart';
+import '../../widgets/album/cover_thumb.dart';
+import '../../widgets/animation_widgets.dart';
+import '../../widgets/common_widgets.dart';
+import '../../widgets/large_title_scaffold.dart';
+import '../add_screen.dart';
+import 'song_detail_screen.dart';
+import 'song_sheets.dart';
+
+/// 모든 곡(시안 songs): 여러 앨범에 실린 같은 곡을 한 줄로 모아 몇 장에 가졌는지 본다.
+/// [artistName]을 주면 그 아티스트의 내 곡만 보인다(시안 artist-songs).
+class AllSongsScreen extends StatelessWidget {
+  const AllSongsScreen({super.key, required this.repository, this.artistName});
+
+  final IAlbumRepository repository;
+  final String? artistName;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) => SongsViewModel(
+        repository,
+        context.read<SongDecisionsViewModel>(),
+        context.read<AlbumLinksViewModel>(),
+        artistName: artistName,
+      )..load(),
+      child: _SongsView(repository: repository, artistName: artistName),
+    );
+  }
+}
+
+class _SongsView extends StatefulWidget {
+  const _SongsView({required this.repository, this.artistName});
+
+  final IAlbumRepository repository;
+  final String? artistName;
+
+  @override
+  State<_SongsView> createState() => _SongsViewState();
+}
+
+class _SongsViewState extends State<_SongsView> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  String get _title =>
+      widget.artistName == null ? '모든 곡' : '${widget.artistName}의 내 곡';
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<SongsViewModel>();
+    final sortButton = IconButton(
+      tooltip: '정렬',
+      icon: const Icon(CupertinoIcons.arrow_up_arrow_down),
+      onPressed: vm.groups.isEmpty ? null : () => _pickSort(vm),
+    );
+    if (vm.isLoading) {
+      return LargeTitleScaffold(
+        title: _title,
+        children: const [
+          Padding(
+            padding: EdgeInsets.only(top: 48),
+            child: Center(child: CupertinoActivityIndicator()),
+          ),
+        ],
+      );
+    }
+    if (vm.loadFailed) {
+      return LargeTitleScaffold(
+        title: _title,
+        children: [
+          _Message(
+            text: '곡 목록을 불러오지 못했어요',
+            actionLabel: '다시 시도',
+            onAction: vm.load,
+          ),
+        ],
+      );
+    }
+    if (vm.groups.isEmpty) {
+      return LargeTitleScaffold(
+        title: _title,
+        lead: '곡 0개',
+        children: [
+          SizedBox(
+            height: 320,
+            child: EmptyState(
+              icon: CupertinoIcons.music_note_list,
+              message: '아직 모인 곡이 없어요\n앨범을 추가하면 수록곡이 여기에 모여요',
+              actionLabel: '앨범 추가',
+              onAction: () => Navigator.push(
+                context,
+                AnimatedPageRoute(page: const AddScreen()),
+              ).then((_) => vm.load()),
+            ),
+          ),
+        ],
+      );
+    }
+    final rows = vm.visible;
+    return LargeTitleScaffold(
+      title: _title,
+      lead: widget.artistName == null
+          ? '곡 ${vm.groups.length}개 · 여러 앨범에 실린 곡 ${vm.multiAlbumCount}개'
+          : '${vm.groups.length}곡 · 앨범 ${vm.albumCount}장',
+      actions: [sortButton],
+      itemCount: rows.length,
+      itemBuilder: (context, i) => _SongRow(
+        group: rows[i],
+        showArtist: widget.artistName == null,
+        onTap: () => _openDetail(rows[i]),
+      ),
+      children: [
+        if (vm.suggestions.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => showSameSongSheet(context, vm.suggestions),
+              icon: const Icon(CupertinoIcons.chevron_right, size: 18),
+              label: Text('같은 곡 후보 ${vm.suggestions.length}쌍 확인하기'),
+            ),
+          ),
+        CupertinoSearchTextField(
+          controller: _search,
+          placeholder: widget.artistName == null
+              ? '곡·아티스트·한국어 제목으로 찾기'
+              : '${widget.artistName} 곡에서 찾기',
+          onChanged: vm.setQuery,
+        ),
+        const SizedBox(height: 8),
+        _FilterChips(selected: vm.filter, onSelected: vm.setFilter),
+        const SizedBox(height: 8),
+        if (rows.isEmpty)
+          _Message(
+            text: vm.query.trim().isNotEmpty
+                ? '‘${vm.query.trim()}’ 검색 결과가 없어요'
+                : '조건에 맞는 곡이 없어요',
+            actionLabel: vm.query.trim().isNotEmpty ? '검색어 지우기' : '전체 보기',
+            onAction: () {
+              if (vm.query.trim().isNotEmpty) {
+                _search.clear();
+                vm.setQuery('');
+              } else {
+                vm.setFilter(SongFilter.all);
+              }
+            },
+          ),
+      ],
+    );
+  }
+
+  Future<void> _openDetail(SongGroup group) async {
+    HapticService.lightTap();
+    final vm = context.read<SongsViewModel>();
+    final changed = await Navigator.push(
+      context,
+      AnimatedPageRoute(
+        page: ChangeNotifierProvider.value(
+          value: vm,
+          child: SongDetailScreen(lead: group.lead),
+        ),
+      ),
+    );
+    // 곡 상세에서 앨범을 고치거나 지웠으면 다시 불러온다
+    if (changed == true && mounted) await vm.load();
+  }
+
+  Future<void> _pickSort(SongsViewModel vm) async {
+    final picked = await showModalBottomSheet<SongSort>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final s in SongSort.values)
+              ListTile(
+                title: Text(s.label),
+                trailing: s == vm.sort
+                    ? const Icon(CupertinoIcons.check_mark)
+                    : null,
+                onTap: () => Navigator.pop(context, s),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) vm.setSort(picked);
+  }
+}
+
+/// 거르기 칩 한 줄(가로로 넘긴다)
+class _FilterChips extends StatelessWidget {
+  const _FilterChips({required this.selected, required this.onSelected});
+
+  final SongFilter selected;
+  final ValueChanged<SongFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final f in SongFilter.values) ...[
+            ChoiceChip(
+              label: Text(f.label),
+              selected: f == selected,
+              labelStyle: TextStyle(
+                color: f == selected ? scheme.surface : scheme.onSurface,
+              ),
+              onSelected: (_) {
+                HapticService.selection();
+                onSelected(f);
+              },
+            ),
+            const SizedBox(width: 8),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// 곡 한 줄: 겹친 커버 + 제목 + 두 줄 부제(아티스트·버전 / 앨범 수·보관함·위시)
+class _SongRow extends StatelessWidget {
+  const _SongRow({
+    required this.group,
+    required this.showArtist,
+    required this.onTap,
+  });
+
+  final SongGroup group;
+  final bool showArtist;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final theme = Theme.of(context);
+    final albums = {for (final e in group.entries) e.album.id: e.album};
+    final versions = group.versions.length;
+    final line1 = [
+      if (showArtist) group.lead.album.artist,
+      if (versions > 1) '버전 $versions',
+    ].join(' · ');
+    final line2 = songCountLine(group);
+    return Semantics(
+      button: true,
+      label: '${group.title}, $line2',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              CoverStack(albums: albums.values.toList()),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      group.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        // 위시리스트에만 있는 곡은 흐리게
+                        color: group.isWishlistOnly ? t.text2 : null,
+                      ),
+                    ),
+                    if (line1.isNotEmpty)
+                      Text(
+                        line1,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: t.text2,
+                        ),
+                      ),
+                    Text(
+                      line2,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: t.text2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(CupertinoIcons.chevron_right, size: 18, color: t.text2),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// '앨범 2장 · 보관함 1 · 위시 1'(0인 칸은 뺀다)
+String songCountLine(SongGroup g) => [
+  '앨범 ${g.albumCount}장',
+  if (g.collectionCount > 0) '보관함 ${g.collectionCount}',
+  if (g.wishlistCount > 0) '위시 ${g.wishlistCount}',
+].join(' · ');
+
+/// 목록 자리 안내(검색 결과 없음·불러오기 실패): 문구 + 다음 행동 하나
+class _Message extends StatelessWidget {
+  const _Message({
+    required this.text,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String text;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Column(
+        children: [
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 8),
+          TextButton(onPressed: onAction, child: Text(actionLabel)),
+        ],
+      ),
+    );
+  }
+}

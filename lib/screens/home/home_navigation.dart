@@ -5,7 +5,7 @@ import '../../services/i_album_repository.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/animation_widgets.dart';
 import '../add_screen.dart';
-import '../all_songs_screen.dart';
+import '../songs/all_songs_screen.dart';
 
 // region 헬퍼 메서드
 // 홈 화면과 홈 위젯이 함께 쓰는 이동·정렬 도우미

@@ -1,15 +1,11 @@
-import 'dart:io';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/edition.dart';
 import '../../models/album.dart';
 import '../../utils/design_system.dart';
-import '../../utils/file_utils.dart';
 import 'album_card.dart';
 import 'album_menu_sheet.dart';
-import 'edition_widgets.dart';
+import 'cover_thumb.dart';
 
 /// 묶음·폴더 상세의 2열 앨범 격자(보관함 카드와 같은 모양)
 class AlbumGrid extends StatelessWidget {
@@ -63,15 +59,21 @@ class AlbumGrid extends StatelessWidget {
 
 /// 앨범 한 줄(작은 커버 + 이름 + 아티스트·포맷·판 종류). 고르기 목록·시트에서 쓴다.
 class AlbumRow extends StatelessWidget {
-  const AlbumRow({super.key, required this.album, this.trailing, this.onTap});
+  const AlbumRow({
+    super.key,
+    required this.album,
+    this.trailing,
+    this.onTap,
+    this.onLongPress,
+  });
 
   final Album album;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
     final sub = [
       album.artist,
       if (album.format.isNotEmpty) album.format,
@@ -82,29 +84,8 @@ class AlbumRow extends StatelessWidget {
     ].join(' · ');
     return ListTile(
       onTap: onTap,
-      leading: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.small),
-          border: Border.fromBorderSide(
-            editionBorder(context, album.editions, width: 2),
-          ),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.small),
-          child: album.imagePath != null && fileExistsSync(album.imagePath!)
-              ? Image.file(
-                  File(album.imagePath!),
-                  fit: BoxFit.cover,
-                  cacheWidth: 144,
-                )
-              : ColoredBox(
-                  color: t.line,
-                  child: Icon(CupertinoIcons.music_albums, color: t.text2),
-                ),
-        ),
-      ),
+      onLongPress: onLongPress,
+      leading: CoverThumb(album: album),
       title: Text(album.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: trailing,

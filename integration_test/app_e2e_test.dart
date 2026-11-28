@@ -15,7 +15,7 @@ import 'package:my_album_app/utils/design_system.dart';
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/models/track.dart';
 import 'package:my_album_app/screens/add_screen.dart';
-import 'package:my_album_app/screens/all_songs_screen.dart';
+import 'package:my_album_app/screens/songs/all_songs_screen.dart';
 import 'package:my_album_app/screens/detail_screen.dart';
 import 'package:my_album_app/screens/home_screen.dart';
 import 'package:my_album_app/screens/settings_screen.dart';

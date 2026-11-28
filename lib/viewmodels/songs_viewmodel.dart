@@ -1,0 +1,200 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/song_identity.dart';
+import '../models/album.dart';
+import '../services/i_album_repository.dart';
+import '../utils/korean_search_utils.dart';
+import 'album_links_viewmodel.dart';
+import 'song_decisions_viewmodel.dart';
+
+/// 모든 곡 거르기 칩(시안 songs)
+enum SongFilter {
+  all('전체'),
+  multiAlbum('여러 앨범'),
+  versions('버전 있음'),
+  wishlistOnly('위시리스트에만');
+
+  const SongFilter(this.label);
+  final String label;
+}
+
+/// 모든 곡 정렬(앱바 정렬 시트)
+enum SongSort {
+  artist('아티스트순'),
+  title('곡 이름순'),
+  albumCount('많이 실린 순');
+
+  const SongSort(this.label);
+  final String label;
+}
+
+/// 모든 곡·아티스트별 내 곡 목록 상태(PRD 4.10·4.11).
+/// 같은 곡 결정과 같은 앨범 묶음이 바뀌면 다시 묶는다.
+class SongsViewModel extends ChangeNotifier {
+  SongsViewModel(
+    this._repository,
+    this._decisions,
+    this._links, {
+    this.artistName,
+  }) {
+    _decisions.addListener(_regroup);
+    _links.addListener(_regroup);
+  }
+
+  final IAlbumRepository _repository;
+  final SongDecisionsViewModel _decisions;
+  final AlbumLinksViewModel _links;
+
+  /// 아티스트별 내 곡: 이 아티스트가 앨범 아티스트 목록에 있는 곡만(null이면 모든 곡)
+  final String? artistName;
+
+  List<Album> _albums = const [];
+  List<SongGroup> _groups = const [];
+  List<(SongGroup, SongGroup)> _suggestions = const [];
+  bool _loading = true;
+  bool _failed = false;
+
+  String _query = '';
+  SongFilter _filter = SongFilter.all;
+  SongSort _sort = SongSort.artist;
+  List<SongGroup>? _visible;
+
+  bool get isLoading => _loading;
+  bool get loadFailed => _failed;
+  String get query => _query;
+  SongFilter get filter => _filter;
+  SongSort get sort => _sort;
+
+  /// 묶인 곡 전체(거르기 전)
+  List<SongGroup> get groups => _groups;
+
+  /// 같은 곡 후보 쌍
+  List<(SongGroup, SongGroup)> get suggestions => _suggestions;
+
+  /// 여러 앨범에 실린 곡 수(요약 줄)
+  int get multiAlbumCount => _groups.where((g) => g.albumCount > 1).length;
+
+  /// 앨범 수(요약 줄, 같은 앨범 묶음은 1장)
+  int get albumCount {
+    final keys = <String>{
+      for (final g in _groups)
+        for (final e in g.entries) _links.linkIdOf(e.album.id) ?? e.album.id,
+    };
+    return keys.length;
+  }
+
+  /// 검색·칩·정렬을 적용한 목록
+  List<SongGroup> get visible => _visible ??= _applyView();
+
+  Future<void> load() async {
+    _loading = true;
+    notifyListeners();
+    try {
+      _albums = await _repository.getAll();
+      _failed = false;
+    } catch (e) {
+      debugPrint('[SongsViewModel] 앨범 목록 불러오기 실패: $e');
+      _failed = true;
+    }
+    _loading = false;
+    _regroup();
+  }
+
+  void setQuery(String value) {
+    if (value == _query) return;
+    _query = value;
+    _invalidate();
+  }
+
+  void setFilter(SongFilter value) {
+    if (value == _filter) return;
+    _filter = value;
+    _invalidate();
+  }
+
+  void setSort(SongSort value) {
+    if (value == _sort) return;
+    _sort = value;
+    _invalidate();
+  }
+
+  /// [ref]가 들어 있는 지금의 묶음(곡 상세가 결정 뒤에도 같은 곡을 따라간다)
+  SongGroup? groupContaining(SongEntry entry) {
+    for (final g in _groups) {
+      if (g.contains(entry.ref)) return g;
+    }
+    return null;
+  }
+
+  void _regroup() {
+    final artist = artistName == null ? null : artistKey(artistName!);
+    final albums = artist == null
+        ? _albums
+        : _albums.where(
+            (a) => a.artists.any((name) => artistKey(name) == artist),
+          );
+    _groups = groupSongs(
+      albums,
+      decisions: _decisions.decisions,
+      albumGroupOf: _links.linkIdOf,
+    );
+    _suggestions = suggestSameSongs(_groups, decisions: _decisions.decisions);
+    _invalidate();
+  }
+
+  void _invalidate() {
+    _visible = null;
+    notifyListeners();
+  }
+
+  List<SongGroup> _applyView() {
+    final matched = _query.trim().isEmpty
+        ? _groups
+        : _groups.where(_matchesQuery(_query.trim())).toList();
+    final filtered = matched.where(switch (_filter) {
+      SongFilter.all => (_) => true,
+      SongFilter.multiAlbum => (g) => g.albumCount > 1,
+      SongFilter.versions => (g) => g.versions.length > 1,
+      SongFilter.wishlistOnly => (g) => g.isWishlistOnly,
+    }).toList();
+    int byText(String a, String b) =>
+        a.toLowerCase().compareTo(b.toLowerCase());
+    filtered.sort(switch (_sort) {
+      SongSort.artist => (a, b) {
+        final c = byText(a.lead.album.artist, b.lead.album.artist);
+        return c != 0 ? c : byText(a.title, b.title);
+      },
+      SongSort.title => (a, b) => byText(a.title, b.title),
+      SongSort.albumCount => (a, b) {
+        final c = b.albumCount.compareTo(a.albumCount);
+        return c != 0 ? c : byText(a.title, b.title);
+      },
+    });
+    return filtered;
+  }
+
+  /// 곡 제목·한국어 제목·아티스트·별명·초성으로 찾는다(기존 모든 곡 검색과 같은 범위)
+  bool Function(SongGroup) _matchesQuery(String q) {
+    final lower = q.toLowerCase();
+    final aliasArtists = _repository.getArtistNamesMatching(q).toSet();
+    final choseong = isChoseongQuery(q);
+    bool hit(String? text) =>
+        text != null &&
+        (text.toLowerCase().contains(lower) ||
+            (choseong && matchesChoseong(q, text)));
+    return (g) => g.entries.any(
+      (e) =>
+          hit(e.track.title) ||
+          hit(e.track.titleKr) ||
+          e.album.artists.any(hit) ||
+          e.album.artists.any(aliasArtists.contains),
+    );
+  }
+
+  @override
+  void dispose() {
+    _decisions.removeListener(_regroup);
+    _links.removeListener(_regroup);
+    super.dispose();
+  }
+}

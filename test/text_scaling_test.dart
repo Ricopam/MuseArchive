@@ -5,13 +5,14 @@ import 'package:provider/provider.dart';
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/models/track.dart';
 import 'package:my_album_app/models/value_objects/release_date.dart';
-import 'package:my_album_app/screens/all_songs_screen.dart';
+import 'package:my_album_app/screens/songs/all_songs_screen.dart';
 import 'package:my_album_app/screens/detail_screen.dart';
 import 'package:my_album_app/screens/home_screen.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
 import 'package:my_album_app/viewmodels/home_viewmodel.dart';
 
 import 'fakes.dart';
+import 'song_providers.dart';
 
 // 텍스트 확대(textScaler 2.0x)에서 주요 화면이 오버플로우 없이 렌더링되는지 점검한다.
 // RenderFlex 오버플로우는 테스트에서 FlutterError로 보고되어 실패로 드러난다.
@@ -55,6 +56,7 @@ void main() {
           Provider<IAlbumRepository>.value(value: repository),
           if (viewModel != null)
             ChangeNotifierProvider<HomeViewModel>.value(value: viewModel),
+          ...songProviders(),
         ],
         child: home,
       ),

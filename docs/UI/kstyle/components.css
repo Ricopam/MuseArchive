@@ -452,7 +452,8 @@ button.row { width: 100%; text-align: left; }
 .is-photo-top .appbar { margin-bottom: 0; transition: background .2s; }
 .is-photo-top .appbar:not(.is-titled) { background: transparent; }
 .is-photo-top .appbar:not(.is-titled) .appbar-btn { color: #fff; }
-.artist-actions { display: flex; align-items: center; justify-content: space-between; margin: calc(var(--block-gap) * -1 + var(--stack-s)) 0 0 -10px; }
-.btn.is-round { width: 56px; height: 56px; padding: 0; border-radius: var(--r-pill); }
 .row-rank { flex: none; width: 16px; text-align: center; font-size: var(--fs-sub); color: var(--c-text-2); font-variant-numeric: tabular-nums; }
 .scroller > .p-card { width: 140px; }
+/* 가로 줄 끝 '추가' 카드: 커버 자리에 + 를 둔다 */
+.add-tile { aspect-ratio: 1 / 1; margin-bottom: 4px; border-radius: var(--r-m); display: grid; place-items: center; background: var(--c-fill); color: var(--c-brand-text); }
+.add-tile svg { width: 32px; height: 32px; }

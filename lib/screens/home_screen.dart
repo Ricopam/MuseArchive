@@ -137,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   SizedBox(
                     height:
-                        MediaQuery.of(context).padding.top + kToolbarHeight + 8,
+                        MediaQuery.paddingOf(context).top + kToolbarHeight + 8,
                   ),
                   if (isSelecting) ...[
                     _buildSelectionToolbar(context, viewModel),

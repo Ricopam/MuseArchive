@@ -135,6 +135,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('탭바가 줄어드는 동안 탭 화면 여백이 바뀌지 않아 다시 빌드되지 않는다(회귀)', (tester) async {
+    // 실측 결함: 탭바 높이 애니메이션이 매 프레임 MediaQuery 여백을 바꿔
+    // 홈 전체가 다시 빌드됐다(스크롤 빌드 90퍼센타일 15ms → 40ms)
+    var paddingBuilds = 0;
+    Widget tab(BuildContext _) => Scaffold(
+      body: Column(
+        children: [
+          Builder(
+            builder: (context) {
+              MediaQuery.paddingOf(context);
+              paddingBuilds++;
+              return const SizedBox.shrink();
+            },
+          ),
+          Expanded(
+            child: ListView(
+              children: [for (var i = 0; i < 80; i++) Text('$i')],
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppDesign.light,
+        home: RootShell(
+          tabs: [
+            RootTab(item: tabs[0].item, builder: tab),
+            RootTab(item: tabs[1].item, builder: tab),
+          ],
+        ),
+      ),
+    );
+    final before = paddingBuilds;
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 200));
+    await tester.pumpAndSettle();
+    expect(paddingBuilds - before, 0);
+  });
+
   group('AppDesign', () {
     double contrast(Color a, Color b) {
       final la = a.computeLuminance(), lb = b.computeLuminance();

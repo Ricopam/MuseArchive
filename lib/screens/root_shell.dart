@@ -82,11 +82,13 @@ class _RootShellState extends State<RootShell> {
     for (final c in _scrollControllers) {
       c.dispose();
     }
+    _tabBarMinimized.dispose();
     _tabBarHidden.dispose();
     super.dispose();
   }
 
-  bool _tabBarMinimized = false;
+  // 탭바 축소 상태는 탭바만 다시 그리도록 따로 알린다(탭 화면 전체 재빌드 방지)
+  final _tabBarMinimized = ValueNotifier<bool>(false);
 
   // 처음 연 탭만 만든다(안 연 탭의 데이터 로드를 미룬다)
   final Set<int> _builtTabs = {0};
@@ -95,7 +97,7 @@ class _RootShellState extends State<RootShell> {
     setState(() {
       _index = index;
       _builtTabs.add(index);
-      _tabBarMinimized = false;
+      _tabBarMinimized.value = false;
     });
   }
 
@@ -105,11 +107,9 @@ class _RootShellState extends State<RootShell> {
     final minimize = switch (notification.direction) {
       ScrollDirection.reverse => true,
       ScrollDirection.forward => false,
-      ScrollDirection.idle => _tabBarMinimized,
+      ScrollDirection.idle => _tabBarMinimized.value,
     };
-    if (minimize != _tabBarMinimized) {
-      setState(() => _tabBarMinimized = minimize);
-    }
+    _tabBarMinimized.value = minimize;
     return false;
   }
 
@@ -146,11 +146,14 @@ class _RootShellState extends State<RootShell> {
           valueListenable: _tabBarHidden,
           builder: (context, hidden, _) => hidden
               ? const SizedBox.shrink()
-              : FloatingTabBar(
-                  items: [for (final tab in widget.tabs) tab.item],
-                  selectedIndex: _index,
-                  minimized: _tabBarMinimized,
-                  onSelected: _select,
+              : ValueListenableBuilder<bool>(
+                  valueListenable: _tabBarMinimized,
+                  builder: (context, minimized, _) => FloatingTabBar(
+                    items: [for (final tab in widget.tabs) tab.item],
+                    selectedIndex: _index,
+                    minimized: minimized,
+                    onSelected: _select,
+                  ),
                 ),
         ),
       ),

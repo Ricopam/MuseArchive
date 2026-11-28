@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../services/haptic_service.dart';
@@ -48,43 +46,50 @@ class FloatingTabBar extends StatelessWidget {
       minimum: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageX),
-        child: AnimatedContainer(
-          key: const ValueKey('floating-tab-bar'),
-          duration: duration,
-          curve: AppMotion.curve,
-          height: height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            boxShadow: [
-              BoxShadow(
-                color: t.barShadow,
-                blurRadius: 36,
-                offset: const Offset(0, 14),
+        // 탭바가 차지하는 높이는 고정하고 안쪽 캡슐만 줄인다. 높이가 바뀌면
+        // Scaffold 아래 여백(MediaQuery)이 프레임마다 바뀌어 탭 화면 전체가 다시
+        // 빌드된다(측정: 스크롤 빌드 90퍼센타일 15ms → 40ms).
+        child: SizedBox(
+          height: _height,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: AnimatedContainer(
+              key: const ValueKey('floating-tab-bar'),
+              duration: duration,
+              curve: AppMotion.curve,
+              height: height,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                boxShadow: [
+                  BoxShadow(
+                    color: t.barShadow,
+                    blurRadius: 36,
+                    offset: const Offset(0, 14),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            // 탐색 막대만 반투명 재질(뒤 콘텐츠가 비치는 유리)로 둔다
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: ColoredBox(
-                color: t.surface.withValues(alpha: 0.86),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      Expanded(
-                        child: _TabButton(
-                          item: items[i],
-                          selected: i == selectedIndex,
-                          showLabel: !minimized,
-                          onTap: () {
-                            if (i != selectedIndex) HapticService.selection();
-                            onSelected(i);
-                          },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                // 배경 흐림(BackdropFilter)은 스크롤 래스터 90퍼센타일을 40ms → 60ms로
+                // 늘려(에뮬레이터 측정) 쓰지 않고, 거의 불투명한 바탕으로 둔다
+                child: ColoredBox(
+                  color: t.surface.withValues(alpha: 0.96),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: _TabButton(
+                            item: items[i],
+                            selected: i == selectedIndex,
+                            showLabel: !minimized,
+                            onTap: () {
+                              if (i != selectedIndex) HapticService.selection();
+                              onSelected(i);
+                            },
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

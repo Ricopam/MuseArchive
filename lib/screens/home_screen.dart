@@ -1,19 +1,17 @@
 import 'dart:io';
-import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
-import '../models/album.dart';
 import '../utils/file_utils.dart';
 import '../viewmodels/home_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/animation_widgets.dart';
 import '../services/haptic_service.dart';
-import 'add_screen.dart';
-import 'detail_screen.dart';
-import 'settings_screen.dart';
-import 'all_songs_screen.dart';
+import '../widgets/album/album_card.dart';
+import '../widgets/album/album_preview.dart';
+import 'home/home_app_bar.dart';
+import 'home/home_navigation.dart';
 import 'artist_detail_screen.dart';
 import '../services/i_album_repository.dart';
 
@@ -85,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: _HomeAppBar(viewModel: viewModel, repository: repository),
+      appBar: HomeAppBar(viewModel: viewModel, repository: repository),
       bottomNavigationBar:
           viewModel.viewMode == ViewMode.listPreview &&
               !viewModel.isSearching &&
@@ -229,7 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 label: '모든 곡',
                 icon: Icons.music_note_outlined,
                 selected: false,
-                onTap: () => _navigateToAllSongs(context, repository),
+                onTap: () => navigateToAllSongs(context, repository),
               ),
             ],
           ),
@@ -288,14 +286,14 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                '${albums.length}장 · ${_getSortOptionText(viewModel.sortOption)}',
+                '${albums.length}장 · ${sortOptionText(viewModel.sortOption)}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
             TextButton(
-              onPressed: () => _showSortOptions(context, viewModel),
+              onPressed: () => showSortOptions(context, viewModel),
               child: const Text('정렬'),
             ),
           ],
@@ -313,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: child,
               ),
             ),
-            child: _AlbumPreviewCard(
+            child: AlbumPreviewCard(
               key: ValueKey('album-preview-${selected.id}'),
               album: selected,
             ),
@@ -326,7 +324,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text('다른 앨범', style: theme.textTheme.titleLarge),
                 ),
                 TextButton(
-                  onPressed: () => _navigateToAllSongs(
+                  onPressed: () => navigateToAllSongs(
                     context,
                     context.read<IAlbumRepository>(),
                   ),
@@ -360,7 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
       itemBuilder: (context, index) {
         if (index > 0) {
           final album = others[index - 1];
-          return _AlbumPreviewRow(
+          return AlbumPreviewRow(
             key: ValueKey('album-row-${album.id}'),
             album: album,
             onSelect: () => setState(() => _selectedAlbumIds[view] = album.id),
@@ -402,7 +400,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return EmptyState(
         icon: Icons.person_off_outlined,
         message: '등록된 아티스트가 없습니다.\n앨범을 추가하면 아티스트가 여기에 표시됩니다.',
-        onAction: () => _navigateToAddScreen(context, view),
+        onAction: () => navigateToAddScreen(context, view),
         actionLabel: '앨범 추가하기',
       );
     }
@@ -526,7 +524,7 @@ class _HomeScreenState extends State<HomeScreen> {
         message: view == AlbumView.collection
             ? '아직 저장된 앨범이 없습니다.\n첫 앨범을 추가해 컬렉션을 시작해보세요.'
             : '위시리스트가 비었습니다.\n나중에 사고 싶은 앨범을 담아보세요.',
-        onAction: () => _navigateToAddScreen(context, view),
+        onAction: () => navigateToAddScreen(context, view),
         actionLabel: '앨범 추가하기',
       );
     }
@@ -554,7 +552,7 @@ class _HomeScreenState extends State<HomeScreen> {
           // 키는 재정렬에 중요합니다.
           return KeyedSubtree(
             key: ValueKey(album.id),
-            child: _AlbumCard(album: album, isCompact: isCompact),
+            child: AlbumCard(album: album, isCompact: isCompact),
           );
         },
       );
@@ -577,157 +575,12 @@ class _HomeScreenState extends State<HomeScreen> {
           final album = albums[index];
           return FadeSlideIn.staggered(
             index: index,
-            child: _AlbumCard(album: album, isCompact: isCompact),
+            child: AlbumCard(album: album, isCompact: isCompact),
           );
         },
       ),
     );
   }
-}
-// endregion
-
-// region 앱바 위젯
-class _HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const _HomeAppBar({required this.viewModel, required this.repository});
-
-  final HomeViewModel viewModel;
-  final IAlbumRepository repository;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: AppBar(
-          title: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: viewModel.isSearching
-                ? CupertinoSearchTextField(
-                    key: const ValueKey('search-field'),
-                    controller: viewModel.searchController,
-                    autofocus: true,
-                    onChanged: viewModel.setSearchQuery,
-                    onSubmitted: viewModel.recordSearch,
-                    style: TextStyle(color: theme.colorScheme.onSurface),
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  )
-                : const Text('MuseArchive', key: ValueKey('app-title')),
-          ),
-          backgroundColor: theme.scaffoldBackgroundColor.withValues(
-            alpha: 0.85,
-          ),
-          elevation: 0,
-          actions: [
-            IconButton(
-              icon: Icon(viewModel.isSearching ? Icons.close : Icons.search),
-              onPressed: () {
-                HapticService.lightTap();
-                viewModel.toggleSearch();
-              },
-              tooltip: '검색',
-            ),
-            if (viewModel.viewMode != ViewMode.listPreview)
-              IconButton(
-                icon: Icon(
-                  viewModel.viewMode == ViewMode.grid2
-                      ? Icons.grid_3x3_rounded
-                      : viewModel.viewMode == ViewMode.grid3
-                      ? Icons.people_alt_outlined
-                      : Icons.view_list_rounded,
-                ),
-                onPressed: () {
-                  HapticService.toggle();
-                  viewModel.toggleViewMode();
-                },
-                tooltip: viewModel.viewMode == ViewMode.grid2
-                    ? '3열 그리드로 보기'
-                    : viewModel.viewMode == ViewMode.grid3
-                    ? '아티스트 목록으로 보기'
-                    : '목록과 미리보기로 보기',
-              ),
-            IconButton(
-              icon: const Icon(Icons.add_circle_outline),
-              onPressed: () {
-                HapticService.lightTap();
-                _navigateToAddScreen(context, viewModel.currentView);
-              },
-              tooltip: '앨범 추가',
-            ),
-            _buildMoreMenu(context, viewModel),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMoreMenu(BuildContext context, HomeViewModel viewModel) {
-    return PopupMenuButton<String>(
-      onSelected: (value) {
-        HapticService.selection();
-        switch (value) {
-          case 'sort':
-            _showSortOptions(context, viewModel);
-            break;
-          case 'view':
-            viewModel.toggleViewMode();
-            break;
-          case 'reorder':
-            viewModel.toggleReorderMode();
-            break;
-          case 'all_songs':
-            _navigateToAllSongs(context, repository);
-            break;
-          case 'settings':
-            Navigator.push(
-              context,
-              AnimatedPageRoute(page: const SettingsScreen()),
-            );
-            break;
-        }
-      },
-      itemBuilder: (context) => [
-        if (viewModel.viewMode == ViewMode.listPreview)
-          const PopupMenuItem(
-            value: 'view',
-            child: ListTile(
-              leading: Icon(Icons.grid_view_outlined),
-              title: Text('2열 그리드로 보기'),
-            ),
-          ),
-        const PopupMenuItem(
-          value: 'sort',
-          child: ListTile(leading: Icon(Icons.sort), title: Text('정렬')),
-        ),
-        PopupMenuItem(
-          value: 'reorder',
-          child: ListTile(
-            leading: const Icon(Icons.swap_horiz),
-            title: Text(viewModel.isReorderMode ? '정렬 완료' : '순서 변경'),
-          ),
-        ),
-        const PopupMenuDivider(),
-        const PopupMenuItem(
-          value: 'all_songs',
-          child: ListTile(
-            leading: Icon(Icons.queue_music),
-            title: Text('모든 곡 목록'),
-          ),
-        ),
-        const PopupMenuItem(
-          value: 'settings',
-          child: ListTile(
-            leading: Icon(Icons.settings_outlined),
-            title: Text('설정'),
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
 // endregion
 
@@ -789,617 +642,5 @@ class _HomeDockAction extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _AlbumPreviewCard extends StatelessWidget {
-  const _AlbumPreviewCard({super.key, required this.album});
-
-  final Album album;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final viewModel = context.read<HomeViewModel>();
-
-    void openDetail() async {
-      HapticService.lightTap();
-      final result = await Navigator.push(
-        context,
-        AnimatedPageRoute(page: DetailScreen(album: album)),
-      );
-      if (result == true) viewModel.loadAlbums();
-    }
-
-    void openMenu() {
-      HapticService.dragStart();
-      _AlbumCard.showMoveAlbumSheet(context, album, viewModel);
-    }
-
-    return Semantics(
-      label: '${album.title}, ${album.artist} 앨범 미리보기',
-      button: true,
-      onTap: openDetail,
-      onLongPress: openMenu,
-      child: TapScaleWrapper(
-        onTap: openDetail,
-        onLongPress: openMenu,
-        child: Card(
-          margin: EdgeInsets.zero,
-          color: theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: theme.colorScheme.outline),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _AlbumPreviewCover(album: album, size: 105, hero: true),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        album.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        album.releaseDateString.isEmpty
-                            ? album.artist
-                            : '${album.artist} · ${album.releaseDateString}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      FilledButton(
-                        onPressed: openDetail,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 44),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                        ),
-                        child: const Text('상세 보기'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AlbumPreviewRow extends StatelessWidget {
-  const _AlbumPreviewRow({
-    super.key,
-    required this.album,
-    required this.onSelect,
-  });
-
-  final Album album;
-  final VoidCallback onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final viewModel = context.read<HomeViewModel>();
-
-    void select() {
-      HapticService.selection();
-      onSelect();
-    }
-
-    void openMenu() {
-      HapticService.dragStart();
-      _AlbumCard.showMoveAlbumSheet(context, album, viewModel);
-    }
-
-    return Semantics(
-      label: '${album.title}, ${album.artist} 앨범 미리보기 선택',
-      button: true,
-      onTap: select,
-      onLongPress: openMenu,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: theme.colorScheme.outline),
-          ),
-        ),
-        child: TapScaleWrapper(
-          onTap: select,
-          onLongPress: openMenu,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Row(
-              children: [
-                _AlbumPreviewCover(album: album, size: 42),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        album.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        album.artist,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.chevron_right,
-                  color: theme.colorScheme.onSurfaceVariant,
-                  size: 18,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AlbumPreviewCover extends StatelessWidget {
-  const _AlbumPreviewCover({
-    required this.album,
-    required this.size,
-    this.hero = false,
-  });
-
-  final Album album;
-  final double size;
-  final bool hero;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    Widget cover = ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: SizedBox.square(
-        dimension: size,
-        child: album.imagePath != null && fileExistsSync(album.imagePath!)
-            ? Image.file(
-                File(album.imagePath!),
-                fit: BoxFit.cover,
-                cacheWidth: 400,
-              )
-            : ColoredBox(
-                color: scheme.surfaceContainerHighest,
-                child: Icon(
-                  Icons.album_outlined,
-                  color: scheme.primary,
-                  size: size * 0.42,
-                ),
-              ),
-      ),
-    );
-    if (hero) cover = Hero(tag: 'album-cover-${album.id}', child: cover);
-    return cover;
-  }
-}
-
-// region 앨범 카드 위젯
-class _AlbumCard extends StatelessWidget {
-  const _AlbumCard({required this.album, this.isCompact = false});
-
-  final Album album;
-  final bool isCompact;
-
-  Color _getBorderColor() {
-    if (album.isLimited) {
-      return Colors.amber.shade700;
-    }
-    if (album.isSpecial) {
-      return Colors.red.shade700;
-    }
-    return Colors.transparent;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.read<HomeViewModel>();
-    // 재정렬 모드인 경우 ReorderableGridView가 사용할 수 있도록 사용자 지정 onLongPress를 비활성화합니다.
-    final canShowMenu = !viewModel.isReorderMode;
-
-    void openDetail() async {
-      HapticService.lightTap();
-      final result = await Navigator.push(
-        context,
-        AnimatedPageRoute(page: DetailScreen(album: album)),
-      );
-      if (result == true) {
-        viewModel.loadAlbums();
-      }
-    }
-
-    void openMenu() {
-      HapticService.dragStart();
-      showMoveAlbumSheet(context, album, viewModel);
-    }
-
-    final artistLabel = album.artists.join(', ');
-    return Semantics(
-      label: artistLabel.isEmpty
-          ? '${album.title} 앨범'
-          : '${album.title}, $artistLabel 앨범',
-      button: true,
-      // 스크린리더 활성화 액션이 실제 카드 제스처와 동일하게 동작하도록 연결한다
-      onTap: openDetail,
-      onLongPress: canShowMenu ? openMenu : null,
-      child: ExcludeSemantics(
-        child: _buildCard(
-          context,
-          viewModel,
-          canShowMenu,
-          openDetail,
-          openMenu,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCard(
-    BuildContext context,
-    HomeViewModel viewModel,
-    bool canShowMenu,
-    VoidCallback onOpenDetail,
-    VoidCallback onOpenMenu,
-  ) {
-    return TapScaleWrapper(
-      enabled: canShowMenu,
-      onTap: onOpenDetail,
-      onLongPress: canShowMenu ? onOpenMenu : null,
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(12)), // 기본 카드 반경
-          side: BorderSide(color: _getBorderColor(), width: 2.5),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            _buildAlbumImage(),
-            _buildGradientOverlay(),
-            _buildAlbumInfo(context),
-            _buildFormatBadge(isCompact),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static void showMoveAlbumSheet(
-    BuildContext context,
-    Album album,
-    HomeViewModel viewModel,
-  ) {
-    final isWishlist = album.isWishlist;
-    final theme = Theme.of(context);
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (builderContext) {
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-          child: Container(
-            decoration: BoxDecoration(
-              color: theme.cardColor.withValues(alpha: 0.85),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-              ),
-            ),
-            child: SafeArea(
-              child: Wrap(
-                children: <Widget>[
-                  // 시트 배경이 투명해 기본 showDragHandle이 카드 밖에
-                  // 뜨므로, 카드 안쪽에 핸들을 직접 그린다
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      margin: const EdgeInsets.only(top: 10),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.4,
-                        ),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Text(
-                      album.title,
-                      style: theme.textTheme.titleLarge,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: Icon(
-                      isWishlist
-                          ? Icons.collections_bookmark_outlined
-                          : Icons.favorite_border,
-                    ),
-                    title: Text(isWishlist ? '컬렉션으로 이동' : '위시리스트로 이동'),
-                    onTap: () async {
-                      HapticService.selection();
-                      Navigator.pop(builderContext);
-                      await viewModel.toggleWishlistStatus(album.id);
-
-                      if (context.mounted) {
-                        final message = isWishlist
-                            ? '앨범을 컬렉션으로 옮겼습니다.'
-                            : '앨범을 위시리스트로 옮겼습니다.';
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(message),
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24.0),
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(
-                      Icons.delete_outline,
-                      color: Colors.red,
-                    ),
-                    title: const Text(
-                      '앨범 삭제',
-                      style: TextStyle(color: Colors.red),
-                    ),
-                    onTap: () async {
-                      HapticService.warning();
-                      Navigator.pop(builderContext);
-                      final confirm = await ConfirmDialog.show(
-                        context,
-                        title: '앨범 삭제',
-                        content: '정말로 이 앨범을 삭제하시겠습니까?',
-                        confirmText: '삭제',
-                        isDestructive: true,
-                      );
-                      if (!confirm || !context.mounted) return;
-                      await deleteAlbumWithUndo(
-                        context.read<IAlbumRepository>(),
-                        album,
-                        ScaffoldMessenger.of(context),
-                      );
-                    },
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.cancel_outlined),
-                    title: const Text('취소'),
-                    onTap: () => Navigator.pop(builderContext),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildAlbumImage() {
-    return Hero(
-      tag: 'album-cover-${album.id}',
-      child: (album.imagePath != null && fileExistsSync(album.imagePath!))
-          ? Image.file(
-              File(album.imagePath!),
-              fit: BoxFit.cover,
-              cacheWidth: 600,
-            )
-          : Container(
-              color: const Color(0xFF1E1E2C),
-              child: const Center(
-                child: Icon(
-                  Icons.album,
-                  size: 50,
-                  color: Color(0xFFD4AF37),
-                ), // 메탈릭 골드
-              ),
-            ),
-    );
-  }
-
-  Widget _buildGradientOverlay() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Colors.black87],
-          stops: [0.6, 1.0],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAlbumInfo(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Positioned(
-      bottom: isCompact ? 4 : 8,
-      left: isCompact ? 4 : 8,
-      right: isCompact ? 4 : 8,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            album.title,
-            style: (isCompact ? textTheme.labelSmall : textTheme.titleMedium)
-                ?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-            maxLines: isCompact ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            album.artists.join(', '),
-            style: (isCompact ? textTheme.labelSmall : textTheme.bodyMedium)
-                ?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  fontSize: isCompact ? 9 : null,
-                ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFormatBadge(bool isCompact) {
-    if (album.formats.isEmpty) return const SizedBox.shrink();
-    return Positioned(
-      top: isCompact ? 4 : 8,
-      left: isCompact ? 4 : 8,
-      child: AlbumFormatBadges(formats: album.formats, isCompact: isCompact),
-    );
-  }
-}
-// endregion
-
-// region 헬퍼 메서드
-// --- 원래 파일에 있던 도우미 메서드, 새 디자인에 맞춰 조정됨 ---
-
-void _navigateToAddScreen(BuildContext context, AlbumView currentView) {
-  Navigator.push(
-    context,
-    AnimatedPageRoute(
-      page: AddScreen(isWishlist: currentView == AlbumView.wishlist),
-    ),
-  );
-}
-
-void _navigateToAllSongs(BuildContext context, IAlbumRepository repository) {
-  Navigator.push(
-    context,
-    AnimatedPageRoute(page: AllSongsScreen(repository: repository)),
-  );
-}
-
-void _showSortOptions(BuildContext context, HomeViewModel viewModel) async {
-  final selected = await showModalBottomSheet<SortOption>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) {
-      return SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  '정렬 순서',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              ...SortOption.values.map((option) {
-                return ListTile(
-                  leading: Icon(
-                    _getSortOptionIcon(option),
-                    color: viewModel.sortOption == option
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
-                  ),
-                  title: Text(
-                    _getSortOptionText(option),
-                    style: TextStyle(
-                      fontWeight: viewModel.sortOption == option
-                          ? FontWeight.bold
-                          : null,
-                      color: viewModel.sortOption == option
-                          ? Theme.of(context).colorScheme.primary
-                          : null,
-                    ),
-                  ),
-                  trailing: viewModel.sortOption == option
-                      ? Icon(
-                          Icons.check,
-                          color: Theme.of(context).colorScheme.primary,
-                        )
-                      : null,
-                  onTap: () => Navigator.pop(context, option),
-                );
-              }),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-
-  if (selected != null) {
-    HapticService.selection();
-    viewModel.setSortOption(selected);
-  }
-}
-
-String _getSortOptionText(SortOption option) {
-  switch (option) {
-    case SortOption.custom:
-      return '사용자 지정';
-    case SortOption.artist:
-      return '아티스트';
-    case SortOption.title:
-      return '앨범명';
-    case SortOption.dateDescending:
-      return '발매일 (최신순)';
-    case SortOption.dateAscending:
-      return '발매일 (오래된순)';
-  }
-}
-
-IconData _getSortOptionIcon(SortOption option) {
-  switch (option) {
-    case SortOption.custom:
-      return Icons.sort_by_alpha;
-    case SortOption.artist:
-      return Icons.person_outline;
-    case SortOption.title:
-      return Icons.album_outlined;
-    case SortOption.dateDescending:
-      return Icons.arrow_downward;
-    case SortOption.dateAscending:
-      return Icons.arrow_upward;
   }
 }

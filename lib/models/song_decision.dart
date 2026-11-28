@@ -58,8 +58,8 @@ class SongDecision {
     'createdAt': createdAt.toIso8601String(),
   };
 
-  /// 백업·저장소 경계: 형식이 맞지 않는 항목은 null(복원에서 건너뛴다)
-  static SongDecision? fromMap(Map<String, dynamic> map) {
+  /// 백업·저장소 경계 검사: 형식이 맞지 않으면 FormatException(저장소가 그 항목만 건너뛴다)
+  factory SongDecision.fromMap(Map<String, dynamic> map) {
     final id = map['id'];
     final kind = SongDecisionKind.values
         .where((k) => k.name == map['kind'])
@@ -67,7 +67,9 @@ class SongDecision {
     final a = SongRef.fromMap(map['a']);
     final b = SongRef.fromMap(map['b']);
     final createdAt = DateTime.tryParse('${map['createdAt']}');
-    if (id is! String || kind == null || a == null || b == null) return null;
+    if (id is! String || kind == null || a == null || b == null) {
+      throw const FormatException('같은 곡 결정 형식이 아님(id·종류·두 곡 필요)');
+    }
     return SongDecision(
       id: id,
       kind: kind,

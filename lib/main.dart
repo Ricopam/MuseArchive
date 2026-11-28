@@ -19,6 +19,7 @@ import 'viewmodels/concert_groups_viewmodel.dart';
 import 'viewmodels/concerts_viewmodel.dart';
 import 'viewmodels/folders_viewmodel.dart';
 import 'viewmodels/home_viewmodel.dart';
+import 'viewmodels/song_decisions_viewmodel.dart';
 import 'viewmodels/global_artist_settings.dart';
 
 // region 앱 초기화
@@ -35,6 +36,8 @@ void main() async {
   final concertStore = createConcertStore();
   // 공연 그룹(별도 Hive 박스, 백업 concert_groups.json)
   final concertGroupStore = createConcertGroupStore();
+  // 같은 곡 결정(별도 Hive 박스, 백업 song_decisions.json)
+  final songDecisionStore = createSongDecisionStore();
   final DiscogsService discogsService = DiscogsService();
   final VocadbService vocadbService = VocadbService();
   final MusicBrainzService musicBrainzService = MusicBrainzService();
@@ -47,11 +50,13 @@ void main() async {
   await albumLinkStore.open();
   await concertStore.open();
   await concertGroupStore.open();
+  await songDecisionStore.open();
   albumRepository.attachBackupSections([
     folderStore,
     albumLinkStore,
     concertStore,
     concertGroupStore,
+    songDecisionStore,
   ]);
   await loadTheme();
 
@@ -84,6 +89,9 @@ void main() async {
         ),
         ChangeNotifierProvider(
           create: (context) => ConcertGroupsViewModel(concertGroupStore),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => SongDecisionsViewModel(songDecisionStore),
         ),
         ChangeNotifierProxyProvider5<
           IAlbumRepository,

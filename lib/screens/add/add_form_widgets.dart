@@ -1,0 +1,371 @@
+part of '../add_screen.dart';
+
+// region 내부 위젯
+class _ImagePicker extends StatelessWidget {
+  final AlbumFormViewModel viewModel;
+  final VoidCallback onTap;
+
+  const _ImagePicker({required this.viewModel, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final album = viewModel.currentAlbum!;
+    final theme = Theme.of(context);
+    final heroTag = 'add-album-cover-${album.id}';
+
+    return Center(
+      child: Hero(
+        tag: heroTag,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 150,
+            height: 150,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: theme.dividerColor, width: 2),
+              image: album.imagePath != null && fileExistsSync(album.imagePath!)
+                  ? DecorationImage(
+                      image: ResizeImage(
+                        FileImage(File(album.imagePath!)),
+                        width: 450,
+                      ),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
+            ),
+            child:
+                (album.imagePath == null || !fileExistsSync(album.imagePath!))
+                ? Center(
+                    child: Icon(
+                      Icons.add_a_photo_outlined,
+                      size: 40,
+                      color: theme.colorScheme.primary,
+                    ),
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// 각 트랙 항목의 컨트롤러를 관리하기 위한 전용 Stateful 위젯
+class _TrackListItemWidget extends StatefulWidget {
+  final Track track;
+  final AlbumFormViewModel viewModel;
+  final int index;
+  final VoidCallback onChanged;
+
+  const _TrackListItemWidget({
+    required Key key,
+    required this.track,
+    required this.viewModel,
+    required this.index,
+    required this.onChanged,
+  }) : super(key: key);
+
+  @override
+  State<_TrackListItemWidget> createState() => _TrackListItemWidgetState();
+}
+
+class _TrackListItemWidgetState extends State<_TrackListItemWidget> {
+  late final TextEditingController _titleController;
+  late final TextEditingController _titleKrController;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController(text: widget.track.title);
+    _titleKrController = TextEditingController(text: widget.track.titleKr);
+
+    _titleController.addListener(_onTitleChanged);
+    _titleKrController.addListener(_onTitleKrChanged);
+  }
+
+  @override
+  void dispose() {
+    _titleController.removeListener(_onTitleChanged);
+    _titleKrController.removeListener(_onTitleKrChanged);
+    _titleController.dispose();
+    _titleKrController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(_TrackListItemWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.track != oldWidget.track) {
+      if (widget.track.title != _titleController.text) {
+        _titleController.text = widget.track.title;
+      }
+      if (widget.track.titleKr != _titleKrController.text) {
+        _titleKrController.text = widget.track.titleKr ?? '';
+      }
+    }
+  }
+
+  void _onTitleChanged() {
+    if (widget.track.title != _titleController.text) {
+      widget.viewModel.updateTrack(
+        widget.index,
+        widget.track.copyWith(title: _titleController.text),
+      );
+      widget.onChanged();
+    }
+  }
+
+  void _onTitleKrChanged() {
+    if (widget.track.titleKr != _titleKrController.text) {
+      widget.viewModel.updateTrack(
+        widget.index,
+        widget.track.copyWith(titleKr: _titleKrController.text),
+      );
+      widget.onChanged();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isHeader = widget.track.isHeader;
+
+    if (isHeader) {
+      return ReorderableDragStartListener(
+        index: widget.index,
+        child: Card(
+          key: widget.key,
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          color: theme.colorScheme.secondary.withValues(alpha: 0.1),
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                const Icon(Icons.drag_handle),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextFormField(
+                    controller: _titleController,
+                    decoration: const InputDecoration(
+                      labelText: '디스크 제목',
+                      border: InputBorder.none,
+                    ),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(
+                    Icons.remove_circle,
+                    color: Colors.redAccent,
+                  ),
+                  onPressed: () {
+                    widget.viewModel.removeTrack(widget.index);
+                    widget.onChanged();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } else {
+      // 디스크 내 트랙 번호 계산
+      int trackNumberInDisc = 0;
+      final tracks = widget.viewModel.currentAlbum!.tracks;
+      for (int i = 0; i <= widget.index; i++) {
+        if (tracks[i].isHeader) {
+          trackNumberInDisc = 0;
+        } else {
+          trackNumberInDisc++;
+        }
+      }
+
+      return ReorderableDragStartListener(
+        index: widget.index,
+        child: Card(
+          key: widget.key,
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                const Icon(Icons.drag_handle),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        controller: _titleController,
+                        decoration: InputDecoration(
+                          labelText: '트랙 $trackNumberInDisc',
+                          border: InputBorder.none,
+                        ),
+                      ),
+                      TextFormField(
+                        controller: _titleKrController,
+                        decoration: InputDecoration(
+                          labelText: '트랙 $trackNumberInDisc (한국어)',
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(
+                    Icons.remove_circle_outline,
+                    color: Colors.redAccent,
+                  ),
+                  onPressed: () {
+                    widget.viewModel.removeTrack(widget.index);
+                    widget.onChanged();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+  }
+}
+// endregion
+
+// region 헬퍼 클래스
+class _FormControllers {
+  final title = TextEditingController();
+  final titleKr = TextEditingController();
+  final artist = TextEditingController();
+  final date = TextEditingController();
+  final desc = TextEditingController();
+  final link = TextEditingController();
+  final label = TextEditingController();
+  final format = TextEditingController();
+  final genre = TextEditingController();
+  final style = TextEditingController();
+  final catalogNumber = TextEditingController();
+
+  List<String> get parsedArtists => _splitCommaSeparated(artist.text);
+
+  void setupInitial(AlbumFormViewModel viewModel) {
+    update(viewModel);
+  }
+
+  void addListener(VoidCallback listener) {
+    title.addListener(listener);
+    titleKr.addListener(listener);
+    artist.addListener(listener);
+    date.addListener(listener);
+    desc.addListener(listener);
+    link.addListener(listener);
+    label.addListener(listener);
+    format.addListener(listener);
+    genre.addListener(listener);
+    style.addListener(listener);
+    catalogNumber.addListener(listener);
+  }
+
+  void removeListener(VoidCallback listener) {
+    title.removeListener(listener);
+    titleKr.removeListener(listener);
+    artist.removeListener(listener);
+    date.removeListener(listener);
+    desc.removeListener(listener);
+    link.removeListener(listener);
+    label.removeListener(listener);
+    format.removeListener(listener);
+    genre.removeListener(listener);
+    style.removeListener(listener);
+    catalogNumber.removeListener(listener);
+  }
+
+  void update(AlbumFormViewModel viewModel) {
+    final album = viewModel.currentAlbum;
+    if (album == null) {
+      return;
+    }
+
+    _updateText(title, album.title);
+    _updateText(titleKr, album.titleKr ?? '');
+    _updateText(artist, album.artists.join(', '));
+    _updateText(date, album.releaseDate.format());
+    _updateText(desc, album.description);
+    _updateText(link, album.linkUrl ?? '');
+    _updateText(label, album.labels.join(', '));
+    _updateText(format, album.formats.join(', '));
+    _updateText(genre, album.genres.join(', '));
+    _updateText(style, album.styles.join(', '));
+    _updateText(catalogNumber, album.catalogNumber ?? '');
+  }
+
+  void commitChanges(AlbumFormViewModel viewModel) {
+    final album = viewModel.currentAlbum;
+    if (album == null) {
+      return;
+    }
+
+    // 뷰모델의 트랙 정보는 이미 최신 상태이므로, 다른 필드만 커밋
+    viewModel.updateCurrentAlbum(
+      album.copyWith(
+        title: title.text,
+        titleKr: titleKr.text,
+        artists: parsedArtists,
+        catalogNumber: catalogNumber.text.trim().isNotEmpty
+            ? catalogNumber.text.trim()
+            : null,
+        releaseDate: ReleaseDate.parse(date.text),
+        description: desc.text,
+        linkUrl: link.text,
+        labels: label.text
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList(),
+        formats: format.text
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList(),
+        genres: genre.text
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList(),
+        styles: style.text
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList(),
+      ),
+    );
+  }
+
+  void _updateText(TextEditingController controller, String text) {
+    if (controller.text != text) {
+      controller.text = text;
+    }
+  }
+
+  List<String> _splitCommaSeparated(String text) =>
+      text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+
+  void dispose() {
+    title.dispose();
+    titleKr.dispose();
+    artist.dispose();
+    date.dispose();
+    desc.dispose();
+    link.dispose();
+    label.dispose();
+    format.dispose();
+    genre.dispose();
+    style.dispose();
+    catalogNumber.dispose();
+  }
+}
+
+// endregion

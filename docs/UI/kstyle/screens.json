@@ -67,7 +67,7 @@
     "long_task": false
    },
    "file": "screens/home.html",
-   "role": "everyone",
+   "role": "editor",
    "states": []
   },
   {
@@ -77,7 +77,7 @@
    "group": "보관함 — 둘러보고 고른다",
    "kind": "sheet",
    "over": "home",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "앨범을 길게 누르면 미리보기와 자주 쓰는 행동을 바로 고른다",
    "policies": [
     "메뉴는 묶음 3개 이내, 쓸 수 없는 항목은 숨긴다",
@@ -100,7 +100,7 @@
    "group": "보관함 — 둘러보고 고른다",
    "kind": "list",
    "archetype": "상품 격자",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "사고 싶은 앨범을 보관함과 같은 격자로 본다",
    "policies": [
     "선택 버튼으로 여러 장 선택을 시작한다",
@@ -141,7 +141,7 @@
     "long_task": false
    },
    "file": "screens/home-select.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "done",
     "confirm"
@@ -153,7 +153,7 @@
    "group": "보관함 — 둘러보고 고른다",
    "title": "위시리스트 · 5장 선택 · 보낸 뒤",
    "purpose": "삭제 뒤 실행 취소",
-   "role": "everyone",
+   "role": "editor",
    "kind": "list",
    "state_of": "home-select",
    "state": "done",
@@ -170,7 +170,7 @@
    "group": "보관함 — 둘러보고 고른다",
    "title": "위시리스트 · 5장 선택 · 확인",
    "purpose": "일괄 삭제는 확인을 받는다",
-   "role": "everyone",
+   "role": "editor",
    "kind": "list",
    "state_of": "home-select",
    "state": "confirm",
@@ -189,7 +189,7 @@
    "kind": "list",
    "archetype": "행 목록",
    "archetype_why": "모든 곡에서 보는 것은 곡 한 줄씩의 수록 장수라서 행 목록이다",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "여러 앨범에 실린 같은 곡을 한 줄로 모아 보고, 몇 장에 가졌는지 본다",
    "policies": [
     "같은 곡은 공연 해금과 같은 규칙으로 판정한다",
@@ -224,7 +224,7 @@
    "group": "보관함 — 둘러보고 고른다",
    "title": "모든 곡 · 처음(비어 있음)",
    "purpose": "처음(비어 있음) 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "list",
    "state_of": "songs",
    "state": "empty"
@@ -236,7 +236,7 @@
    "group": "보관함 — 둘러보고 고른다",
    "kind": "sheet",
    "over": "songs",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "표기가 달라 따로 보이는 두 곡을 비교하고 같은 곡이면 묶는다",
    "policies": [
     "사용자가 승인한 것만 묶는다",
@@ -261,7 +261,7 @@
    "kind": "list",
    "state_of": "song-suggest",
    "state": "done",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "묶은 결과를 바로 보고 되돌릴 수 있다",
    "policies": [
     "묶은 직후 되돌리기를 준다"
@@ -275,7 +275,7 @@
    "kind": "detail",
    "archetype": "대상형",
    "archetype_why": "곡 상세에서 보는 것은 그 곡 하나가 어느 앨범에 어떤 버전으로 실렸는가라서 대상형이다",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "곡 하나의 버전별 수록 앨범과 보관함·위시리스트 장수, 공연 기록을 본다",
    "policies": [
     "버전은 원곡·Live·Remix·Instrumental·TV size·Acoustic으로 나눈다",
@@ -312,7 +312,7 @@
    "group": "보관함 — 둘러보고 고른다",
    "kind": "sheet",
    "over": "song-detail",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "잘못 묶인 곡을 나눈 결과를 미리 보고 나눈다",
    "policies": [
     "나눈 결과를 미리 보여 주고 확인을 받는다",
@@ -335,7 +335,7 @@
    "kind": "list",
    "archetype": "행 목록",
    "archetype_why": "아티스트별 내 곡에서 보는 것은 곡 한 줄씩의 수록 장수라서 행 목록이다",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "한 아티스트의 곡 중 내 앨범에 든 곡만 모아 본다",
    "policies": [
     "참여한 앨범의 곡도 포함한다",
@@ -390,7 +390,7 @@
     "long_task": false
    },
    "file": "screens/categories.html",
-   "role": "everyone",
+   "role": "editor",
    "states": []
   },
   {
@@ -401,7 +401,7 @@
    "kind": "list",
    "archetype": "행 목록",
    "archetype_why": "아티스트 목록에서 보는 것은 아티스트마다 몇 장을 가졌는가라서 행 목록이다",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "내 컬렉션의 아티스트를 앨범 장수·내 곡 수와 함께 보고 고른다",
    "policies": [
     "검색은 별명까지 찾는다",
@@ -431,7 +431,7 @@
    "group": "카테고리 — 묶어 본다",
    "title": "아티스트 · 48명 · 처음(비어 있음)",
    "purpose": "처음(비어 있음) 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "list",
    "state_of": "artists",
    "state": "empty"
@@ -444,7 +444,7 @@
    "kind": "detail",
    "archetype": "대상형",
    "archetype_why": "아티스트 상세에서 보는 것은 그 아티스트 한 명의 내 앨범·내 곡이라서 대상형이다",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "한 아티스트의 많이 가진 곡·디스코그래피·공연·정보·참여한 앨범을 큰 사진 아래 한 페이지에서 본다",
    "policies": [
     "사진은 폭을 채우고 이름을 겹친다. 사진이 없으면 대표 앨범 커버",
@@ -494,7 +494,7 @@
    "group": "카테고리 — 묶어 본다",
    "title": "YOASOBI · 앨범 3장 · 오류",
    "purpose": "사진 저장 실패 + 재시도",
-   "role": "everyone",
+   "role": "editor",
    "kind": "detail",
    "state_of": "artist-detail",
    "state": "error",
@@ -524,7 +524,7 @@
     "long_task": false
    },
    "file": "screens/category-detail.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "confirm"
    ]
@@ -535,7 +535,7 @@
    "group": "카테고리 — 묶어 본다",
    "title": "LP · 41장 · 확인",
    "purpose": "폴더를 지워도 앨범은 남는다",
-   "role": "everyone",
+   "role": "editor",
    "kind": "list",
    "state_of": "category-detail",
    "state": "confirm",
@@ -566,7 +566,7 @@
     "long_task": false
    },
    "file": "screens/folder-new.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "error",
     "done"
@@ -584,7 +584,7 @@
    "group": "카테고리 — 묶어 본다",
    "title": "새 폴더 · 오류",
    "purpose": "폴더 저장 실패 + 재시도",
-   "role": "everyone",
+   "role": "editor",
    "kind": "sheet",
    "state_of": "folder-new",
    "state": "error",
@@ -602,7 +602,7 @@
    "group": "카테고리 — 묶어 본다",
    "title": "새 폴더 · 보낸 뒤",
    "purpose": "보낸 뒤 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "sheet",
    "state_of": "folder-new",
    "state": "done",
@@ -616,7 +616,7 @@
    "kind": "list",
    "archetype": "행 목록",
    "archetype_why": "체크하며 고르는 일이라 커버 격자보다 행 목록이 빠르다",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "새 폴더에 넣을 앨범을 보관함에서 고른다",
    "policies": [
     "검색으로 128장 중에서 찾는다",
@@ -657,7 +657,7 @@
     "long_task": false
    },
    "file": "screens/album-detail.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "confirm"
    ]
@@ -668,7 +668,7 @@
    "group": "앨범 — 한 장을 본다",
    "title": "THE BOOK · CD · 확인",
    "purpose": "묶음 풀기",
-   "role": "everyone",
+   "role": "editor",
    "kind": "detail",
    "state_of": "album-detail",
    "state": "confirm",
@@ -698,7 +698,7 @@
     "long_task": false
    },
    "file": "screens/group-suggest.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "done"
    ]
@@ -709,7 +709,7 @@
    "group": "앨범 — 한 장을 본다",
    "title": "같은 앨범으로 묶을까요? · 보낸 뒤",
    "purpose": "보낸 뒤 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "sheet",
    "state_of": "group-suggest",
    "state": "done",
@@ -722,7 +722,7 @@
    "group": "앨범 — 한 장을 본다",
    "kind": "detail",
    "archetype": "대상형",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "묶인 앨범의 판을 펼쳐 보고 판마다 수록곡을 바꿔 본다",
    "policies": [
     "판마다 구성과 판 종류를 글자로 보여 준다",
@@ -756,7 +756,7 @@
     "long_task": false
    },
    "file": "screens/add-album.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "error",
     "done"
@@ -768,7 +768,7 @@
    "group": "앨범 — 한 장을 본다",
    "title": "앨범 추가 · 오류",
    "purpose": "오류 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "form",
    "state_of": "add-album",
    "state": "error"
@@ -779,7 +779,7 @@
    "group": "앨범 — 한 장을 본다",
    "title": "앨범 추가 · 보낸 뒤",
    "purpose": "보낸 뒤 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "form",
    "state_of": "add-album",
    "state": "done"
@@ -822,7 +822,7 @@
     "long_task": false
    },
    "file": "screens/concerts.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "empty"
    ]
@@ -833,7 +833,7 @@
    "group": "공연 — 모으는 재미",
    "title": "공연 · 처음(비어 있음)",
    "purpose": "처음(비어 있음) 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "list",
    "state_of": "concerts",
    "state": "empty"
@@ -845,7 +845,7 @@
    "group": "공연 — 모으는 재미",
    "kind": "sheet",
    "over": "concerts",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "그룹 이름을 짓고 넣을 공연을 고른다",
    "policies": [
     "한 공연은 여러 그룹에 들어갈 수 있다",
@@ -869,7 +869,7 @@
    "group": "공연 — 모으는 재미",
    "title": "새 그룹 · 오류",
    "purpose": "오류 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "sheet",
    "state_of": "group-new",
    "state": "error",
@@ -882,7 +882,7 @@
    "group": "공연 — 모으는 재미",
    "kind": "sheet",
    "over": "concerts",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "만든 그룹과 합친 진행도를 확인한다",
    "state_of": "group-new",
    "state": "done"
@@ -895,7 +895,7 @@
    "kind": "detail",
    "archetype": "진행 추적형",
    "archetype_why": "그룹에서 보는 것은 합친 해금이 어디까지 왔는가라서 진행 추적형이다",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "그룹 안 공연들의 곡을 합쳐 몇 곡이 켜졌는지 본다",
    "policies": [
     "같은 곡은 한 번만 센다(연결된 내 곡 기준, 없으면 정리한 제목)",
@@ -939,7 +939,7 @@
     "long_task": false
    },
    "file": "screens/concert-new.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "error"
    ]
@@ -950,7 +950,7 @@
    "group": "공연 — 모으는 재미",
    "title": "새 공연 · 오류",
    "purpose": "오류 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "form",
    "state_of": "concert-new",
    "state": "error"
@@ -974,7 +974,7 @@
     "long_task": false
    },
    "file": "screens/setlist-import.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "error"
    ]
@@ -985,7 +985,7 @@
    "group": "공연 — 모으는 재미",
    "title": "setlist.fm 검색 결과 · 오류",
    "purpose": "네트워크·인증 오류 구분 + 재시도·설정 이동",
-   "role": "everyone",
+   "role": "editor",
    "kind": "sheet",
    "state_of": "setlist-import",
    "state": "error",
@@ -1015,7 +1015,7 @@
     "long_task": false
    },
    "file": "screens/song-match.html",
-   "role": "everyone",
+   "role": "editor",
    "states": [
     "error"
    ]
@@ -1026,7 +1026,7 @@
    "group": "공연 — 모으는 재미",
    "title": "곡 맞추기 · 8곡 · 오류",
    "purpose": "오류 모습",
-   "role": "everyone",
+   "role": "editor",
    "kind": "form",
    "state_of": "song-match",
    "state": "error"
@@ -1048,7 +1048,7 @@
     "long_task": false
    },
    "file": "screens/concert-done.html",
-   "role": "everyone",
+   "role": "editor",
    "states": []
   },
   {
@@ -1082,7 +1082,7 @@
     "long_task": false
    },
    "file": "screens/concert-detail.html",
-   "role": "everyone",
+   "role": "editor",
    "states": []
   },
   {
@@ -1104,7 +1104,7 @@
     "long_task": false
    },
    "file": "screens/song-albums.html",
-   "role": "everyone",
+   "role": "editor",
    "states": []
   },
   {
@@ -1114,7 +1114,7 @@
    "group": "공연 — 모으는 재미",
    "kind": "sheet",
    "over": "concert-detail",
-   "role": "everyone",
+   "role": "editor",
    "purpose": "꺼진 곡을 켜려면 어떤 앨범을 사야 하는지 본다",
    "policies": [
     "내 앨범이 없으면 다른 앨범을 위시리스트에 담는 길을 준다",
@@ -1149,7 +1149,7 @@
     "long_task": false
    },
    "file": "screens/settings.html",
-   "role": "everyone",
+   "role": "editor",
    "states": []
   }
  ],

@@ -70,7 +70,10 @@ void main() {
     await tester.pumpWidget(app(const HomeScreen(), viewModel: viewModel));
     await tester.pumpAndSettle();
 
-    expect(find.text('MuseArchive'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('home-large-title-collection')),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('A Deliberately Very Long Album Title'),
       findsOneWidget,

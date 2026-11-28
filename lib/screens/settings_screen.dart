@@ -343,7 +343,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: LoadingOverlay(
         isLoading: _isLoading,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          // 떠 있는 탭바에 마지막 항목이 가리지 않게 아래 여백을 둔다
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             Text(
               '앱 설정',

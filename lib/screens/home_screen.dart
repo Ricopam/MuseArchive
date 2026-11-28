@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
+import '../utils/design_system.dart';
 import '../utils/file_utils.dart';
 import '../viewmodels/home_viewmodel.dart';
 import '../widgets/common_widgets.dart';
@@ -25,6 +26,10 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late PageController _pageController;
+
+  // 큰 제목이 스크롤로 가려졌는지(앱바 작은 제목 표시 기준)
+  bool _isTitleCollapsed = false;
+  static const double _largeTitleHeight = 44;
   final Map<AlbumView, String> _selectedAlbumIds = {};
 
   // region 라이프사이클
@@ -83,85 +88,142 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: HomeAppBar(viewModel: viewModel, repository: repository),
-      bottomNavigationBar:
-          viewModel.viewMode == ViewMode.listPreview &&
-              !viewModel.isSearching &&
-              !viewModel.isReorderMode
-          ? _buildBottomDock(context, viewModel, repository)
-          : null,
-      body: LoadingOverlay(
-        // 재로드 시 블로킹 오버레이가 깜빡이지 않도록 최초 로드에만 표시한다
-        isLoading: viewModel.isLoading && !viewModel.hasAlbums,
-        child: Column(
-          children: [
-            SizedBox(
-              height: MediaQuery.of(context).padding.top + kToolbarHeight + 8,
-            ),
-            if (viewModel.viewMode != ViewMode.listPreview ||
-                viewModel.isReorderMode) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _buildSegment(theme, viewModel.currentView, 'global'),
-              ),
-              const SizedBox(height: 8),
-            ],
-            // 검색창이 비어 있을 때 최근 검색어를 칩으로 노출한다
-            if (viewModel.isSearching &&
-                viewModel.searchQuery.isEmpty &&
-                viewModel.recentSearches.isNotEmpty)
+      appBar: HomeAppBar(
+        viewModel: viewModel,
+        repository: repository,
+        collapsedTitle: _isTitleCollapsed
+            ? _viewTitle(viewModel.currentView)
+            : null,
+      ),
+      body: NotificationListener<ScrollUpdateNotification>(
+        onNotification: _onVerticalScroll,
+        child: LoadingOverlay(
+          // 재로드 시 블로킹 오버레이가 깜빡이지 않도록 최초 로드에만 표시한다
+          isLoading: viewModel.isLoading && !viewModel.hasAlbums,
+          child: Column(
+            children: [
               SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                height: MediaQuery.of(context).padding.top + kToolbarHeight + 8,
+              ),
+              if (viewModel.viewMode != ViewMode.listPreview ||
+                  viewModel.isReorderMode) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '최근 검색',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      for (final term in viewModel.recentSearches)
-                        InputChip(
-                          label: Text(term),
-                          onPressed: () => viewModel.applyRecentSearch(term),
-                          onDeleted: () => viewModel.removeRecentSearch(term),
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
-                        ),
+                      _buildLargeTitle(theme, viewModel, viewModel.currentView),
+                      const SizedBox(height: 12),
+                      _buildSegment(theme, viewModel.currentView, 'global'),
                     ],
                   ),
                 ),
-              ),
-            Expanded(
-              child: PageView(
-                controller: _pageController,
-                onPageChanged: _onPageChanged,
-                children: [
-                  _buildContent(
-                    context,
-                    viewModel,
-                    repository,
-                    AlbumView.collection,
+                const SizedBox(height: 8),
+              ],
+              // 검색창이 비어 있을 때 최근 검색어를 칩으로 노출한다
+              if (viewModel.isSearching &&
+                  viewModel.searchQuery.isEmpty &&
+                  viewModel.recentSearches.isNotEmpty)
+                SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '최근 검색',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        for (final term in viewModel.recentSearches)
+                          InputChip(
+                            label: Text(term),
+                            onPressed: () => viewModel.applyRecentSearch(term),
+                            onDeleted: () => viewModel.removeRecentSearch(term),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                      ],
+                    ),
                   ),
-                  _buildContent(
-                    context,
-                    viewModel,
-                    repository,
-                    AlbumView.wishlist,
-                  ),
-                ],
+                ),
+              Expanded(
+                child: PageView(
+                  controller: _pageController,
+                  onPageChanged: _onPageChanged,
+                  children: [
+                    _buildContent(
+                      context,
+                      viewModel,
+                      repository,
+                      AlbumView.collection,
+                    ),
+                    _buildContent(
+                      context,
+                      viewModel,
+                      repository,
+                      AlbumView.wishlist,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  bool _onVerticalScroll(ScrollUpdateNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    final collapsed = notification.metrics.pixels > _largeTitleHeight;
+    if (collapsed != _isTitleCollapsed) {
+      setState(() => _isTitleCollapsed = collapsed);
+    }
+    return false;
+  }
+
+  /// 목록 머리 도구 줄 버튼(15 보조 크기, 시안 toolbar-btn)
+  static ButtonStyle _toolbarButtonStyle(ThemeData theme) =>
+      TextButton.styleFrom(textStyle: theme.textTheme.bodyMedium);
+
+  static String _viewTitle(AlbumView view) =>
+      view == AlbumView.collection ? '보관함' : '위시리스트';
+
+  /// 탭 첫 화면 큰 제목(짧은 명사)과 15 보조 글 요약 줄
+  Widget _buildLargeTitle(
+    ThemeData theme,
+    HomeViewModel viewModel,
+    AlbumView view,
+  ) {
+    final count = viewModel.getAlbumsForView(view).length;
+    final wishCount = viewModel.getAlbumsForView(AlbumView.wishlist).length;
+    final lead = view == AlbumView.collection
+        ? '$count장 · 위시리스트 $wishCount장'
+        : '$count장';
+    return Column(
+      key: ValueKey('home-large-title-${view.name}'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(_viewTitle(view), style: theme.textTheme.displayLarge),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          lead,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
     );
   }
 
@@ -177,7 +239,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: const {
           AlbumView.collection: Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text('컬렉션'),
+            child: Text('보관함'),
           ),
           AlbumView.wishlist: Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
@@ -188,53 +250,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBottomDock(
-    BuildContext context,
-    HomeViewModel viewModel,
-    IAlbumRepository repository,
-  ) {
-    final theme = Theme.of(context);
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
-        child: Material(
-          key: const ValueKey('home-bottom-dock'),
-          color: theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(color: theme.colorScheme.outline),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Row(
-            children: [
-              _HomeDockAction(
-                key: const ValueKey('home-dock-collection'),
-                label: '보관함',
-                icon: Icons.grid_view_outlined,
-                selected: viewModel.currentView == AlbumView.collection,
-                onTap: () => _onSegmentChanged(AlbumView.collection),
-              ),
-              _HomeDockAction(
-                key: const ValueKey('home-dock-wishlist'),
-                label: '위시리스트',
-                icon: Icons.favorite_border,
-                selected: viewModel.currentView == AlbumView.wishlist,
-                onTap: () => _onSegmentChanged(AlbumView.wishlist),
-              ),
-              _HomeDockAction(
-                key: const ValueKey('home-dock-all-songs'),
-                label: '모든 곡',
-                icon: Icons.music_note_outlined,
-                selected: false,
-                onTap: () => navigateToAllSongs(context, repository),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
   // endregion
 
   // endregion
@@ -279,8 +294,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('앨범 목록', style: theme.textTheme.displayLarge),
-        const SizedBox(height: 10),
+        _buildLargeTitle(theme, viewModel, view),
+        const SizedBox(height: 12),
         _buildSegment(theme, view, view.name),
         Row(
           children: [
@@ -292,7 +307,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+            // 모든 곡은 하단 독이 없어진 뒤에도 목록 머리에서 바로 들어간다
             TextButton(
+              key: const ValueKey('home-all-songs'),
+              style: _toolbarButtonStyle(theme),
+              onPressed: () =>
+                  navigateToAllSongs(context, context.read<IAlbumRepository>()),
+              child: const Text('모든 곡'),
+            ),
+            TextButton(
+              style: _toolbarButtonStyle(theme),
               onPressed: () => showSortOptions(context, viewModel),
               child: const Text('정렬'),
             ),
@@ -323,13 +347,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: Text('다른 앨범', style: theme.textTheme.titleLarge),
                 ),
-                TextButton(
-                  onPressed: () => navigateToAllSongs(
-                    context,
-                    context.read<IAlbumRepository>(),
-                  ),
-                  child: const Text('모든 곡'),
-                ),
               ],
             ),
           ],
@@ -353,7 +370,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return ListView.builder(
       key: PageStorageKey('home-preview-${view.name}'),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageX,
+        12,
+        AppSpacing.pageX,
+        AppSpacing.tabBarClearance,
+      ),
       itemCount: others.length + 1,
       itemBuilder: (context, index) {
         if (index > 0) {
@@ -583,64 +605,3 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 // endregion
-
-class _HomeDockAction extends StatelessWidget {
-  const _HomeDockAction({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = selected
-        ? theme.colorScheme.primary
-        : theme.colorScheme.onSurfaceVariant;
-    return Expanded(
-      child: Semantics(
-        label: '$label 탭',
-        selected: selected,
-        button: true,
-        onTap: onTap,
-        child: ExcludeSemantics(
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 68),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 21, color: color),
-                    const SizedBox(height: 2),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: color,
-                        fontWeight: selected
-                            ? FontWeight.w800
-                            : FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

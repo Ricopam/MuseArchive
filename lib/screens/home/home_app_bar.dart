@@ -13,12 +13,16 @@ import 'home_navigation.dart';
 // region 앱바 위젯
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppBar({
+    this.collapsedTitle,
     super.key,
     required this.viewModel,
     required this.repository,
   });
 
   final HomeViewModel viewModel;
+
+  /// 큰 제목이 가려졌을 때 앱바 가운데 보일 작은 제목(없으면 비움)
+  final String? collapsedTitle;
   final IAlbumRepository repository;
 
   @override
@@ -41,7 +45,12 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                     style: TextStyle(color: theme.colorScheme.onSurface),
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   )
-                : const Text('MuseArchive', key: ValueKey('app-title')),
+                : AnimatedOpacity(
+                    key: const ValueKey('app-title'),
+                    opacity: collapsedTitle == null ? 0 : 1,
+                    duration: const Duration(milliseconds: 200),
+                    child: Text(collapsedTitle ?? ''),
+                  ),
           ),
           backgroundColor: theme.scaffoldBackgroundColor.withValues(
             alpha: 0.85,

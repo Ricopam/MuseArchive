@@ -31,6 +31,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    // 탭 첫 화면 큰 제목(보관함)
+    final largeTitle = find.byKey(
+      const ValueKey('home-large-title-collection'),
+    );
+
     Offset topLeftOf(WidgetTester tester, String title) =>
         tester.getTopLeft(find.text(title));
 
@@ -54,7 +59,7 @@ void main() {
       viewModel = HomeViewModel(repository);
       await openHome(tester);
 
-      expect(find.text('앨범 목록'), findsOneWidget);
+      expect(largeTitle, findsOneWidget);
       expect(find.byKey(const ValueKey('album-preview-a')), findsOneWidget);
       await tester.tap(find.text('Preview B'));
       await tester.pumpAndSettle();
@@ -82,7 +87,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('S01 I 화면의 제목·탭 순서와 하단 메뉴가 시안과 일치한다', (tester) async {
+    testWidgets('S01 I 화면의 큰 제목·세그먼트 순서와 모든 곡 진입이 시안과 일치한다', (tester) async {
       repository = FakeAlbumRepository(
         albums: [
           Album(id: 'c', title: 'Collection Album', artists: const ['A']),
@@ -98,7 +103,7 @@ void main() {
       await openHome(tester);
 
       expect(
-        tester.getTopLeft(find.text('앨범 목록')).dy,
+        tester.getTopLeft(largeTitle).dy,
         lessThan(
           tester
               .getTopLeft(find.byKey(const ValueKey('home-segment-collection')))
@@ -106,14 +111,20 @@ void main() {
         ),
       );
       expect(find.widgetWithText(FilledButton, '상세 보기'), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-bottom-dock')), findsOneWidget);
+      // 하단 독은 떠 있는 탭바로 대체됐다
+      expect(find.byKey(const ValueKey('home-bottom-dock')), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey('home-dock-wishlist')));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('home-segment-collection')),
+          matching: find.text('위시리스트'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(viewModel.currentView, AlbumView.wishlist);
       expect(find.text('Wishlist Album'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('home-dock-all-songs')));
+      await tester.tap(find.byKey(const ValueKey('home-all-songs')).first);
       await tester.pumpAndSettle();
       expect(find.byType(AllSongsScreen), findsOneWidget);
     });
@@ -137,7 +148,7 @@ void main() {
       viewModel = HomeViewModel(repository);
       await openHome(tester);
 
-      expect(find.text('앨범 목록'), findsOneWidget);
+      expect(largeTitle, findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -146,13 +157,13 @@ void main() {
       viewModel = HomeViewModel(repository);
       await openHome(tester);
 
-      expect(find.text('앨범 목록'), findsOneWidget);
+      expect(largeTitle, findsOneWidget);
       expect(find.text('앨범 추가하기'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('home-segment-collection')),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('home-bottom-dock')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-bottom-dock')), findsNothing);
     });
 
     testWidgets('S01 세그먼트 전환으로 컬렉션/위시리스트 목록이 교체된다', (tester) async {

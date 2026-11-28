@@ -90,6 +90,17 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # 앱 글꼴: Pretendard(SIL OFL 1.1, assets/fonts/Pretendard-LICENSE.txt). 본문·반굵게·굵게 3종만 넣는다.
+  fonts:
+    - family: Pretendard
+      fonts:
+        - asset: assets/fonts/Pretendard-Regular.otf
+          weight: 400
+        - asset: assets/fonts/Pretendard-SemiBold.otf
+          weight: 600
+        - asset: assets/fonts/Pretendard-Bold.otf
+          weight: 700
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

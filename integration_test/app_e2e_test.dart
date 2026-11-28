@@ -132,7 +132,10 @@ void main() {
     app.main();
     await settle(tester);
 
-    expect(find.text('MuseArchive'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('home-large-title-collection')),
+      findsOneWidget,
+    );
 
     // 앱이 올린 실제 저장소를 context에서 꺼내 시드 앨범을 심는다
     final context = tester.element(find.byType(HomeScreen));
@@ -191,7 +194,12 @@ void main() {
       await settle(tester);
       expect(find.text(seedTitle), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey('home-dock-wishlist')));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('home-segment-collection')),
+          matching: find.text('위시리스트'),
+        ),
+      );
       await settle(tester);
       expect(find.text(seedTitle), findsWidgets);
 

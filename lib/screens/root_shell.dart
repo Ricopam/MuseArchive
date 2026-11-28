@@ -1,0 +1,110 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+import '../widgets/floating_tab_bar.dart';
+import 'home_screen.dart';
+import 'settings_screen.dart';
+
+/// 하단 탭 하나: 탭바 항목과 그 탭의 첫 화면
+class RootTab {
+  const RootTab({required this.item, required this.builder});
+
+  final TabBarItem item;
+  final WidgetBuilder builder;
+}
+
+/// 앱 최상위 화면: 떠 있는 탭바와 탭별 첫 화면.
+/// 탭 화면은 한 번 만든 뒤 상태(스크롤 위치·검색어)를 유지한다.
+class RootShell extends StatefulWidget {
+  const RootShell({super.key, this.tabs = defaultTabs});
+
+  final List<RootTab> tabs;
+
+  static const defaultTabs = <RootTab>[
+    RootTab(
+      item: TabBarItem(
+        label: '보관함',
+        icon: CupertinoIcons.square_stack,
+        selectedIcon: CupertinoIcons.square_stack_fill,
+      ),
+      builder: _home,
+    ),
+    RootTab(
+      item: TabBarItem(
+        label: '설정',
+        icon: CupertinoIcons.gear,
+        selectedIcon: CupertinoIcons.gear_solid,
+      ),
+      builder: _settings,
+    ),
+  ];
+
+  static Widget _home(BuildContext context) => const HomeScreen();
+  static Widget _settings(BuildContext context) => const SettingsScreen();
+
+  @override
+  State<RootShell> createState() => _RootShellState();
+}
+
+class _RootShellState extends State<RootShell> {
+  int _index = 0;
+  bool _tabBarMinimized = false;
+
+  // 처음 연 탭만 만든다(안 연 탭의 데이터 로드를 미룬다)
+  final Set<int> _builtTabs = {0};
+
+  void _select(int index) {
+    setState(() {
+      _index = index;
+      _builtTabs.add(index);
+      _tabBarMinimized = false;
+    });
+  }
+
+  /// 세로 스크롤 방향으로 탭바 크기를 바꾼다(아래로 → 작게, 위로 → 원래대로)
+  bool _onScroll(UserScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    final minimize = switch (notification.direction) {
+      ScrollDirection.reverse => true,
+      ScrollDirection.forward => false,
+      ScrollDirection.idle => _tabBarMinimized,
+    };
+    if (minimize != _tabBarMinimized) {
+      setState(() => _tabBarMinimized = minimize);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      // 첫 탭이 아니면 뒤로 가기는 첫 탭으로 돌아간다
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _select(0);
+      },
+      child: Scaffold(
+        extendBody: true,
+        body: NotificationListener<UserScrollNotification>(
+          onNotification: _onScroll,
+          child: IndexedStack(
+            index: _index,
+            children: [
+              for (var i = 0; i < widget.tabs.length; i++)
+                _builtTabs.contains(i)
+                    ? widget.tabs[i].builder(context)
+                    : const SizedBox.shrink(),
+            ],
+          ),
+        ),
+        bottomNavigationBar: FloatingTabBar(
+          items: [for (final tab in widget.tabs) tab.item],
+          selectedIndex: _index,
+          minimized: _tabBarMinimized,
+          onSelected: _select,
+        ),
+      ),
+    );
+  }
+}

@@ -4,13 +4,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/album_repository.dart';
 import 'services/discogs_service.dart';
 import 'services/i_album_repository.dart';
-import 'screens/home_screen.dart';
+import 'screens/root_shell.dart';
 import 'services/theme_manager.dart';
 import 'services/spotify_service.dart';
 import 'services/vocadb_service.dart';
 import 'services/musicbrainz_service.dart';
 import 'services/update_service.dart';
-import 'utils/theme.dart';
+import 'utils/design_system.dart';
 import 'viewmodels/album_form_viewmodel.dart';
 import 'viewmodels/home_viewmodel.dart';
 import 'viewmodels/global_artist_settings.dart';
@@ -102,8 +102,9 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
 
           // 테마 설정
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
+          theme: AppDesign.light,
+          darkTheme: AppDesign.dark,
+          scrollBehavior: const AppScrollBehavior(),
           themeMode: currentMode,
 
           // 로컬라이제이션 설정
@@ -134,7 +135,7 @@ class MyApp extends StatelessWidget {
             return supportedLocales.first;
           },
 
-          home: const HomeScreen(),
+          home: const RootShell(),
         );
       },
     );

@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 
 import '../widgets/floating_tab_bar.dart';
 import 'categories/categories_screen.dart';
+import 'concerts/concerts_screen.dart';
 import 'home_screen.dart';
 import 'settings_screen.dart';
 
@@ -41,6 +42,14 @@ class RootShell extends StatefulWidget {
     ),
     RootTab(
       item: TabBarItem(
+        label: '공연',
+        icon: CupertinoIcons.music_mic,
+        selectedIcon: CupertinoIcons.music_mic,
+      ),
+      builder: _concerts,
+    ),
+    RootTab(
+      item: TabBarItem(
         label: '설정',
         icon: CupertinoIcons.gear,
         selectedIcon: CupertinoIcons.gear_solid,
@@ -51,6 +60,7 @@ class RootShell extends StatefulWidget {
 
   static Widget _home(BuildContext context) => const HomeScreen();
   static Widget _categories(BuildContext context) => const CategoriesScreen();
+  static Widget _concerts(BuildContext context) => const ConcertsScreen();
   static Widget _settings(BuildContext context) => const SettingsScreen();
 
   @override

@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'package:my_album_app/domain/unlock.dart';
+import 'package:my_album_app/models/album.dart';
+import 'package:my_album_app/models/concert.dart';
+import 'package:my_album_app/models/track.dart';
+import 'package:my_album_app/screens/concerts/concerts_screen.dart';
+import 'package:my_album_app/services/i_album_repository.dart';
+import 'package:my_album_app/utils/design_system.dart';
+import 'package:my_album_app/utils/korean_search_utils.dart';
+import 'package:my_album_app/viewmodels/concerts_viewmodel.dart';
+import 'package:my_album_app/viewmodels/home_viewmodel.dart';
+
+import 'fakes.dart';
+import 'memory_record_store.dart';
+
+Album album(String id, List<String> songs, {bool wish = false}) => Album(
+  id: id,
+  title: 'Album $id',
+  artists: const ['YOASOBI'],
+  isWishlist: wish,
+  tracks: [for (final s in songs) Track(title: s)],
+);
+
+ConcertsViewModel concertsVm() => ConcertsViewModel(
+  MemoryRecordStore<Concert>(
+    fromMap: Concert.fromMap,
+    toMap: (c) => c.toMap(),
+    idOf: (c) => c.id,
+  ),
+  persistPhoto: (src) async => 'saved/$src',
+);
+
+void main() {
+  group('해금 판정', () {
+    test('곡 키는 괄호 표기·feat.·기호·대소문자를 무시한다', () {
+      expect(songKey('夜に駆ける (Live)'), songKey('夜に駆ける'));
+      expect(songKey('Idol feat. Someone'), songKey('IDOL'));
+      expect(songKey('Hand in Hand (otetsu cover)'), songKey('hand-in-hand'));
+    });
+
+    test('연결된 곡이 보관함에 있으면 켜짐, 위시리스트에만 있으면 반쯤, 없으면 꺼짐', () {
+      final index = SongIndex([
+        album('book', ['夜に駆ける']),
+        album('book3', ['アイドル'], wish: true),
+        album('single', ['夜に駆ける'], wish: true),
+      ]);
+      expect(index.stateFor('夜に駆ける'), UnlockState.on);
+      expect(index.stateFor('アイドル'), UnlockState.half);
+      expect(index.stateFor('UNDEAD'), UnlockState.off);
+      expect(index.stateFor(null), UnlockState.off);
+      expect(index.albumsFor('夜に駆ける').first.id, 'book');
+    });
+
+    test('진행도 요약', () {
+      final s = UnlockSummary.of([
+        UnlockState.on,
+        UnlockState.half,
+        UnlockState.off,
+        UnlockState.on,
+      ]);
+      expect([s.on, s.half, s.off, s.total], [2, 1, 1, 4]);
+    });
+  });
+
+  group('ConcertsViewModel', () {
+    test('한 줄에 한 곡: 빈 줄과 앞 번호를 버린다', () {
+      final songs = ConcertsViewModel.songsFromLines(
+        '1. 夜に駆ける\n\n2) 群青\n  アンコール  ',
+      );
+      expect(songs.map((s) => s.title), ['夜に駆ける', '群青', 'アンコール']);
+    });
+
+    test('제목 키가 같은 내 곡을 미리 연결하고 로마자 제목은 비워 둔다', () {
+      final index = SongIndex([
+        album('book', ['群青']),
+      ]);
+      final songs = ConcertsViewModel.suggestLinks(
+        ConcertsViewModel.songsFromLines('群青\nYoru ni Kakeru'),
+        index,
+      );
+      expect(songs[0].link?.albumId, 'book');
+      expect(songs[1].link, isNull);
+    });
+
+    test('저장·사진 복사·삭제와 저장 형식 왕복', () async {
+      final vm = concertsVm();
+      final concert = await vm.create(
+        name: ' YOASOBI 도쿄 공연 ',
+        artist: 'YOASOBI',
+        date: '2026-04-05',
+        venue: 'MUFG Stadium',
+        songs: ConcertsViewModel.songsFromLines('群青'),
+        photoSourcePath: 'pick.jpg',
+      );
+      expect(concert.name, 'YOASOBI 도쿄 공연');
+      expect(concert.photoPath, 'saved/pick.jpg');
+      final roundTrip = Concert.fromMap(concert.toMap());
+      expect(roundTrip.songs.single.title, '群青');
+      expect(roundTrip.source, ConcertSource.manual);
+
+      await vm.delete(concert.id);
+      expect(vm.concerts, isEmpty);
+    });
+
+    test('필수 값이 없는 공연 기록은 경계에서 거른다', () {
+      expect(() => Concert.fromMap({'name': 'x'}), throwsFormatException);
+    });
+  });
+
+  test('목적격 조사: 받침 있으면 을, 없으면 를, 한글이 아니면 을(를)', () {
+    expect(withObjectParticle('도쿄 공연'), '도쿄 공연을');
+    expect(withObjectParticle('매지컬미라이'), '매지컬미라이를');
+    expect(withObjectParticle('Tour 2026'), 'Tour 2026을(를)');
+  });
+
+  testWidgets('새 공연 → 직접 입력 → 곡 맞추기 → 저장 → 결과 화면', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeAlbumRepository(
+      albums: [
+        album('book', ['群青', 'アンコール']),
+        album('book3', ['アイドル'], wish: true),
+      ],
+    );
+    final home = HomeViewModel(repo);
+    final concerts = concertsVm();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: home),
+          ChangeNotifierProvider.value(value: concerts),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: const ConcertsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('다녀온 공연의 곡을 내 음반과 이어 보세요'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('concert-add')));
+    await tester.pumpAndSettle();
+    // 이름 없이 진행하면 같은 칸에서 알린다
+    await tester.tap(find.byKey(const ValueKey('concert-manual')));
+    await tester.pumpAndSettle();
+    expect(find.text('공연 이름을 적어 주세요'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('concert-name')), '도쿄 공연');
+    await tester.tap(find.byKey(const ValueKey('concert-manual')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('manual-songs')),
+      '群青\nアイドル\nUNDEAD',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('manual-songs-done')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('곡 맞추기 · 3곡'), findsOneWidget);
+    expect(find.text('2곡 연결하고 저장'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('match-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('도쿄 공연을 저장했어요'), findsOneWidget);
+    expect(find.text('3곡 중 1곡에 불이 켜졌어요'), findsOneWidget);
+    expect(find.text('켜짐 1 · 반쯤 1 · 꺼짐 1'), findsOneWidget);
+
+    await tester.tap(find.text('확인하기'));
+    await tester.pumpAndSettle();
+    expect(find.text('다녀온 공연 1곳 · 1곡 켜짐'), findsOneWidget);
+    expect(find.text('1/3곡'), findsOneWidget);
+  });
+}

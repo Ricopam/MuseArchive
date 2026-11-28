@@ -50,8 +50,10 @@ class HomeViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get hasAlbums => _allAlbums.isNotEmpty;
 
-  /// 검색·보기와 무관한 전체 앨범(카테고리·폴더 계산용, 읽기 전용)
-  List<Album> get allAlbums => List.unmodifiable(_allAlbums);
+  /// 검색·보기와 무관한 전체 앨범(카테고리·폴더·해금 계산용, 읽기 전용).
+  /// 목록이 바뀔 때만 새로 만들어, 같은 목록이면 계산 결과(곡 색인 등)를 재사용할 수 있다.
+  List<Album> get allAlbums => _allAlbumsView ??= List.unmodifiable(_allAlbums);
+  List<Album>? _allAlbumsView;
   String get searchQuery => _searchQuery;
   SortOption get sortOption => _sortOption;
   AlbumView get currentView => _currentView;
@@ -91,6 +93,7 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       _allAlbums = await _repository.getAll();
+      _allAlbumsView = null;
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -282,6 +285,7 @@ class HomeViewModel extends ChangeNotifier {
 
     // 낙관적 업데이트
     int insertIndex = realNewIndex;
+    _allAlbumsView = null;
     _allAlbums.removeAt(realOldIndex);
 
     if (insertIndex < 0) insertIndex = 0;

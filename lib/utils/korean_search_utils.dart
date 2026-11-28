@@ -34,3 +34,14 @@ bool matchesChoseong(String choseongQuery, String target) {
   final targetChoseong = toChoseong(target).replaceAll(RegExp(r'\s+'), '');
   return query.isNotEmpty && targetChoseong.contains(query);
 }
+
+/// 목적격 조사를 붙인다(받침 있으면 '을', 없으면 '를'). 한글로 끝나지 않으면 '을(를)'.
+String withObjectParticle(String word) {
+  final trimmed = word.trimRight();
+  if (trimmed.isEmpty) return word;
+  final code = trimmed.codeUnitAt(trimmed.length - 1);
+  const first = 0xAC00, last = 0xD7A3;
+  if (code < first || code > last) return '$trimmed을(를)';
+  final hasFinal = (code - first) % 28 != 0;
+  return '$trimmed${hasFinal ? '을' : '를'}';
+}

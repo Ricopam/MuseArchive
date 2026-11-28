@@ -13,6 +13,7 @@ import 'services/update_service.dart';
 import 'utils/design_system.dart';
 import 'viewmodels/album_form_viewmodel.dart';
 import 'viewmodels/album_links_viewmodel.dart';
+import 'viewmodels/concerts_viewmodel.dart';
 import 'viewmodels/folders_viewmodel.dart';
 import 'viewmodels/home_viewmodel.dart';
 import 'viewmodels/global_artist_settings.dart';
@@ -27,6 +28,8 @@ void main() async {
   final folderStore = createFolderStore();
   // 같은 앨범 묶음(별도 Hive 박스, 백업 album_links.json)
   final albumLinkStore = createAlbumLinkStore();
+  // 공연 플레이리스트(별도 Hive 박스, 백업 concerts.json + concert_images/)
+  final concertStore = createConcertStore();
   final DiscogsService discogsService = DiscogsService();
   final VocadbService vocadbService = VocadbService();
   final MusicBrainzService musicBrainzService = MusicBrainzService();
@@ -37,7 +40,12 @@ void main() async {
   await albumRepository.init();
   await folderStore.open();
   await albumLinkStore.open();
-  albumRepository.attachBackupSections([folderStore, albumLinkStore]);
+  await concertStore.open();
+  albumRepository.attachBackupSections([
+    folderStore,
+    albumLinkStore,
+    concertStore,
+  ]);
   await loadTheme();
 
   runApp(
@@ -61,6 +69,9 @@ void main() async {
         ),
         ChangeNotifierProvider(
           create: (context) => AlbumLinksViewModel(albumLinkStore),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => ConcertsViewModel(concertStore),
         ),
         ChangeNotifierProxyProvider5<
           IAlbumRepository,

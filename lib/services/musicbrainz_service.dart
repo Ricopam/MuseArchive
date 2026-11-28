@@ -192,6 +192,54 @@ class MusicBrainzService {
   }
   //endregion
 
+  // region 곡의 수록 앨범
+  /// 곡(녹음)이 실린 발매반 제목 목록. 공연 곡의 '다른 앨범'에 쓴다.
+  /// 결과는 MusicBrainz에 등록된 것만이라 전체 목록이 아닐 수 있다(PRD 9장).
+  Future<List<RecordingRelease>> searchRecordingReleases(
+    String title, {
+    String artist = '',
+  }) async {
+    if (title.trim().isEmpty) return const [];
+    final escaped = title.replaceAll('"', ' ');
+    final query = artist.trim().isEmpty
+        ? 'recording:"$escaped"'
+        : 'recording:"$escaped" AND artist:"${artist.replaceAll('"', ' ')}"';
+    final response = await _get(
+      '/recording/',
+      queryParams: {'query': query, 'limit': '10'},
+    );
+    if (response.statusCode != 200) {
+      throw MusicBrainzServiceException(
+        _messageForStatusCode(response.statusCode),
+      );
+    }
+    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    final recordings = data is Map ? data['recordings'] : null;
+    if (recordings is! List) return const [];
+
+    // 같은 제목의 발매반이 여러 판(국가·포맷)으로 겹쳐 나와 제목 기준으로 하나만 남긴다
+    final seen = <String>{};
+    final result = <RecordingRelease>[];
+    for (final rec in recordings.whereType<Map>()) {
+      final releases = rec['releases'];
+      if (releases is! List) continue;
+      for (final rel in releases.whereType<Map>()) {
+        final relTitle = rel['title']?.toString().trim() ?? '';
+        if (relTitle.isEmpty || !seen.add(relTitle.toLowerCase())) continue;
+        final group = rel['release-group'];
+        result.add(
+          RecordingRelease(
+            title: relTitle,
+            date: rel['date']?.toString() ?? '',
+            type: group is Map ? group['primary-type']?.toString() ?? '' : '',
+          ),
+        );
+      }
+    }
+    return result;
+  }
+  //endregion
+
   // region 앨범 상세 조회
   /// MBID로 앨범 상세 정보 조회
   Future<Album?> fetchAlbumById(String mbid) async {
@@ -402,4 +450,19 @@ class MusicBrainzService {
   }
 
   //endregion
+}
+
+/// 곡이 실린 발매반 한 줄(제목·발매일·종류)
+class RecordingRelease {
+  const RecordingRelease({
+    required this.title,
+    required this.date,
+    required this.type,
+  });
+
+  final String title;
+  final String date;
+
+  /// MusicBrainz release-group 종류(Album·Single·EP 등)
+  final String type;
 }

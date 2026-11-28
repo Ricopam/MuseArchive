@@ -143,15 +143,21 @@ class Album {
       styles: List<String>.from(map['styles'] ?? []),
       linkUrl: map['linkUrl'],
       tracks: safeTracks,
-      editions: map['editions'] is List
-          ? Edition.parseCodes(map['editions'] as List)
-          : null,
+      editions: _readEditions(map['editions']),
       isLimited: map['isLimited'] == true,
       isSpecial: map['isSpecial'] == true,
       isWishlist: map['isWishlist'] ?? false,
     );
   }
   // endregion
+
+  /// 판 종류 목록을 읽는다. 없거나, 알아볼 수 있는 값이 하나도 없으면
+  /// null을 돌려 구버전 두 스위치(isLimited·isSpecial)에서 옮기게 한다.
+  static List<Edition>? _readEditions(dynamic raw) {
+    if (raw is! List) return null;
+    final parsed = Edition.parseCodes(raw);
+    return parsed.isEmpty && raw.isNotEmpty ? null : parsed;
+  }
 
   // region 불변 복사
   /// 불변 객체 복사

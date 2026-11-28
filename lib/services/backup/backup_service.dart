@@ -31,6 +31,7 @@ class BackupService {
 
   /// 마지막 복원에서 해석하지 못해 건너뛴 항목 수
   int lastSkippedCount = 0;
+  int _skippedMalformed = 0;
 
   // region 내보내기
   Future<String?> exportToTempDirectory(
@@ -198,6 +199,7 @@ class BackupService {
   }) async {
     lastRestoreError = null;
     lastSkippedCount = 0;
+    _skippedMalformed = 0;
     Directory? extractDir;
     Directory? stageDir;
     final effectiveTimestamp =
@@ -309,34 +311,40 @@ class BackupService {
       // 이미지 디렉터리가 통째로 바뀌므로 경로 캐시를 전부 버린다
       clearFileExistsCache();
 
-      await albumBox().clear();
-      await artistBox().clear();
-
+      // 파일 작업(이미지 이동)을 모두 먼저 끝내고 저장소 쓰기를 마지막에 몰아,
+      // 중간 실패로 앨범과 추가 저장 정보가 서로 다른 백업 상태가 되는 구간을 줄인다
       final currentStageDir = stageDir;
       for (final album in stagedAlbums) {
         await _moveStagedImage(album, 'imagePath', currentStageDir, appDir);
-        await albumBox().add(album);
       }
       for (final artist in stagedArtists) {
         await _moveStagedImage(artist, 'imagePath', currentStageDir, appDir);
+      }
+      for (final entry in stagedSections.entries) {
+        final imageKey = entry.key.backupImageKey;
+        final imageFolder = entry.key.backupImageFolder;
+        if (imageKey == null || imageFolder == null) continue;
+        await _resetDirectory(appDir, imageFolder);
+        for (final record in entry.value) {
+          await _moveStagedImage(record, imageKey, currentStageDir, appDir);
+        }
+      }
+
+      await albumBox().clear();
+      await artistBox().clear();
+      for (final album in stagedAlbums) {
+        await albumBox().add(album);
+      }
+      for (final artist in stagedArtists) {
         await artistBox().add(artist);
       }
-
       var skippedSections = 0;
       for (final entry in stagedSections.entries) {
-        final section = entry.key;
-        final imageKey = section.backupImageKey;
-        final imageFolder = section.backupImageFolder;
-        if (imageKey != null && imageFolder != null) {
-          await _resetDirectory(appDir, imageFolder);
-          for (final record in entry.value) {
-            await _moveStagedImage(record, imageKey, currentStageDir, appDir);
-          }
-        }
-        skippedSections += await section.replaceRecords(entry.value);
+        skippedSections += await entry.key.replaceRecords(entry.value);
       }
 
-      lastSkippedCount = skippedAlbums + skippedArtists + skippedSections;
+      lastSkippedCount =
+          skippedAlbums + skippedArtists + skippedSections + _skippedMalformed;
       return true;
     } catch (e) {
       debugPrint('Backup restore failed: $e');
@@ -391,6 +399,8 @@ class BackupService {
         .whereType<Map>()
         .map(Map<String, dynamic>.from)
         .toList();
+    // Map이 아닌 항목은 해석할 수 없어 건너뛴 수에 넣는다
+    _skippedMalformed += raw.length - records.length;
 
     final imageKey = section.backupImageKey;
     final imageFolder = section.backupImageFolder;

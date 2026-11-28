@@ -92,15 +92,20 @@ DiscLayout layoutDiscs(List<Track> tracks, List<String> formats) {
   for (var i = 0; i < groups.length; i++) {
     final group = groups[i];
     final explicitSide = _sideOf(group.header);
-    // 'Side B'처럼 면만 적힌 머리 행은 앞 디스크에 이어 붙인다
-    final continuesPreviousDisc =
+    // 'Side B'처럼 매체 없이 면만 적힌 머리 행은 앞 LP를 잇는다.
+    // 같은 장의 면(A·B, C·D …)이면 같은 디스크, 다음 짝이면 다음 디스크다.
+    final followsLp =
         explicitSide != null &&
         sections.isNotEmpty &&
         _mediumOf(group.header) == null &&
         sections.last.medium == Medium.lp;
+    final previousSide = followsLp ? sections.last.side : null;
+    final continuesPreviousDisc =
+        previousSide != null &&
+        _sidePair(explicitSide!) == _sidePair(previousSide);
     if (!continuesPreviousDisc) discNumber++;
 
-    final medium = continuesPreviousDisc
+    final medium = followsLp
         ? Medium.lp
         : (_mediumOf(group.header) ??
               _guessMedium(albumMedia, discNumber - 1, groups.length));
@@ -153,6 +158,9 @@ Medium? _mediumOf(String? header) {
   final word = match.group(1)!.toLowerCase();
   return word == 'bd' ? Medium.bluray : Medium.of(word);
 }
+
+/// 면 글자의 장 번호(A·B → 0, C·D → 1 …)
+int _sidePair(String side) => (side.codeUnitAt(0) - 'A'.codeUnitAt(0)) ~/ 2;
 
 String? _sideOf(String? header) {
   if (header == null) return null;

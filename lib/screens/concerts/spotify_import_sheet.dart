@@ -54,6 +54,17 @@ class _SpotifyImportSheetState extends State<SpotifyImportSheet> {
       await action();
     } on SpotifyImportException catch (e) {
       if (mounted) setState(() => _error = e);
+    } on Object catch (e) {
+      // 예상 못 한 오류도 화면에 남겨 다시 시도할 수 있게 한다
+      debugPrint('Spotify 불러오기 실패: $e');
+      if (mounted) {
+        setState(
+          () => _error = const SpotifyImportException(
+            SpotifyImportErrorKind.network,
+            '불러오지 못했어요. 다시 시도해 주세요',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

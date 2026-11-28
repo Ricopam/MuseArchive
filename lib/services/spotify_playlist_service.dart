@@ -157,6 +157,21 @@ class SpotifyPlaylistService {
 
   /// 플레이리스트 이름과 곡 제목을 불러온다
   Future<SpotifyPlaylist> fetch(String input) async {
+    try {
+      return await _fetch(input);
+    } on SpotifyImportException {
+      rethrow;
+    } on Object catch (e) {
+      // 응답 형식이 예상과 다르면(필드 누락·JSON 아님) 다시 시도 안내로 바꾼다
+      debugPrint('Spotify 플레이리스트 응답 해석 실패: $e');
+      throw const SpotifyImportException(
+        SpotifyImportErrorKind.network,
+        'Spotify 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요',
+      );
+    }
+  }
+
+  Future<SpotifyPlaylist> _fetch(String input) async {
     final id = playlistIdFrom(input);
     if (id == null) {
       throw const SpotifyImportException(
@@ -275,15 +290,25 @@ class SpotifyPlaylistService {
         'Spotify에 다시 로그인해 주세요',
       );
     }
-    final data = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
-    final token = SpotifyUserToken(
-      accessToken: data['access_token'] as String,
-      // 갱신 응답에 새 refresh_token이 없으면 이전 것을 계속 쓴다
-      refreshToken: data['refresh_token'] as String? ?? previousRefresh ?? '',
-      expiresAt: _now().add(
-        Duration(seconds: (data['expires_in'] as num).toInt()),
-      ),
-    );
+    // 경계 검사: 토큰 응답 형식이 다르면 다시 로그인하도록 안내한다
+    final SpotifyUserToken token;
+    try {
+      final data = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
+      token = SpotifyUserToken(
+        accessToken: data['access_token'] as String,
+        // 갱신 응답에 새 refresh_token이 없으면 이전 것을 계속 쓴다
+        refreshToken: data['refresh_token'] as String? ?? previousRefresh ?? '',
+        expiresAt: _now().add(
+          Duration(seconds: (data['expires_in'] as num).toInt()),
+        ),
+      );
+    } on Object catch (e) {
+      debugPrint('Spotify 토큰 응답 해석 실패: $e');
+      throw const SpotifyImportException(
+        SpotifyImportErrorKind.needsLogin,
+        'Spotify에 다시 로그인해 주세요',
+      );
+    }
     await _saveToken(token);
     return token;
   }
@@ -368,10 +393,20 @@ class SpotifyPlaylistService {
 
 /// 기본 로그인 창: 브라우저를 열고 기기 안 로컬 주소에서 돌아온 요청을 3분까지 기다린다
 Future<Uri> loopbackAuthorizer(Uri authorizeUrl, Uri redirectUri) async {
-  final server = await HttpServer.bind(
-    InternetAddress.loopbackIPv4,
-    redirectUri.port,
-  );
+  final HttpServer server;
+  try {
+    server = await HttpServer.bind(
+      InternetAddress.loopbackIPv4,
+      redirectUri.port,
+    );
+  } on SocketException catch (e) {
+    // 다른 앱이 같은 포트를 쓰는 경우
+    debugPrint('Spotify 로그인 수신 포트 열기 실패: $e');
+    throw const SpotifyImportException(
+      SpotifyImportErrorKind.network,
+      '로그인 준비에 실패했어요. 잠시 뒤 다시 시도해 주세요',
+    );
+  }
   try {
     final opened = await launchUrl(
       authorizeUrl,

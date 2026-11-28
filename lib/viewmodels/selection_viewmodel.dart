@@ -81,13 +81,26 @@ class SelectionViewModel extends ChangeNotifier {
     return targets.length;
   }
 
-  /// 마지막 일괄 이동을 되돌린다(이동 전 위치로)
+  /// 마지막 일괄 이동을 되돌린다(이동 전 목록으로). 그 사이의 다른 수정은 지킨다.
   Future<void> undoMove() async {
-    final moved = _lastMoved;
+    final moved = {for (final a in _lastMoved) a.id: a.isWishlist};
     _lastMoved = const [];
-    for (final album in moved) {
-      await _repository.update(album.id, album);
+    for (final current in await _repository.getAll()) {
+      final wasWishlist = moved[current.id];
+      if (wasWishlist == null || current.isWishlist == wasWishlist) continue;
+      await _repository.update(
+        current.id,
+        current.copyWith(isWishlist: wasWishlist),
+      );
     }
-    notifyListeners();
+    if (!_disposed) notifyListeners();
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

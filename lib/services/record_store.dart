@@ -64,7 +64,9 @@ class RecordStore<T> implements BackupSection {
 
   @override
   List<Map<String, dynamic>> exportRecords() => [
-    for (final raw in _box.values) _toStringMap(raw),
+    // 형식이 깨진 기록 하나 때문에 백업 전체가 실패하지 않게 건너뛴다
+    for (final raw in _box.values)
+      if (raw is Map) _toStringMap(raw),
   ];
 
   @override

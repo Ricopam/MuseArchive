@@ -24,6 +24,21 @@ RecordStore<Concert> createConcertStore() => RecordStore<Concert>(
 /// 고른 사진을 앱 폴더로 복사하고 새 경로를 돌려준다(원본이 지워져도 남게)
 typedef PersistPhoto = Future<String> Function(String sourcePath);
 
+/// 앱 폴더에 복사해 둔 사진을 지운다(바꾸거나 공연을 지울 때)
+typedef RemovePhoto = Future<void> Function(String path);
+
+Future<void> _deleteAppPhoto(String path) async {
+  // 앱이 복사한 사진만 지운다(사용자 갤러리 원본은 건드리지 않음)
+  if (!path.contains('concert_images')) return;
+  try {
+    final file = File(path);
+    if (await file.exists()) await file.delete();
+  } catch (e) {
+    // 정리 실패는 쓰지 않는 파일로만 남고 공연 기록에는 영향이 없다
+    debugPrint('공연 사진 정리 실패: $e');
+  }
+}
+
 Future<String> _copyIntoAppFolder(String sourcePath) async {
   final appDir = await getApplicationDocumentsDirectory();
   final dir = Directory(path.join(appDir.path, 'concert_images'));
@@ -38,13 +53,18 @@ Future<String> _copyIntoAppFolder(String sourcePath) async {
 
 /// 공연 목록과 저장·삭제·사진 바꾸기, 앨범 목록 기준 해금 계산
 class ConcertsViewModel extends ChangeNotifier {
-  ConcertsViewModel(this._store, {PersistPhoto? persistPhoto})
-    : _persistPhoto = persistPhoto ?? _copyIntoAppFolder {
+  ConcertsViewModel(
+    this._store, {
+    PersistPhoto? persistPhoto,
+    RemovePhoto? removePhoto,
+  }) : _persistPhoto = persistPhoto ?? _copyIntoAppFolder,
+       _removePhoto = removePhoto ?? _deleteAppPhoto {
     _store.listenable.addListener(notifyListeners);
   }
 
   final RecordStore<Concert> _store;
   final PersistPhoto _persistPhoto;
+  final RemovePhoto _removePhoto;
 
   SongIndex? _index;
   List<Album>? _indexedAlbums;
@@ -116,9 +136,15 @@ class ConcertsViewModel extends ChangeNotifier {
     if (concert == null) return;
     final saved = await _persistPhoto(sourcePath);
     await _store.put(concert.copyWith(photoPath: saved));
+    final old = concert.photoPath;
+    if (old != null && old != saved) await _removePhoto(old);
   }
 
-  Future<void> delete(String concertId) => _store.delete(concertId);
+  Future<void> delete(String concertId) async {
+    final photo = _store.byId(concertId)?.photoPath;
+    await _store.delete(concertId);
+    if (photo != null) await _removePhoto(photo);
+  }
 
   /// 곡 제목 목록(한 줄에 한 곡)을 공연 곡으로 바꾼다. 빈 줄·앞 번호는 버린다.
   static List<ConcertSong> songsFromLines(String text) {

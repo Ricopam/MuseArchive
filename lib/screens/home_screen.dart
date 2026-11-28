@@ -36,8 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
   late final SelectionViewModel _selection;
 
   // 큰 제목이 스크롤로 가려졌는지(앱바 작은 제목 표시 기준)
-  bool _isTitleCollapsed = false;
-  static const double _largeTitleHeight = 44;
   final Map<AlbumView, String> _selectedAlbumIds = {};
 
   // region 라이프사이클
@@ -124,118 +122,103 @@ class _HomeScreenState extends State<HomeScreen> {
             viewModel: viewModel,
             repository: repository,
             selection: _selection,
-            collapsedTitle: _isTitleCollapsed
-                ? _viewTitle(viewModel.currentView)
-                : null,
+            title: _viewTitle(viewModel.currentView),
           ),
-          body: NotificationListener<ScrollUpdateNotification>(
-            onNotification: _onVerticalScroll,
-            child: LoadingOverlay(
-              // 재로드 시 블로킹 오버레이가 깜빡이지 않도록 최초 로드에만 표시한다
-              isLoading: viewModel.isLoading && !viewModel.hasAlbums,
-              child: Column(
-                children: [
-                  SizedBox(
-                    height:
-                        MediaQuery.paddingOf(context).top + kToolbarHeight + 8,
-                  ),
-                  if (isSelecting) ...[
-                    _buildSelectionToolbar(context, viewModel),
-                    const SizedBox(height: 8),
-                  ] else if (viewModel.viewMode != ViewMode.listPreview ||
-                      viewModel.isReorderMode) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildLargeTitle(
-                            theme,
-                            viewModel,
-                            viewModel.currentView,
-                          ),
-                          const SizedBox(height: 12),
-                          _buildSegment(theme, viewModel.currentView, 'global'),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  // 검색창이 비어 있을 때 최근 검색어를 칩으로 노출한다
-                  if (viewModel.isSearching &&
-                      viewModel.searchQuery.isEmpty &&
-                      viewModel.recentSearches.isNotEmpty)
-                    SizedBox(
-                      width: double.infinity,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              '최근 검색',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            for (final term in viewModel.recentSearches)
-                              InputChip(
-                                label: Text(term),
-                                onPressed: () =>
-                                    viewModel.applyRecentSearch(term),
-                                onDeleted: () =>
-                                    viewModel.removeRecentSearch(term),
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                                visualDensity: VisualDensity.compact,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  Expanded(
-                    child: PageView(
-                      controller: _pageController,
-                      // 선택 중에는 보던 목록을 고정한다
-                      physics: isSelecting
-                          ? const NeverScrollableScrollPhysics()
-                          : null,
-                      onPageChanged: _onPageChanged,
+          body: LoadingOverlay(
+            // 재로드 시 블로킹 오버레이가 깜빡이지 않도록 최초 로드에만 표시한다
+            isLoading: viewModel.isLoading && !viewModel.hasAlbums,
+            child: Column(
+              children: [
+                SizedBox(
+                  height:
+                      MediaQuery.paddingOf(context).top + kToolbarHeight + 8,
+                ),
+                if (isSelecting) ...[
+                  _buildSelectionToolbar(context, viewModel),
+                  const SizedBox(height: 8),
+                ] else if (viewModel.viewMode != ViewMode.listPreview ||
+                    viewModel.isReorderMode) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildContent(
-                          context,
+                        _buildSegment(
+                          theme,
                           viewModel,
-                          repository,
-                          AlbumView.collection,
-                        ),
-                        _buildContent(
-                          context,
-                          viewModel,
-                          repository,
-                          AlbumView.wishlist,
+                          viewModel.currentView,
+                          'global',
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(height: 8),
                 ],
-              ),
+                // 검색창이 비어 있을 때 최근 검색어를 칩으로 노출한다
+                if (viewModel.isSearching &&
+                    viewModel.searchQuery.isEmpty &&
+                    viewModel.recentSearches.isNotEmpty)
+                  SizedBox(
+                    width: double.infinity,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            '최근 검색',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          for (final term in viewModel.recentSearches)
+                            InputChip(
+                              label: Text(term),
+                              onPressed: () =>
+                                  viewModel.applyRecentSearch(term),
+                              onDeleted: () =>
+                                  viewModel.removeRecentSearch(term),
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: PageView(
+                    controller: _pageController,
+                    // 선택 중에는 보던 목록을 고정한다
+                    physics: isSelecting
+                        ? const NeverScrollableScrollPhysics()
+                        : null,
+                    onPageChanged: _onPageChanged,
+                    children: [
+                      _buildContent(
+                        context,
+                        viewModel,
+                        repository,
+                        AlbumView.collection,
+                      ),
+                      _buildContent(
+                        context,
+                        viewModel,
+                        repository,
+                        AlbumView.wishlist,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
-  }
-
-  bool _onVerticalScroll(ScrollUpdateNotification notification) {
-    if (notification.metrics.axis != Axis.vertical) return false;
-    final collapsed = notification.metrics.pixels > _largeTitleHeight;
-    if (collapsed != _isTitleCollapsed) {
-      setState(() => _isTitleCollapsed = collapsed);
-    }
-    return false;
   }
 
   /// 목록 머리 도구 줄 버튼(15 보조 크기, 시안 toolbar-btn)
@@ -370,38 +353,15 @@ class _HomeScreenState extends State<HomeScreen> {
   static String _viewTitle(AlbumView view) =>
       view == AlbumView.collection ? '보관함' : '위시리스트';
 
-  /// 탭 첫 화면 큰 제목(짧은 명사)과 15 보조 글 요약 줄
-  Widget _buildLargeTitle(
+  /// 보관함·위시리스트 전환. 앱바 제목과 겹치는 큰 제목 대신 장수를 함께 보인다(시안 home)
+  Widget _buildSegment(
     ThemeData theme,
     HomeViewModel viewModel,
     AlbumView view,
+    String key,
   ) {
-    final count = viewModel.getAlbumsForView(view).length;
-    final wishCount = viewModel.getAlbumsForView(AlbumView.wishlist).length;
-    final lead = view == AlbumView.collection
-        ? '$count장 · 위시리스트 $wishCount장'
-        : '$count장';
-    return Column(
-      key: ValueKey('home-large-title-${view.name}'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(_viewTitle(view), style: theme.textTheme.displayLarge),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          lead,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSegment(ThemeData theme, AlbumView view, String key) {
+    final collection = viewModel.getAlbumsForView(AlbumView.collection).length;
+    final wishlist = viewModel.getAlbumsForView(AlbumView.wishlist).length;
     return SizedBox(
       width: double.infinity,
       child: CupertinoSlidingSegmentedControl<AlbumView>(
@@ -410,14 +370,14 @@ class _HomeScreenState extends State<HomeScreen> {
         onValueChanged: _onSegmentChanged,
         thumbColor: theme.colorScheme.surface,
         backgroundColor: theme.colorScheme.surfaceContainerHighest,
-        children: const {
+        children: {
           AlbumView.collection: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text('보관함'),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text('보관함 $collection'),
           ),
           AlbumView.wishlist: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text('위시리스트'),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text('위시리스트 $wishlist'),
           ),
         },
       ),
@@ -475,9 +435,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildLargeTitle(theme, viewModel, view),
-        const SizedBox(height: 12),
-        _buildSegment(theme, view, view.name),
+        _buildSegment(theme, viewModel, view, view.name),
         Row(
           children: [
             Expanded(

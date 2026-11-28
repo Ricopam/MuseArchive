@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -363,8 +364,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: ListTile(
+                // 시안 settings: 다크 모드 = 달, 백업 = 보관 상자, 업데이트 확인 = 둥근 화살표
                 leading: Icon(
-                  Icons.brightness_6,
+                  CupertinoIcons.moon,
                   color: theme.colorScheme.primary,
                 ),
                 title: Text('다크 모드', style: TextStyle(color: textColor)),
@@ -565,7 +567,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   ListTile(
                     leading: Icon(
-                      Icons.backup,
+                      CupertinoIcons.archivebox,
                       color: theme.colorScheme.primary,
                     ),
                     title: Text('백업 생성', style: TextStyle(color: textColor)),
@@ -641,7 +643,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         onPressed: _checkForUpdates,
-                        icon: const Icon(Icons.refresh, size: 18),
+                        icon: const Icon(
+                          CupertinoIcons.arrow_2_circlepath,
+                          size: 18,
+                        ),
                         label: const Text('업데이트 확인'),
                         style: OutlinedButton.styleFrom(
                           shape: RoundedRectangleBorder(

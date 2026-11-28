@@ -33,21 +33,11 @@ class ConcertsScreen extends StatelessWidget {
     final index = concertsVm.indexFor(albums);
     final concerts = concertsVm.concerts;
     final groups = context.watch<ConcertGroupsViewModel?>();
-    final litSongs = concerts.fold<int>(
-      0,
-      (sum, c) => sum + concertsVm.summaryOf(c, index).on,
-    );
 
     return LargeTitleScaffold(
       title: '공연',
-      lead: concerts.isEmpty
-          ? '다녀온 공연의 곡을 내 음반과 이어 보세요'
-          : [
-              '다녀온 공연 ${concerts.length}곳',
-              '$litSongs곡 켜짐',
-              if (groups != null && groups.groups.isNotEmpty)
-                '그룹 ${groups.groups.length}개',
-            ].join(' · '),
+      // 공연이 있으면 요약 줄 없이 그룹 줄과 첫 공연 카드가 첫 화면 위쪽에 오게 한다(시안 concerts)
+      lead: concerts.isEmpty ? '다녀온 공연의 곡을 내 음반과 이어 보세요' : null,
       actions: [
         IconButton(
           key: const ValueKey('concert-add'),

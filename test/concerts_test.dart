@@ -197,7 +197,7 @@ void main() {
 
     await tester.tap(find.text('확인하기'));
     await tester.pumpAndSettle();
-    expect(find.text('다녀온 공연 1곳 · 1곡 켜짐'), findsOneWidget);
+    // 공연 탭은 요약 줄 없이 공연 카드의 진행도가 바로 보인다(시안 concerts)
     expect(find.text('1/3곡'), findsOneWidget);
   });
 }

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -14,7 +12,7 @@ import 'home_navigation.dart';
 // region 앱바 위젯
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppBar({
-    this.collapsedTitle,
+    this.title,
     this.selection,
     super.key,
     required this.viewModel,
@@ -23,8 +21,8 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final HomeViewModel viewModel;
 
-  /// 큰 제목이 가려졌을 때 앱바 가운데 보일 작은 제목(없으면 비움)
-  final String? collapsedTitle;
+  /// 앱바 가운데 제목(보관함·위시리스트)
+  final String? title;
   final IAlbumRepository repository;
 
   /// 여러 장 선택 상태(없으면 선택 버튼을 숨긴다)
@@ -36,99 +34,93 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     final selection = this.selection;
     final isSelecting = selection?.isSelecting ?? false;
 
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: AppBar(
-          leadingWidth: 72,
-          leading: selection == null || viewModel.isSearching
-              ? null
-              : isSelecting
-              ? IconButton(
-                  key: const ValueKey('home-select-cancel'),
-                  icon: const Icon(CupertinoIcons.xmark),
-                  tooltip: '선택 취소',
-                  onPressed: selection.end,
-                )
-              : TextButton(
-                  key: const ValueKey('home-select'),
-                  onPressed: () {
-                    HapticService.lightTap();
-                    selection.begin();
-                  },
-                  child: const Text('선택'),
-                ),
-          title: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: isSelecting
-                ? Text(
-                    '${selection!.count}장 선택',
-                    key: const ValueKey('select-title'),
-                  )
-                : viewModel.isSearching
-                ? CupertinoSearchTextField(
-                    key: const ValueKey('search-field'),
-                    controller: viewModel.searchController,
-                    autofocus: true,
-                    onChanged: viewModel.setSearchQuery,
-                    onSubmitted: viewModel.recordSearch,
-                    style: TextStyle(color: theme.colorScheme.onSurface),
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  )
-                : AnimatedOpacity(
-                    key: const ValueKey('app-title'),
-                    opacity: collapsedTitle == null ? 0 : 1,
-                    duration: const Duration(milliseconds: 200),
-                    child: Text(collapsedTitle ?? ''),
-                  ),
-          ),
-          backgroundColor: theme.scaffoldBackgroundColor.withValues(
-            alpha: 0.85,
-          ),
-          elevation: 0,
-          actions: [
-            // 선택 중에는 다른 작업을 숨겨 실수로 화면을 떠나지 않게 한다
-            if (!isSelecting) ...[
-              IconButton(
-                icon: Icon(viewModel.isSearching ? Icons.close : Icons.search),
-                onPressed: () {
-                  HapticService.lightTap();
-                  viewModel.toggleSearch();
-                },
-                tooltip: '검색',
+    // 앱바는 불투명 바탕(Android 앱바 관례, 흐림 효과의 스크롤 래스터 비용 제거)
+    return AppBar(
+      leadingWidth: 72,
+      leading: selection == null || viewModel.isSearching
+          ? null
+          : isSelecting
+          ? IconButton(
+              key: const ValueKey('home-select-cancel'),
+              icon: const Icon(CupertinoIcons.xmark),
+              tooltip: '선택 취소',
+              onPressed: selection.end,
+            )
+          : TextButton(
+              key: const ValueKey('home-select'),
+              onPressed: () {
+                HapticService.lightTap();
+                selection.begin();
+              },
+              child: const Text('선택'),
+            ),
+      title: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: isSelecting
+            ? Text(
+                '${selection!.count}장 선택',
+                key: const ValueKey('select-title'),
+              )
+            : viewModel.isSearching
+            ? CupertinoSearchTextField(
+                key: const ValueKey('search-field'),
+                controller: viewModel.searchController,
+                autofocus: true,
+                onChanged: viewModel.setSearchQuery,
+                onSubmitted: viewModel.recordSearch,
+                style: TextStyle(color: theme.colorScheme.onSurface),
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              )
+            : AnimatedOpacity(
+                key: const ValueKey('app-title'),
+                opacity: title == null ? 0 : 1,
+                duration: const Duration(milliseconds: 200),
+                child: Semantics(header: true, child: Text(title ?? '')),
               ),
-              if (viewModel.viewMode != ViewMode.listPreview)
-                IconButton(
-                  icon: Icon(
-                    viewModel.viewMode == ViewMode.grid2
-                        ? Icons.grid_3x3_rounded
-                        : viewModel.viewMode == ViewMode.grid3
-                        ? Icons.people_alt_outlined
-                        : Icons.view_list_rounded,
-                  ),
-                  onPressed: () {
-                    HapticService.toggle();
-                    viewModel.toggleViewMode();
-                  },
-                  tooltip: viewModel.viewMode == ViewMode.grid2
-                      ? '3열 그리드로 보기'
-                      : viewModel.viewMode == ViewMode.grid3
-                      ? '아티스트 목록으로 보기'
-                      : '목록과 미리보기로 보기',
-                ),
-              IconButton(
-                icon: const Icon(Icons.add_circle_outline),
-                onPressed: () {
-                  HapticService.lightTap();
-                  navigateToAddScreen(context, viewModel.currentView);
-                },
-                tooltip: '앨범 추가',
-              ),
-              _buildMoreMenu(context, viewModel),
-            ],
-          ],
-        ),
       ),
+      backgroundColor: theme.scaffoldBackgroundColor,
+      elevation: 0,
+      actions: [
+        // 선택 중에는 다른 작업을 숨겨 실수로 화면을 떠나지 않게 한다
+        if (!isSelecting) ...[
+          IconButton(
+            icon: Icon(viewModel.isSearching ? Icons.close : Icons.search),
+            onPressed: () {
+              HapticService.lightTap();
+              viewModel.toggleSearch();
+            },
+            tooltip: '검색',
+          ),
+          if (viewModel.viewMode != ViewMode.listPreview)
+            IconButton(
+              icon: Icon(
+                viewModel.viewMode == ViewMode.grid2
+                    ? Icons.grid_3x3_rounded
+                    : viewModel.viewMode == ViewMode.grid3
+                    ? Icons.people_alt_outlined
+                    : Icons.view_list_rounded,
+              ),
+              onPressed: () {
+                HapticService.toggle();
+                viewModel.toggleViewMode();
+              },
+              tooltip: viewModel.viewMode == ViewMode.grid2
+                  ? '3열 그리드로 보기'
+                  : viewModel.viewMode == ViewMode.grid3
+                  ? '아티스트 목록으로 보기'
+                  : '목록과 미리보기로 보기',
+            ),
+          IconButton(
+            icon: const Icon(Icons.add_circle_outline),
+            onPressed: () {
+              HapticService.lightTap();
+              navigateToAddScreen(context, viewModel.currentView);
+            },
+            tooltip: '앨범 추가',
+          ),
+          _buildMoreMenu(context, viewModel),
+        ],
+      ],
     );
   }
 

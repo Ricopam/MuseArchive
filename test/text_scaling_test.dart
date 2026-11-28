@@ -76,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const ValueKey('home-large-title-collection')),
+      find.descendant(of: find.byType(AppBar), matching: find.text('보관함')),
       findsOneWidget,
     );
     expect(

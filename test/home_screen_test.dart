@@ -33,9 +33,10 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // 탭 첫 화면 큰 제목(보관함)
-    final largeTitle = find.byKey(
-      const ValueKey('home-large-title-collection'),
+    // 탭 첫 화면 제목: 큰 제목 대신 앱바 제목이 늘 보이고, 세그먼트가 장수를 함께 보인다(시안 home)
+    final largeTitle = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.text('보관함'),
     );
 
     Offset topLeftOf(WidgetTester tester, String title) =>
@@ -81,7 +82,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey('home-segment-collection')),
-          matching: find.text('위시리스트'),
+          matching: find.textContaining('위시리스트'),
         ),
       );
       await tester.pumpAndSettle();
@@ -119,7 +120,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey('home-segment-collection')),
-          matching: find.text('위시리스트'),
+          matching: find.textContaining('위시리스트'),
         ),
       );
       await tester.pumpAndSettle();
@@ -190,7 +191,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey('home-segment-collection')),
-          matching: find.text('위시리스트'),
+          matching: find.textContaining('위시리스트'),
         ),
       );
       await tester.pumpAndSettle();

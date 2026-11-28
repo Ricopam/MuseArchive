@@ -173,7 +173,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('group-save')));
     await tester.pumpAndSettle();
 
-    expect(find.text('다녀온 공연 2곳 · 2곡 켜짐 · 그룹 1개'), findsOneWidget);
+    // 공연 탭은 요약 줄 없이 그룹 줄·공연 카드가 바로 보인다(시안 concerts)
+    expect(find.byKey(const ValueKey('group-매지컬미라이 전체')), findsOneWidget);
     expect(find.text('1/2곡'), findsWidgets);
 
     await tester.tap(find.byKey(const ValueKey('group-매지컬미라이 전체')));

@@ -149,7 +149,8 @@ void main() {
     await settle(tester);
 
     expect(
-      find.byKey(const ValueKey('home-large-title-collection')),
+      // 보관함 제목은 앱바에 늘 보인다(시안 home)
+      find.descendant(of: find.byType(AppBar), matching: find.text('보관함')),
       findsOneWidget,
     );
 
@@ -329,7 +330,8 @@ void main() {
       await settle(tester);
     }
     expect(
-      find.byKey(const ValueKey('home-large-title-collection')),
+      // 보관함 제목은 앱바에 늘 보인다(시안 home)
+      find.descendant(of: find.byType(AppBar), matching: find.text('보관함')),
       findsOneWidget,
     );
 

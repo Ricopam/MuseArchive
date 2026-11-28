@@ -16,6 +16,7 @@ import '../../utils/file_utils.dart';
 import '../../utils/korean_search_utils.dart';
 import '../../viewmodels/concerts_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
+import '../artists/artist_detail_screen.dart';
 import '../../widgets/common_widgets.dart';
 import '../../widgets/concert/unlock_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
@@ -90,8 +91,20 @@ class ConcertDetailScreen extends StatelessWidget {
                 : concert.name,
             style: theme.textTheme.displaySmall,
           ),
-          const SizedBox(height: AppSpacing.blockGap),
-          _PhotoRow(concert: concert),
+          if (concert.artist.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  CupertinoPageRoute(
+                    builder: (_) =>
+                        ArtistDetailScreen(artistName: concert.artist),
+                  ),
+                ),
+                child: Text('${concert.artist} 아티스트 페이지'),
+              ),
+            ),
           const SizedBox(height: AppSpacing.blockGap),
           Material(
             color: t.surface,
@@ -155,6 +168,8 @@ class ConcertDetailScreen extends StatelessWidget {
                 '곡 목록 출처: ${concert.source.label}의 ${concert.artist} 셋리스트',
               ),
             ),
+          const SizedBox(height: AppSpacing.blockGap),
+          _PhotoRow(concert: concert),
         ],
       ),
       bottomNavigationBar: justSaved
@@ -279,7 +294,11 @@ class _SongRow extends StatelessWidget {
     return ListTile(
       key: ValueKey('song-${song.title}'),
       onTap: onTap,
-      leading: SongStateBadge(state: state, coverPath: album?.imagePath),
+      leading: SongStateBadge(
+        state: state,
+        coverPath: album?.imagePath,
+        editions: album?.editions ?? const [],
+      ),
       title: Text(
         song.title,
         style: TextStyle(color: state == UnlockState.off ? t.text2 : t.text1),

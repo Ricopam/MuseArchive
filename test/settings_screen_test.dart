@@ -108,8 +108,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await _scrollUntilVisible(tester, find.byIcon(Icons.backup));
-      await tester.tap(find.byIcon(Icons.backup));
+      await _scrollUntilVisible(tester, find.text('백업 생성'));
+      await tester.tap(find.text('백업 생성'));
       await tester.pumpAndSettle();
 
       expect(repository.saveBackupCalls, 1);
@@ -183,8 +183,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await _scrollUntilVisible(tester, find.byIcon(Icons.refresh));
-      await tester.tap(find.byIcon(Icons.refresh));
+      await _scrollUntilVisible(tester, find.text('업데이트 확인'));
+      await tester.tap(find.text('업데이트 확인'));
       await tester.pumpAndSettle();
 
       expect(updateService.checkForUpdateCalls, 1);
@@ -203,8 +203,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await _scrollUntilVisible(tester, find.byIcon(Icons.refresh));
-      await tester.tap(find.byIcon(Icons.refresh));
+      await _scrollUntilVisible(tester, find.text('업데이트 확인'));
+      await tester.tap(find.text('업데이트 확인'));
       await tester.pumpAndSettle();
 
       expect(updateService.checkForUpdateCalls, 1);

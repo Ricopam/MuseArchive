@@ -200,8 +200,8 @@
   {
    "id": "R6",
    "kind": "rule",
-   "name": "API 키 미설정 시 설정 안내",
-   "quote": "API 키 미설정 시 설정 안내",
+   "name": "API 키 미설정·Spotify 로그인 전 설정 안내",
+   "quote": "API 키 미설정·Spotify 로그인 전 설정 안내",
    "screen_hint": "S7",
    "state_hint": "policy",
    "policy": "concert-new"

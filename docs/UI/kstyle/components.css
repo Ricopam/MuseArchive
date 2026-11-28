@@ -56,6 +56,7 @@ body.has-cta .page, body:has(> .cta) .page { padding-bottom: calc(var(--h-btn) +
 /* 블록 안 인라인 행동 — 상황에 따라 생기는 할 일은 고정 CTA가 아니라 여기 */
 .block .btn { align-self: stretch; }
 .block-note { font-size: var(--fs-sub); line-height: var(--lh-sub); color: var(--c-text-2); }
+.block-note a { color: var(--c-brand-text); text-decoration: none; } /* 문장 속 출처 링크 — 글자색으로 링크임을 알림 */
 
 /* 목록 행 */
 .row { display: flex; align-items: center; gap: var(--stack-m); min-height: var(--h-row); padding: var(--row-py) 0; }

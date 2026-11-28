@@ -1,9 +1,19 @@
 {
- "default": "seed-spotify",
+ "default": "apple",
  "options": [
   {
+   "slug": "apple",
+   "name": "애플 감성 (기본)",
+   "brand": "#12833A",
+   "source": "Spotify 시드를 Apple HIG 기준(글자 크기 표·grouped 배경·바 재질·스프링·동심원 모서리·Pretendard JP)으로 조정",
+   "why": [
+    "사용자 결정: 기본 테마를 애플 감성으로",
+    "HIG Typography·Color·Materials·Motion 원문 기준"
+   ]
+  },
+  {
    "slug": "seed-spotify",
-   "name": "Spotify",
+   "name": "Spotify (이전 기본)",
    "brand": "#18AA4C",
    "source": "브랜드 시드(https://www.spotify.com)",
    "why": [
@@ -27,16 +37,6 @@
    "source": "브랜드 시드(https://www.oliveyoung.co.kr)",
    "why": [
     "성격(차분)"
-   ]
-  },
-  {
-   "slug": "apple",
-   "name": "애플 감성",
-   "brand": "#12833A",
-   "source": "Spotify 시드를 Apple HIG 기준(글자 크기 표·grouped 배경·바 재질·짧은 누름 피드백)으로 조정",
-   "why": [
-    "사용자 요청: 애플 같은 디테일",
-    "HIG Typography·Color·Materials·Motion 원문 기준"
    ]
   }
  ]

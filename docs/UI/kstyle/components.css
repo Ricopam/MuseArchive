@@ -457,3 +457,7 @@ button.row { width: 100%; text-align: left; }
 /* 가로 줄 끝 '추가' 카드: 커버 자리에 + 를 둔다 */
 .add-tile { aspect-ratio: 1 / 1; margin-bottom: 4px; border-radius: var(--r-m); display: grid; place-items: center; background: var(--c-fill); color: var(--c-brand-text); }
 .add-tile svg { width: 32px; height: 32px; }
+/* 겹친 커버에서도 판 종류 테두리 색을 보인다(img는 ::after가 없어 테두리 색으로 대신) */
+.thumb-stack img.edition-signed { border-color: var(--c-danger); }
+.thumb-stack img.edition-limited { border-color: var(--c-warning); }
+.thumb-stack img.edition-first { border-color: var(--c-info); }

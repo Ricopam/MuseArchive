@@ -9,9 +9,12 @@ import '../../models/album.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
 import '../../utils/file_utils.dart';
+import '../../viewmodels/artists_viewmodel.dart';
 import '../../viewmodels/folders_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/large_title_scaffold.dart';
+import '../artist_detail_screen.dart';
+import '../artists/artists_screen.dart';
 import 'category_detail_screen.dart';
 import 'folder_sheets.dart';
 
@@ -36,12 +39,13 @@ class CategoriesScreen extends StatelessWidget {
         .where((a) => !a.isWishlist)
         .toList();
     final folders = context.watch<FoldersViewModel>().folders;
+    final artists = context.watch<ArtistsViewModel>().all;
     final formatGroups = groupAlbums(albums, CategoryAxis.format);
 
     return LargeTitleScaffold(
       title: '카테고리',
       lead:
-          '${albums.length}장 · 포맷 ${formatGroups.where((g) => g.name != unknownGroupName).length}가지 · 내 폴더 ${folders.length}개',
+          '${albums.length}장 · 포맷 ${formatGroups.where((g) => g.name != unknownGroupName).length}가지 · 내 폴더 ${folders.length}개 · 아티스트 ${artists.length}명',
       children: [
         SectionBlock(
           title: '포맷',
@@ -81,6 +85,36 @@ class CategoriesScreen extends StatelessWidget {
             ),
           ),
         ),
+        if (artists.isNotEmpty)
+          SectionBlock(
+            title: '아티스트',
+            trailing: TextButton(
+              key: const ValueKey('artists-all'),
+              onPressed: () => _open(context, const ArtistsScreen()),
+              child: const Text('모두 보기'),
+            ),
+            child: SizedBox(
+              height: 64 + MediaQuery.textScalerOf(context).scale(48),
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  // 앨범 많은 순 앞 8명(나머지는 모두 보기)
+                  for (final a in artists.take(8))
+                    _FolderCircle(
+                      key: ValueKey('artist-${a.name}'),
+                      label: a.name,
+                      count: a.albums.length,
+                      art: ArtistAvatar(summary: a, size: 64),
+                      semanticLabel: '${a.name} 아티스트, ${a.albums.length}장',
+                      onTap: () => _open(
+                        context,
+                        ArtistDetailScreen(artistName: a.name),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         SectionBlock(
           title: '다른 기준으로 묶기',
           inCard: true,
@@ -179,6 +213,8 @@ class _FolderCircle extends StatelessWidget {
     this.count,
     this.cover,
     this.isAdd = false,
+    this.art,
+    this.semanticLabel,
   });
 
   final String label;
@@ -187,13 +223,19 @@ class _FolderCircle extends StatelessWidget {
   final bool isAdd;
   final VoidCallback onTap;
 
+  /// 원 안에 넣을 그림(아티스트 사진). 없으면 폴더 대표 커버
+  final Widget? art;
+
+  /// 화면 읽기 문구(기본: '이름 폴더, N장')
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final theme = Theme.of(context);
     return Semantics(
       button: true,
-      label: isAdd ? '새 폴더 만들기' : '$label 폴더, $count장',
+      label: isAdd ? '새 폴더 만들기' : semanticLabel ?? '$label 폴더, $count장',
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -205,20 +247,25 @@ class _FolderCircle extends StatelessWidget {
               SizedBox.square(
                 dimension: 64,
                 child: ClipOval(
-                  child: isAdd
-                      ? ColoredBox(
-                          color: t.surface,
-                          child: Icon(CupertinoIcons.plus, color: t.brandText),
-                        )
-                      : cover == null
-                      ? ColoredBox(
-                          color: t.brandTint,
-                          child: Icon(
-                            CupertinoIcons.folder,
-                            color: t.brandText,
-                          ),
-                        )
-                      : _Cover(album: cover!, radius: 0),
+                  child:
+                      art ??
+                      (isAdd
+                          ? ColoredBox(
+                              color: t.surface,
+                              child: Icon(
+                                CupertinoIcons.plus,
+                                color: t.brandText,
+                              ),
+                            )
+                          : cover == null
+                          ? ColoredBox(
+                              color: t.brandTint,
+                              child: Icon(
+                                CupertinoIcons.folder,
+                                color: t.brandText,
+                              ),
+                            )
+                          : _Cover(album: cover!, radius: 0)),
                 ),
               ),
               const SizedBox(height: 6),

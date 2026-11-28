@@ -15,6 +15,7 @@ import 'services/update_service.dart';
 import 'utils/design_system.dart';
 import 'viewmodels/album_form_viewmodel.dart';
 import 'viewmodels/album_links_viewmodel.dart';
+import 'viewmodels/artists_viewmodel.dart';
 import 'viewmodels/concert_groups_viewmodel.dart';
 import 'viewmodels/concerts_viewmodel.dart';
 import 'viewmodels/folders_viewmodel.dart';
@@ -92,6 +93,15 @@ void main() async {
         ),
         ChangeNotifierProvider(
           create: (context) => SongDecisionsViewModel(songDecisionStore),
+        ),
+        // 아티스트 요약: 앨범·같은 곡 결정·같은 앨범 묶음을 읽어 함께 쓴다
+        ChangeNotifierProvider(
+          create: (context) => ArtistsViewModel(
+            albumRepository,
+            context.read<HomeViewModel>(),
+            context.read<SongDecisionsViewModel>(),
+            context.read<AlbumLinksViewModel>(),
+          ),
         ),
         ChangeNotifierProxyProvider5<
           IAlbumRepository,

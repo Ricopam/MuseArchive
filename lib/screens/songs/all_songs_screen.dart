@@ -7,6 +7,7 @@ import '../../services/haptic_service.dart';
 import '../../services/i_album_repository.dart';
 import '../../utils/design_system.dart';
 import '../../viewmodels/album_links_viewmodel.dart';
+import '../../viewmodels/concerts_viewmodel.dart';
 import '../../viewmodels/song_decisions_viewmodel.dart';
 import '../../viewmodels/songs_viewmodel.dart';
 import '../../widgets/album/cover_thumb.dart';
@@ -33,6 +34,7 @@ class AllSongsScreen extends StatelessWidget {
         context.read<SongDecisionsViewModel>(),
         context.read<AlbumLinksViewModel>(),
         artistName: artistName,
+        concerts: context.read<ConcertsViewModel>(),
       )..load(),
       child: _SongsView(repository: repository, artistName: artistName),
     );
@@ -143,7 +145,13 @@ class _SongsViewState extends State<_SongsView> {
           onChanged: vm.setQuery,
         ),
         const SizedBox(height: 8),
-        _FilterChips(selected: vm.filter, onSelected: vm.setFilter),
+        _FilterChips(
+          options: widget.artistName == null
+              ? SongFilter.songs
+              : SongFilter.artist,
+          selected: vm.filter,
+          onSelected: vm.setFilter,
+        ),
         const SizedBox(height: 8),
         if (rows.isEmpty)
           _Message(
@@ -206,8 +214,13 @@ class _SongsViewState extends State<_SongsView> {
 
 /// 거르기 칩 한 줄(가로로 넘긴다)
 class _FilterChips extends StatelessWidget {
-  const _FilterChips({required this.selected, required this.onSelected});
+  const _FilterChips({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
 
+  final List<SongFilter> options;
   final SongFilter selected;
   final ValueChanged<SongFilter> onSelected;
 
@@ -218,7 +231,7 @@ class _FilterChips extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final f in SongFilter.values) ...[
+          for (final f in options) ...[
             ChoiceChip(
               label: Text(f.label),
               selected: f == selected,

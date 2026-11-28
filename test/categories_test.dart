@@ -13,7 +13,10 @@ import 'package:my_album_app/utils/design_system.dart';
 import 'package:my_album_app/viewmodels/folders_viewmodel.dart';
 import 'package:my_album_app/viewmodels/home_viewmodel.dart';
 
+import 'package:my_album_app/screens/artists/artists_screen.dart';
+
 import 'fakes.dart';
+import 'song_providers.dart';
 import 'memory_record_store.dart';
 
 Album album(
@@ -170,6 +173,7 @@ void main() {
             Provider<IAlbumRepository>.value(value: repo),
             ChangeNotifierProvider.value(value: home),
             ChangeNotifierProvider.value(value: folders),
+            ...songProviders(),
           ],
           child: MaterialApp(
             theme: AppDesign.light,
@@ -187,11 +191,24 @@ void main() {
         album('2', formats: ['LP', 'CD']),
         album('3', formats: ['CD'], wish: true),
       ]);
-      expect(find.text('2장 · 포맷 2가지 · 내 폴더 0개'), findsOneWidget);
+      expect(find.text('2장 · 포맷 2가지 · 내 폴더 0개 · 아티스트 1명'), findsOneWidget);
       expect(find.byKey(const ValueKey('format-LP')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('format-LP')));
       await tester.pumpAndSettle();
       expect(find.text('LP · 2장'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      // 아티스트 묶음: 원형 줄 + 모두 보기 → 아티스트 목록
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('artists-all')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byKey(const ValueKey('artist-A')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('artists-all')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ArtistsScreen), findsOneWidget);
     });
 
     testWidgets('글자 2배 확대·폰 너비에서도 포맷 칸이 넘치지 않는다(회귀)', (tester) async {
@@ -210,7 +227,7 @@ void main() {
       await folders.create('한정판 모음', ['1']);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('4장 · 포맷 4가지 · 내 폴더 1개'), findsOneWidget);
+      expect(find.text('4장 · 포맷 4가지 · 내 폴더 1개 · 아티스트 1명'), findsOneWidget);
     });
 
     testWidgets('새 폴더: 빈 이름·중복 이름을 같은 칸에서 알리고 만들면 목록에 보인다', (tester) async {

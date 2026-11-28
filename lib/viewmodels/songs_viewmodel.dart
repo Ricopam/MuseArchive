@@ -5,17 +5,26 @@ import '../models/album.dart';
 import '../services/i_album_repository.dart';
 import '../utils/korean_search_utils.dart';
 import 'album_links_viewmodel.dart';
+import 'concerts_viewmodel.dart';
 import 'song_decisions_viewmodel.dart';
 
-/// 모든 곡 거르기 칩(시안 songs)
+/// 곡 거르기 칩(시안 songs·artist-songs)
 enum SongFilter {
   all('전체'),
   multiAlbum('여러 앨범'),
   versions('버전 있음'),
-  wishlistOnly('위시리스트에만');
+  collection('보관함'),
+  wishlistOnly('위시리스트에만'),
+  concertOn('공연 켜짐');
 
   const SongFilter(this.label);
   final String label;
+
+  /// 모든 곡의 칩
+  static const songs = [all, multiAlbum, versions, wishlistOnly];
+
+  /// 아티스트별 내 곡의 칩
+  static const artist = [all, collection, wishlistOnly, concertOn];
 }
 
 /// 모든 곡 정렬(앱바 정렬 시트)
@@ -36,14 +45,19 @@ class SongsViewModel extends ChangeNotifier {
     this._decisions,
     this._links, {
     this.artistName,
-  }) {
+    ConcertsViewModel? concerts,
+  }) : _concerts = concerts {
     _decisions.addListener(_regroup);
     _links.addListener(_regroup);
+    _concerts?.addListener(_invalidate);
   }
 
   final IAlbumRepository _repository;
   final SongDecisionsViewModel _decisions;
   final AlbumLinksViewModel _links;
+
+  /// '공연 켜짐' 칩: 공연 곡에 연결된 곡(없으면 칩이 아무것도 고르지 않는다)
+  final ConcertsViewModel? _concerts;
 
   /// 아티스트별 내 곡: 이 아티스트가 앨범 아티스트 목록에 있는 곡만(null이면 모든 곡)
   final String? artistName;
@@ -155,7 +169,9 @@ class SongsViewModel extends ChangeNotifier {
       SongFilter.all => (_) => true,
       SongFilter.multiAlbum => (g) => g.albumCount > 1,
       SongFilter.versions => (g) => g.versions.length > 1,
+      SongFilter.collection => (g) => g.collectionCount > 0,
       SongFilter.wishlistOnly => (g) => g.isWishlistOnly,
+      SongFilter.concertOn => _isConcertLinked(),
     }).toList();
     int byText(String a, String b) =>
         a.toLowerCase().compareTo(b.toLowerCase());
@@ -171,6 +187,23 @@ class SongsViewModel extends ChangeNotifier {
       },
     });
     return filtered;
+  }
+
+  /// 공연 곡이 연결된 트랙 id 또는 연결 제목 키에 해당하는 곡
+  bool Function(SongGroup) _isConcertLinked() {
+    final trackIds = <String>{};
+    final keys = <String>{};
+    for (final c in _concerts?.concerts ?? const []) {
+      for (final s in c.songs) {
+        final link = s.link;
+        if (link == null) continue;
+        trackIds.add(link.trackId);
+        keys.add(songKey(link.trackTitle));
+      }
+    }
+    return (g) => g.entries.any(
+      (e) => trackIds.contains(e.track.id) || keys.contains(e.key),
+    );
   }
 
   /// 곡 제목·한국어 제목·아티스트·별명·초성으로 찾는다(기존 모든 곡 검색과 같은 범위)
@@ -195,6 +228,7 @@ class SongsViewModel extends ChangeNotifier {
   void dispose() {
     _decisions.removeListener(_regroup);
     _links.removeListener(_regroup);
+    _concerts?.removeListener(_invalidate);
     super.dispose();
   }
 }

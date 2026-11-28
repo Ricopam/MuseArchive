@@ -20,6 +20,8 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/concert/unlock_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
 import '../detail_screen.dart';
+import '../../viewmodels/concert_groups_viewmodel.dart';
+import 'concert_group_screen.dart';
 import 'song_match_screen.dart';
 
 /// 공연 상세(저장 직후면 결과 화면): 사진 · 해금 진행도 · 곡별 상태(PRD 4.4)
@@ -60,11 +62,15 @@ class ConcertDetailScreen extends StatelessWidget {
         actions: [
           PopupMenuButton<String>(
             tooltip: '공연 메뉴',
-            onSelected: (v) => v == 'match'
-                ? _rematch(context, concert)
-                : _delete(context, concert),
+            onSelected: (v) => switch (v) {
+              'match' => _rematch(context, concert),
+              'groups' => showChooseGroupsSheet(context, concert),
+              _ => _delete(context, concert),
+            },
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'match', child: Text('곡 다시 맞추기')),
+              if (context.read<ConcertGroupsViewModel?>() != null)
+                const PopupMenuItem(value: 'groups', child: Text('그룹에 넣기')),
               PopupMenuItem(
                 value: 'delete',
                 child: Text('공연 삭제', style: TextStyle(color: t.danger)),

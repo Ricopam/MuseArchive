@@ -1,0 +1,185 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'package:my_album_app/domain/group_progress.dart';
+import 'package:my_album_app/domain/unlock.dart';
+import 'package:my_album_app/models/album.dart';
+import 'package:my_album_app/models/concert.dart';
+import 'package:my_album_app/models/track.dart';
+import 'package:my_album_app/screens/concerts/concerts_screen.dart';
+import 'package:my_album_app/services/i_album_repository.dart';
+import 'package:my_album_app/utils/design_system.dart';
+import 'package:my_album_app/viewmodels/concert_groups_viewmodel.dart';
+import 'package:my_album_app/viewmodels/concerts_viewmodel.dart';
+import 'package:my_album_app/viewmodels/home_viewmodel.dart';
+
+import 'fakes.dart';
+import 'memory_record_store.dart';
+
+ConcertSong song(String id, String title, {String? linkedTo}) => ConcertSong(
+  id: id,
+  title: title,
+  link: linkedTo == null
+      ? null
+      : SongLink(albumId: 'a', trackId: 't', trackTitle: linkedTo),
+);
+
+Concert concert(String id, List<ConcertSong> songs, {String? name}) => Concert(
+  id: id,
+  name: name ?? '공연 $id',
+  artist: '初音ミク',
+  date: '2025-08-0$id',
+  venue: '',
+  songs: songs,
+  source: ConcertSource.manual,
+  createdAt: DateTime(2026),
+);
+
+final mikuAlbum = Album(
+  id: 'a',
+  title: 'マジカルミライ 2024 OFFICIAL ALBUM',
+  artists: const ['初音ミク'],
+  tracks: [
+    Track(title: 'ブリキノダンス'),
+    Track(title: 'Hand in Hand'),
+  ],
+);
+
+ConcertGroupsViewModel groupsVm() => ConcertGroupsViewModel(
+  MemoryRecordStore<ConcertGroup>(
+    fromMap: ConcertGroup.fromMap,
+    toMap: (g) => g.toMap(),
+    idOf: (g) => g.id,
+  ),
+);
+
+void main() {
+  group('합친 진행도', () {
+    test('같은 곡은 한 번만 세고(연결 곡 제목·정규화 제목 기준) 가장 밝은 상태를 쓴다', () {
+      final index = SongIndex([mikuAlbum]);
+      final progress = mergeGroupSongs([
+        concert('1', [
+          song('1a', 'Buriki no Dance', linkedTo: 'ブリキノダンス'),
+          song('1b', 'Hiasobi'),
+          song('1c', 'Hiasobi'), // 같은 공연에서 두 번
+        ]),
+        concert('2', [
+          song('2a', 'ブリキノダンス', linkedTo: 'ブリキノダンス'),
+          song('2b', 'hiasobi (Live)'),
+          song('2c', 'Hand in Hand', linkedTo: 'Hand in Hand'),
+        ]),
+      ], index);
+
+      expect(progress.songs.map((s) => s.title), [
+        'ブリキノダンス',
+        'Hiasobi',
+        'Hand in Hand',
+      ]);
+      expect(progress.summary.on, 2);
+      expect(progress.summary.off, 1);
+      expect(progress.overlapCount, 2);
+      expect(progress.songs[1].concertCount, 2);
+    });
+
+    test('공연이 없으면 빈 진행도', () {
+      final p = mergeGroupSongs(const [], SongIndex(const []));
+      expect(p.summary.total, 0);
+    });
+  });
+
+  group('ConcertGroupsViewModel', () {
+    test('이름 검사·공연 목록 바꾸기(기존 순서 유지)·넣고 빼기·삭제', () async {
+      final vm = groupsVm();
+      expect(vm.validateName(''), '그룹 이름을 적어 주세요');
+      final g = await vm.create('매지컬미라이 전체', ['2', '1']);
+      expect(vm.validateName('매지컬미라이 전체'), '같은 이름의 그룹이 있어요');
+
+      await vm.setConcerts(g.id, ['1', '3', '2']);
+      expect(vm.byId(g.id)!.concertIds, ['2', '1', '3']);
+      await vm.toggleConcert(g.id, '1');
+      expect(vm.byId(g.id)!.concertIds, ['2', '3']);
+
+      await vm.delete(g.id);
+      expect(vm.groups, isEmpty);
+    });
+
+    test('지운 공연은 그룹에서 빠진다', () {
+      final g = ConcertGroup(
+        id: 'g',
+        name: 'x',
+        concertIds: const ['1', 'gone'],
+        createdAt: DateTime(2026),
+      );
+      expect(
+        ConcertGroupsViewModel.concertsOf(g, [
+          concert('1', const []),
+        ]).map((c) => c.id),
+        ['1'],
+      );
+    });
+  });
+
+  testWidgets('새 그룹 만들기 → 그룹 상세의 합친 진행도', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repo = FakeAlbumRepository(albums: [mikuAlbum]);
+    final concerts = ConcertsViewModel(
+      MemoryRecordStore<Concert>(
+        fromMap: Concert.fromMap,
+        toMap: (c) => c.toMap(),
+        idOf: (c) => c.id,
+      ),
+    );
+    await concerts.update(
+      concert('1', [
+        song('1a', 'Buriki no Dance', linkedTo: 'ブリキノダンス'),
+      ], name: '매지컬미라이 2024'),
+    );
+    await concerts.update(
+      concert('2', [
+        song('2a', 'ブリキノダンス', linkedTo: 'ブリキノダンス'),
+        song('2b', 'Hiasobi'),
+      ], name: '매지컬미라이 2025'),
+    );
+    final groups = groupsVm();
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+          ChangeNotifierProvider.value(value: concerts),
+          ChangeNotifierProvider.value(value: groups),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: const ConcertsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('group-new')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('group-name')),
+      '매지컬미라이 전체',
+    );
+    await tester.tap(find.byKey(const ValueKey('group-pick-매지컬미라이 2024')));
+    await tester.tap(find.byKey(const ValueKey('group-pick-매지컬미라이 2025')));
+    await tester.tap(find.byKey(const ValueKey('group-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('다녀온 공연 2곳 · 2곡 켜짐 · 그룹 1개'), findsOneWidget);
+    expect(find.text('1/2곡'), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('group-매지컬미라이 전체')));
+    await tester.pumpAndSettle();
+    expect(find.text('공연 2곳 · 고유 곡 2곡'), findsOneWidget);
+    expect(find.text('겹친 곡 1 · 같은 곡은 한 번만 세요'), findsOneWidget);
+    expect(find.text('공연 2곳 · 켜짐'), findsOneWidget);
+  });
+}

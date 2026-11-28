@@ -15,17 +15,16 @@ import '../../viewmodels/concerts_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/concert/unlock_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
+import '../../viewmodels/concert_groups_viewmodel.dart';
 import 'concert_detail_screen.dart';
+import 'concert_group_screen.dart';
 import 'concert_new_screen.dart';
 import 'setlist_import_sheet.dart';
 import 'spotify_import_sheet.dart';
 
 /// 공연 탭: 다녀온 공연 카드와 해금 진행도(PRD 4.4)
 class ConcertsScreen extends StatelessWidget {
-  const ConcertsScreen({super.key, this.groupsSection});
-
-  /// 공연 그룹 줄(8단계에서 연결). 없으면 숨긴다.
-  final Widget? groupsSection;
+  const ConcertsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +32,7 @@ class ConcertsScreen extends StatelessWidget {
     final albums = context.watch<HomeViewModel>().allAlbums;
     final index = concertsVm.indexFor(albums);
     final concerts = concertsVm.concerts;
+    final groups = context.watch<ConcertGroupsViewModel?>();
     final litSongs = concerts.fold<int>(
       0,
       (sum, c) => sum + concertsVm.summaryOf(c, index).on,
@@ -42,7 +42,12 @@ class ConcertsScreen extends StatelessWidget {
       title: '공연',
       lead: concerts.isEmpty
           ? '다녀온 공연의 곡을 내 음반과 이어 보세요'
-          : '다녀온 공연 ${concerts.length}곳 · $litSongs곡 켜짐',
+          : [
+              '다녀온 공연 ${concerts.length}곳',
+              '$litSongs곡 켜짐',
+              if (groups != null && groups.groups.isNotEmpty)
+                '그룹 ${groups.groups.length}개',
+            ].join(' · '),
       actions: [
         IconButton(
           key: const ValueKey('concert-add'),
@@ -52,7 +57,7 @@ class ConcertsScreen extends StatelessWidget {
         ),
       ],
       children: [
-        ?groupsSection,
+        if (groups != null) const ConcertGroupsRow(),
         if (concerts.isEmpty)
           _EmptyConcerts(onCreate: () => openNewConcert(context))
         else
@@ -113,6 +118,13 @@ class _ConcertCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('concert-${concert.name}'),
+        // 길게 누르면 여러 그룹에 넣고 뺀다(PRD 4.9)
+        onLongPress: context.read<ConcertGroupsViewModel?>() == null
+            ? null
+            : () {
+                HapticService.dragStart();
+                showChooseGroupsSheet(context, concert);
+              },
         onTap: () => Navigator.push(
           context,
           CupertinoPageRoute(

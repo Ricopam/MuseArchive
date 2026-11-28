@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=375, initial-scale=1">
+<title>THE BOOK 길게 누르기 메뉴</title>
+<link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script><script src="../motion.js" defer></script>
+</head>
+<body class="has-tab">
+<header class="appbar"><a class="appbar-btn" data-stay="메뉴를 닫으면 선택할 수 있어요">선택</a><p class="appbar-title">보관함</p><a class="appbar-btn" href="add-album.html" aria-label="앨범 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></header>
+<main class="page">
+  <header class="hero">
+    <h1 class="title">보관함 128장</h1>
+  </header>
+  <div class="seg" role="radiogroup"><button class="seg-item is-selected" role="radio" aria-checked="true">보관함</button><a class="seg-item" role="radio" aria-checked="false" href="wishlist.html">위시리스트</a></div>
+  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="앨범·아티스트 찾기"></label>
+  <div class="chips"><button class="chip is-selected">전체</button><button class="chip">LP</button><button class="chip">CD</button><button class="chip">DVD</button><button class="chip">Blu-ray</button></div>
+  <div class="toolbar"><p class="toolbar-count">128장</p><button class="toolbar-btn" data-stay="정렬 시트가 열려요. 직접 순서를 고르면 끌어서 순서를 바꿔요">최신순<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="product-grid" data-anchor>
+    <a class="p-card" href="album-detail.html"><div class="photo is-1x1 edition-signed"><img src="../assets/photos/cover-a1.jpg" alt="YOASOBI THE BOOK CD 커버"></div><p class="p-brand">YOASOBI</p><p class="p-name">THE BOOK</p><p class="p-meta">CD+Blu-ray · 초회판·사인반</p><p class="p-meta"><span class="badge">묶음 후보</span></p></a>
+    <a class="p-card" href="album-detail.html"><div class="photo is-1x1 edition-limited"><img src="../assets/photos/cover-a2.jpg" alt="YOASOBI THE BOOK LP 레코드"></div><p class="p-brand">YOASOBI</p><p class="p-name">THE BOOK</p><p class="p-meta">LP 2장 · 한정판</p><p class="p-meta"><span class="badge">묶음 후보</span></p></a>
+    <a class="p-card" data-stay="이 앨범의 상세는 THE BOOK에서 볼 수 있어요"><div class="photo is-1x1"><img src="../assets/photos/cover-a3.jpg" alt="King Gnu CEREMONY CD 커버"></div><p class="p-brand">King Gnu</p><p class="p-name">CEREMONY</p><p class="p-meta">CD · 2020</p></a>
+    <a class="p-card" data-stay="이 앨범의 상세는 THE BOOK에서 볼 수 있어요"><div class="photo is-1x1 edition-limited"><img src="../assets/photos/cover-a4.jpg" alt="初音ミク マジカルミライ 2024 앨범 커버"></div><p class="p-brand">初音ミク</p><p class="p-name">マジカルミライ 2024 OFFICIAL ALBUM</p><p class="p-meta">CD · 2024 · 한정판</p></a>
+    <a class="p-card" data-stay="이 앨범의 상세는 THE BOOK에서 볼 수 있어요"><div class="photo is-1x1"><img src="../assets/photos/cover-a5.jpg" alt="米津玄師 STRAY SHEEP CD 커버"></div><p class="p-brand">米津玄師</p><p class="p-name">STRAY SHEEP</p><p class="p-meta">CD · 2020</p></a>
+    <a class="p-card" data-stay="이 앨범의 상세는 THE BOOK에서 볼 수 있어요"><div class="photo is-1x1"><img src="../assets/photos/cover-a8.jpg" alt="藤井 風 HELP EVER HURT NEVER LP 커버"></div><p class="p-brand">藤井 風</p><p class="p-name">HELP EVER HURT NEVER</p><p class="p-meta">LP · 2020</p></a>
+  </div>
+</main>
+<nav class="tabbar">
+  <a class="tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>보관함</a>
+  <a class="tab" href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>카테고리</a>
+  <a class="tab" href="concerts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>공연</a>
+  <a class="tab" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>설정</a>
+</nav>
+
+<div class="dim" data-back data-href="home.html"></div>
+<div class="sheet" role="dialog" aria-label="THE BOOK 메뉴">
+  <span class="sheet-grip"></span>
+  <div class="menu-preview"><span class="thumb is-l edition-signed"><img src="../assets/photos/cover-a1.jpg" alt="THE BOOK CD 커버"></span><div class="row-main"><p class="row-title">THE BOOK</p><p class="row-sub">YOASOBI · CD+Blu-ray · 초회판·사인반</p></div></div>
+  <div class="is-list">
+  <a class="row" data-stay="THE BOOK을 위시리스트로 옮겼어요"><div class="row-main"><p class="row-title">위시리스트로 옮기기</p></div></a>
+  <a class="row" href="folder-pick.html"><div class="row-main"><p class="row-title">폴더에 넣기</p></div></a>
+  <a class="row" href="group-suggest.html"><div class="row-main"><p class="row-title">같은 앨범으로 묶기</p><p class="row-sub">LP 한 장이 같은 앨범 후보예요</p></div></a>
+  <a class="row" href="add-album.html"><div class="row-main"><p class="row-title">편집</p></div></a>
+  <a class="row" href="home-select.html"><div class="row-main"><p class="row-title">여러 장 선택</p></div></a>
+  <a class="row is-destructive" data-stay="삭제 전에 한 번 더 확인해요"><div class="row-main"><p class="row-title">삭제</p></div></a>
+  </div>
+</div>
+</body></html>

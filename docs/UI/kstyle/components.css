@@ -418,3 +418,16 @@ button.row { width: 100%; text-align: left; }
 @supports not selector(::-webkit-scrollbar) {
   html { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, .35) transparent; }
 }
+
+/* 길게 누르기 메뉴 — 파괴적 행동은 맨 끝에 빨간 글자로(HIG Context menus) */
+.row.is-destructive .row-title { color: var(--c-danger-tint-text); }
+.row.is-destructive .row-lead { background: var(--c-danger-tint); color: var(--c-danger-tint-text); }
+.menu-preview { display: flex; gap: var(--stack-m); align-items: center; padding-bottom: var(--stack-s); }
+
+/* 큰 제목 접힘 — 큰 제목이 보이는 동안 앱바 작은 제목은 숨기고, 접히면 나타난다(motion.js가 is-titled를 붙인다) */
+.has-large-title .appbar-title { opacity: 0; visibility: hidden; transition: opacity .2s ease-out, visibility .2s; }
+.has-large-title .appbar.is-titled .appbar-title { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .has-large-title .appbar-title { transition: none; } }
+
+/* 단색 기호 — 기본 테마는 컬러 일러스트를 쓰고, 애플 테마(tokens-apple.css)는 같은 자리에 단색 선 기호를 쓴다 */
+.sym { display: none; }

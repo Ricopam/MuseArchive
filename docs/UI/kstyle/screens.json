@@ -33,14 +33,18 @@
    "archetype": "진열형",
    "purpose": "내 음반이 몇 장이고 무엇이 있는지 커버로 한눈에 본다",
    "policies": [
-    "검색 칸과 전체·LP·CD·DVD 칩을 맨 위에 둔다",
-    "앱바 왼쪽 선택 버튼으로 여러 장 선택을 시작한다(길게 누르기는 보조)",
-    "정렬 시트의 직접 순서에서 끌어 순서를 바꾼다"
+    "검색 칸과 전체·LP·CD·DVD·Blu-ray 칩을 맨 위에 둔다",
+    "길게 누르면 미리보기 메뉴가 뜬다. 여러 장 선택은 앱바 선택 버튼으로 시작한다",
+    "스크롤하면 큰 제목이 앱바의 작은 제목으로 접힌다"
    ],
    "branches": [
     {
      "to": "home-select",
      "label": "선택"
+    },
+    {
+     "to": "album-menu",
+     "label": "길게 누르기"
     },
     {
      "to": "wishlist",
@@ -61,6 +65,28 @@
    "file": "screens/home.html",
    "role": "everyone",
    "states": []
+  },
+  {
+   "id": "album-menu",
+   "file": "screens/album-menu.html",
+   "title": "길게 누르기 메뉴",
+   "group": "보관함 — 둘러보고 고른다",
+   "kind": "sheet",
+   "over": "home",
+   "role": "everyone",
+   "purpose": "앨범을 길게 누르면 미리보기와 자주 쓰는 행동을 바로 고른다",
+   "policies": [
+    "메뉴는 묶음 3개 이내, 쓸 수 없는 항목은 숨긴다",
+    "삭제는 맨 끝 빨간 글자, 누르면 확인을 받는다",
+    "여러 장 선택은 앱바 선택 버튼(편집 모드)이 기본이고 메뉴에도 둔다"
+   ],
+   "traits": {
+    "list_first_use": false,
+    "form": false,
+    "shares": false,
+    "large_list": false,
+    "long_task": false
+   }
   },
   {
    "id": "wishlist",

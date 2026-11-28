@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=375, initial-scale=1">
 <title>앨범 추가</title>
-<link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script>
+<link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script><script src="../motion.js" defer></script>
 </head>
 <body class="plain has-cta">
 <header class="appbar"><a class="appbar-btn" href="#" data-back aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a><h1 class="appbar-title">앨범 추가</h1><span></span></header>
@@ -18,7 +18,7 @@
   <div class="field"><span class="label">판 종류</span><div class="chips"><button class="chip" aria-pressed="false" data-stay="한정판을 골랐어요">한정판</button><button class="chip is-selected" aria-pressed="true" data-stay="초회판을 뺐어요">초회판</button><button class="chip" aria-pressed="false" data-stay="사인반을 골랐어요">사인반</button><button class="chip" aria-pressed="false" data-stay="기타를 골랐어요">기타</button></div></div>
   <div class="field"><label class="label" for="d">발매일</label><input class="input" id="d" value="2022"></div>
   <div class="field"><label class="label" for="g">장르</label><input class="input" id="g" value="J-Pop"></div>
-  <p class="info"><img src="../assets/fluent/clipboard.svg" alt=""><span>닫아도 입력한 내용은 남아 있어요</span></p>
+  <p class="info"><img src="../assets/fluent/clipboard.svg" alt=""><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5h6v3H9zM9 11.5h6M9 15.5h4"/></svg><span>닫아도 입력한 내용은 남아 있어요</span></p>
 </main>
 <div class="cta"><a class="btn primary full" href="add-album--done.html">보관함에 추가하기</a></div>
 </body></html>

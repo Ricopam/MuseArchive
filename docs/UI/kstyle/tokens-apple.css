@@ -93,15 +93,40 @@
 /* 앨범 커버 — 둥근 모서리 + 접촉 그림자로 실물 음반처럼 */
 :root .p-card .photo, :root .block > .photo, :root .thumb, :root .row-art { border-radius: var(--r-s); overflow: hidden; box-shadow: var(--shadow-1); }
 
-/* 누름 피드백 — 짧고 즉시 되돌아오게(HIG Motion: 짧고 정확하게) */
-:root .p-card, :root .row, :root .btn, :root .chip, :root .seg-item, :root .s-circle { transition: transform .12s ease-out, opacity .12s ease-out; }
-:root .p-card:active, :root .row:active, :root .s-circle:active { transform: scale(.97); opacity: .85; }
-:root .btn:active, :root .chip:active { transform: scale(.98); }
+/* 누름 피드백 — 손이 닿는 순간 바로 눌리고(0.08초), 놓으면 스프링으로 돌아온다.
+   스프링은 SwiftUI 기본값(지속 0.5초, 바운스 0 = 임계 감쇠)을 CSS linear()로 근사했다. 0.8초 동안 꼬리까지 그린다. */
+:root { --spring-default: linear(0.000 0.0%, 0.067 4.2%, 0.205 8.3%, 0.358 12.5%, 0.499 16.7%, 0.619 20.8%, 0.715 25.0%, 0.790 29.2%, 0.848 33.3%, 0.890 37.5%, 0.921 41.7%, 0.944 45.8%, 0.960 50.0%, 0.972 54.2%, 0.981 58.3%, 0.986 62.5%, 0.991 66.7%, 0.993 70.8%, 0.995 75.0%, 0.997 79.2%, 0.998 83.3%, 0.999 87.5%, 0.999 91.7%, 0.999 95.8%, 1.000 100.0%); }
+:root .p-card, :root .row, :root .btn, :root .chip, :root .seg-item, :root .s-circle, :root .tab { transition: transform .8s var(--spring-default), opacity .8s var(--spring-default); }
+:root .p-card:active, :root .row:active, :root .s-circle:active { transform: scale(.97); opacity: .85; transition-duration: .08s; transition-timing-function: ease-out; }
+:root .btn:active, :root .chip:active, :root .tab:active { transform: scale(.96); transition-duration: .08s; transition-timing-function: ease-out; }
 @media (prefers-reduced-motion: reduce) {
-:root .p-card, :root .row, :root .btn, :root .chip, :root .seg-item, :root .s-circle { transition: none; }
-:root .p-card:active, :root .row:active, :root .s-circle:active, :root .btn:active, :root .chip:active { transform: none; }
+:root .p-card, :root .row, :root .btn, :root .chip, :root .seg-item, :root .s-circle, :root .tab { transition: none; }
+:root .p-card:active, :root .row:active, :root .s-circle:active, :root .btn:active, :root .chip:active, :root .tab:active { transform: none; }
 }
+
+/* 동심원 모서리 — 안쪽 반지름 = 바깥 반지름 − 여백(WWDC25 Get to know the new design system).
+   묶음 26px, 안쪽 여백 16px → 안쪽 사진·썸네일 10px. 버튼·검색·세그먼트·칩은 캡슐. */
+:root { --r-l: 26px; --r-m: 16px; --r-s: 10px; }
+:root .btn, :root .search, :root .seg, :root .seg-item { border-radius: var(--r-pill); }
+:root .sheet { border-radius: var(--r-l) var(--r-l) 0 0; }
+
+/* 탭바 — 콘텐츠 위에 떠 있는 캡슐. 아래로 스크롤하면 작아지고 위로 올리면 돌아온다(motion.js의 tab-min) */
+:root .tabbar { left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); height: 60px; border-radius: var(--r-pill); border-top: 0; box-shadow: var(--shadow-2); transition: transform .5s var(--spring-default), left .5s var(--spring-default), right .5s var(--spring-default); }
+:root .tab-min .tabbar { left: 72px; right: 72px; transform: scale(.92); }
+:root .tab-min .tab { font-size: 0; gap: 0; }
+@media (prefers-reduced-motion: reduce) { :root .tabbar { transition: none; } }
+
+/* 바 아래로 지나가는 콘텐츠를 흐리게 녹이는 가장자리 효과는 앱바 흐림(위)으로 대신한다. 한 화면에 하나만 쓴다. */
 
 /* 큰 제목 — 위 여백을 줄이고 제목과 보조 줄 간격을 좁힌다 */
 :root .hero { padding-top: var(--stack-m); padding-bottom: var(--stack-s); gap: 4px; }
 :root .search { margin-bottom: 12px; }
+
+/* 단색 기호 — 사물 일러스트 대신 SF Symbols처럼 단색 선 기호(브랜드 색). 같은 자리의 컬러 일러스트는 숨긴다 */
+:root .row-art img[src*="assets/fluent/"], :root .info img[src*="assets/fluent/"] { display: none; }
+:root .row-art .sym { display: block; width: 26px; height: 26px; color: var(--c-brand-text); }
+:root .info .sym { display: block; flex: none; width: 20px; height: 20px; color: var(--c-text-3); margin-top: 1px; }
+:root .row-art:has(.sym) { width: 36px; height: 36px; border-radius: var(--r-s); background: var(--c-brand-tint); box-shadow: none; }
+
+/* 떠 있는 탭바만큼 탭 첫 화면 아래 여백을 늘린다 */
+:root body.has-tab .page { padding-bottom: calc(60px + 12px + var(--stack-l)); }

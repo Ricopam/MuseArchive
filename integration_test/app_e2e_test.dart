@@ -49,6 +49,19 @@ void main() {
     );
   }
 
+  /// 앱 첫 화면처럼 비동기 초기화 뒤에 나타나는 위젯을 90초까지 기다린다
+  Future<void> waitForWidget(WidgetTester tester, Finder finder) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 90));
+    while (DateTime.now().isBefore(deadline)) {
+      await tester.pump();
+      if (finder.evaluate().isNotEmpty) return;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 500)),
+      );
+    }
+    expect(finder, findsOneWidget);
+  }
+
   Future<void> waitForText(WidgetTester tester, String value) async {
     final deadline = DateTime.now().add(const Duration(seconds: 90));
     while (DateTime.now().isBefore(deadline)) {
@@ -69,6 +82,8 @@ void main() {
   testWidgets('S01 I 목록 선택 → 미리보기 → 상세 화면', (tester) async {
     app.main();
     await settle(tester);
+    // 첫 실행은 저장소 초기화가 끝나야 홈이 그려진다
+    await waitForWidget(tester, find.byType(HomeScreen));
 
     final repository = tester
         .element(find.byType(HomeScreen))
@@ -818,8 +833,8 @@ void main() {
     expect(find.text('E2E Alpha Album'), findsOneWidget);
     expect(find.text('E2E Beta Album'), findsOneWidget);
 
-    // S09: 하단 메뉴의 모든 곡 목록에서 트랙 제목을 필터링한다
-    await tester.tap(find.byKey(const ValueKey('home-dock-all-songs')));
+    // S09: 목록 머리의 '모든 곡'에서 트랙 제목을 필터링한다
+    await tester.tap(find.byKey(const ValueKey('home-all-songs')).first);
     await settle(tester);
     expect(find.byType(AllSongsScreen), findsOneWidget);
 

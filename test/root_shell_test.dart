@@ -106,6 +106,35 @@ void main() {
     expect(find.text('첫째'), findsOneWidget);
   });
 
+  testWidgets('탭마다 스크롤 컨트롤러가 따로라 스크롤 막대 오류가 없다(회귀)', (tester) async {
+    // 실기기 e2e에서 잡힌 결함: 숨겨 둔 탭의 목록까지 기본 컨트롤러 하나를 함께 써
+    // 'ScrollController attached to more than one ScrollPosition' 오류가 났다
+    Widget plainList(BuildContext _) => Scaffold(
+      body: ListView(children: [for (var i = 0; i < 80; i++) Text('$i')]),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppDesign.light,
+        scrollBehavior: const AppScrollBehavior(),
+        home: RootShell(
+          tabs: [
+            RootTab(item: tabs[0].item, builder: plainList),
+            RootTab(item: tabs[1].item, builder: plainList),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('tab-둘째')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tab-첫째')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   group('AppDesign', () {
     double contrast(Color a, Color b) {
       final la = a.computeLuminance(), lb = b.computeLuminance();

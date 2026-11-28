@@ -71,8 +71,17 @@ class _RootShellState extends State<RootShell> {
   int _index = 0;
   final _tabBarHidden = ValueNotifier<bool>(false);
 
+  // 탭마다 기본 스크롤 컨트롤러를 따로 둔다. 숨겨 둔 탭의 목록까지 하나를 함께 쓰면
+  // 스크롤 막대가 '여러 위치에 붙은 컨트롤러' 오류를 낸다.
+  late final List<ScrollController> _scrollControllers = [
+    for (final _ in widget.tabs) ScrollController(),
+  ];
+
   @override
   void dispose() {
+    for (final c in _scrollControllers) {
+      c.dispose();
+    }
     _tabBarHidden.dispose();
     super.dispose();
   }
@@ -123,7 +132,10 @@ class _RootShellState extends State<RootShell> {
               children: [
                 for (var i = 0; i < widget.tabs.length; i++)
                   _builtTabs.contains(i)
-                      ? widget.tabs[i].builder(context)
+                      ? PrimaryScrollController(
+                          controller: _scrollControllers[i],
+                          child: Builder(builder: widget.tabs[i].builder),
+                        )
                       : const SizedBox.shrink(),
               ],
             ),

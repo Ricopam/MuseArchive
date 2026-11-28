@@ -1,17 +1,9 @@
 import '../models/album.dart';
 import '../models/track.dart';
+import 'song_identity.dart';
 
-final _bracketed = RegExp(r'[\(\[（［【「『〈《][^\)\]）］】」』〉》]*[\)\]）］】」』〉》]');
-final _feat = RegExp(r'\b(feat\.?|ft\.?|featuring)\s.*$', caseSensitive: false);
-final _nonWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
-
-/// 곡 제목 비교 키: 괄호 속 표기('(Live)'·'(otetsu cover)'), feat. 뒷부분,
-/// 기호·공백·대소문자를 지운다. 로마자와 일본어 표기 대응은 하지 않는다(PRD 6장).
-String songKey(String title) {
-  var t = title.replaceAll(_bracketed, ' ');
-  t = t.replaceAll(_feat, '');
-  return t.toLowerCase().replaceAll(_nonWord, '');
-}
+// 곡 비교 키는 모든 곡 묶기와 같은 규칙 하나를 쓴다(PRD 4.10)
+export 'song_identity.dart' show songKey;
 
 /// 공연 곡의 해금 상태
 enum UnlockState {

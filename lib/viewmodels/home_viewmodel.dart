@@ -49,6 +49,9 @@ class HomeViewModel extends ChangeNotifier {
   // region Getter 메서드
   bool get isLoading => _isLoading;
   bool get hasAlbums => _allAlbums.isNotEmpty;
+
+  /// 검색·보기와 무관한 전체 앨범(카테고리·폴더 계산용, 읽기 전용)
+  List<Album> get allAlbums => List.unmodifiable(_allAlbums);
   String get searchQuery => _searchQuery;
   SortOption get sortOption => _sortOption;
   AlbumView get currentView => _currentView;

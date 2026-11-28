@@ -11,6 +11,8 @@ import '../../services/haptic_service.dart';
 import '../../services/i_album_repository.dart';
 import '../../utils/design_system.dart';
 import '../../utils/file_utils.dart';
+import '../../screens/categories/folder_sheets.dart';
+import '../../viewmodels/folders_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../viewmodels/selection_viewmodel.dart';
 import '../animation_widgets.dart';
@@ -41,6 +43,7 @@ Future<void> showAlbumMenu(
   HapticService.dragStart();
   final viewModel = context.read<HomeViewModel>();
   final selection = context.read<SelectionViewModel?>();
+  final folders = context.read<FoldersViewModel?>();
   final repository = context.read<IAlbumRepository>();
   final messenger = ScaffoldMessenger.of(context);
 
@@ -60,6 +63,12 @@ Future<void> showAlbumMenu(
         );
       },
     ),
+    if (folders != null)
+      AlbumMenuAction(
+        label: '폴더에 넣기',
+        icon: CupertinoIcons.folder_badge_plus,
+        onSelected: (menuContext) => showChooseFolderSheet(menuContext, album),
+      ),
     ...extraActions,
     AlbumMenuAction(
       label: '편집',

@@ -18,10 +18,18 @@ import 'edition_widgets.dart';
 
 // region 앨범 카드 위젯
 class AlbumCard extends StatelessWidget {
-  const AlbumCard({super.key, required this.album, this.isCompact = false});
+  const AlbumCard({
+    super.key,
+    required this.album,
+    this.isCompact = false,
+    this.menuActions = const [],
+  });
 
   final Album album;
   final bool isCompact;
+
+  /// 화면마다 길게 누르기 메뉴에 더할 항목
+  final List<AlbumMenuAction> menuActions;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +57,7 @@ class AlbumCard extends StatelessWidget {
       }
     }
 
-    void openMenu() => showAlbumMenu(context, album);
+    void openMenu() => showAlbumMenu(context, album, extraActions: menuActions);
 
     final artistLabel = album.artists.join(', ');
     return Semantics(

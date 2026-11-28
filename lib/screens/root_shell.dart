@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../widgets/floating_tab_bar.dart';
+import 'categories/categories_screen.dart';
 import 'home_screen.dart';
 import 'settings_screen.dart';
 
@@ -32,6 +33,14 @@ class RootShell extends StatefulWidget {
     ),
     RootTab(
       item: TabBarItem(
+        label: '카테고리',
+        icon: CupertinoIcons.square_grid_2x2,
+        selectedIcon: CupertinoIcons.square_grid_2x2_fill,
+      ),
+      builder: _categories,
+    ),
+    RootTab(
+      item: TabBarItem(
         label: '설정',
         icon: CupertinoIcons.gear,
         selectedIcon: CupertinoIcons.gear_solid,
@@ -41,6 +50,7 @@ class RootShell extends StatefulWidget {
   ];
 
   static Widget _home(BuildContext context) => const HomeScreen();
+  static Widget _categories(BuildContext context) => const CategoriesScreen();
   static Widget _settings(BuildContext context) => const SettingsScreen();
 
   @override

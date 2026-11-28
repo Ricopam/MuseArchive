@@ -73,8 +73,9 @@ class ConcertGroupsRow extends StatelessWidget {
 
     return SectionBlock(
       title: '내 그룹',
+      // 가로 목록은 높이를 정해야 해서, 글자 확대만큼 줄 높이도 늘린다
       child: SizedBox(
-        height: 64,
+        height: MediaQuery.textScalerOf(context).scale(64),
         child: ListView(
           scrollDirection: Axis.horizontal,
           children: [

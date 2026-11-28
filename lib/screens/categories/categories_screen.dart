@@ -51,8 +51,9 @@ class CategoriesScreen extends StatelessWidget {
         ),
         SectionBlock(
           title: '내 폴더',
+          // 가로 목록은 높이를 정해야 해서, 글자 확대만큼 줄 높이도 늘린다(원 64 + 글자 두 줄)
           child: SizedBox(
-            height: 112,
+            height: 64 + MediaQuery.textScalerOf(context).scale(48),
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [

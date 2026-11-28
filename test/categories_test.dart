@@ -200,14 +200,17 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await pump(tester, [
+      final folders = await pump(tester, [
         album('1', formats: ['LP']),
         album('2', formats: ['CD']),
         album('3', formats: ['DVD']),
         album('4', formats: ['Blu-ray']),
       ]);
+      // 장수 줄이 있는 폴더도 확대에서 넘치지 않아야 한다
+      await folders.create('한정판 모음', ['1']);
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('4장 · 포맷 4가지 · 내 폴더 0개'), findsOneWidget);
+      expect(find.text('4장 · 포맷 4가지 · 내 폴더 1개'), findsOneWidget);
     });
 
     testWidgets('새 폴더: 빈 이름·중복 이름을 같은 칸에서 알리고 만들면 목록에 보인다', (tester) async {

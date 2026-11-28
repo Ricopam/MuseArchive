@@ -1,7 +1,7 @@
 /* 기본 테마 = 애플 감성(2026-11-28 결정). 이 파일이 정본이고, tokens-apple.css는 예전 선택값을 위한 별칭이다.
    이전 기본(Spotify 녹색)은 tokens-seed-spotify.css로 남아 있다. */
 /* 애플 감성 테마 — Spotify 시드 토큰을 Apple HIG 기준으로 조정한 기본 테마
-   근거: HIG Typography(기본 글자 크기 표), Color(grouped background·label 위계), Materials(바 영역만 반투명), Motion(짧고 끌 수 있게)
+   근거: HIG Typography(기본 글자 크기 표), Color(grouped background·label 위계), Materials(바 영역 재질 — Android 대상이라 불투명으로 조정), Motion(짧고 끌 수 있게)
    SF Pro는 Apple 플랫폼 전용 라이선스라 Android에서는 Pretendard로 크기·행간·굵기 체계만 맞춘다. */
 /* 일본어 곡·앨범 이름의 한자(駆·夢·群青 등)가 기본 Pretendard에 없어 기기 글꼴로 섞여 보이므로 Pretendard JP를 쓴다(한글·라틴·숫자도 포함 확인) */
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-jp.min.css');
@@ -82,12 +82,9 @@
 /* 버튼 — 짙은 브랜드로 흰 글자 4.5:1 이상, Apple 큰 버튼처럼 17px/600 */
 :root .btn.primary { font-size: 17px; font-weight: 600; }
 
-/* 재질 — 내비게이션 층(앱바·탭바)만 반투명 흐림, 콘텐츠 층에는 쓰지 않는다 */
-:root .appbar, :root .tabbar {
-  background: rgba(255, 255, 255, .80);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-}
+/* 재질 — 앱바·탭바는 불투명 흰 바탕. 대상이 Android라 Material 앱바 관례(불투명 표면)를 따르고,
+   반투명 흰색이 회색 단계를 하나 더 만들지 않게 한다 */
+:root .appbar, :root .tabbar { background: var(--c-surface); }
 :root .tabbar { border-top: .5px solid var(--c-line-strong); }
 
 /* 목록 — 아이콘 너비만큼 들여 쓴 0.5px 구분선 */

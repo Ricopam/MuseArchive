@@ -17,24 +17,18 @@ http.Response json(Object body, [int status = 200]) =>
 
 /// 메모리 토큰 저장 + 요청 기록을 갖춘 테스트용 서비스
 class _Harness {
-  _Harness({
-    this.clientId = 'cid',
-    SpotifyUserToken? token,
-    required this.onGet,
-    this.now,
-  }) : token = token;
+  _Harness({this.clientId = 'cid', this.token, required this.onGet});
 
   final String? clientId;
   SpotifyUserToken? token;
   final http.Response Function(Uri uri, String? auth) onGet;
-  final DateTime? now;
   final posts = <Map<String, String>>[];
 
   late final service = SpotifyPlaylistService(
     clientIdProvider: () async => clientId,
     loadToken: () async => token,
     saveToken: (t) async => token = t,
-    now: () => now ?? DateTime(2026, 11, 28, 12),
+    now: () => DateTime(2026, 11, 28, 12),
     get: (uri, {headers}) async => onGet(uri, headers?['Authorization']),
     post: (uri, {headers, body}) async {
       posts.add(Map<String, String>.from(body as Map));

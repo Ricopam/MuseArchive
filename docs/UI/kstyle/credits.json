@@ -232,5 +232,14 @@
   "license": "cc0",
   "source": "drawing",
   "url": ""
+ },
+ {
+  "slot": "concert-c3",
+  "file": "assets/photos/concert-c3.jpg",
+  "title": "자체 제작 추상 그림(무대 조명)",
+  "author": "MuseArchive 시안",
+  "license": "cc0",
+  "source": "drawing",
+  "url": ""
  }
 ]

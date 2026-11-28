@@ -299,5 +299,16 @@
   "ratio": "1:1",
   "kind": "drawing",
   "queries": []
+ },
+ {
+  "slot": "concert-c3",
+  "screens": [
+   "concerts",
+   "concert-group"
+  ],
+  "what": "매지컬미라이 2024 공연 대표 추상 그림(시안용)",
+  "ratio": "16:9",
+  "kind": "drawing",
+  "queries": []
  }
 ]

@@ -298,6 +298,15 @@
    "view": "song-albums",
    "edit": "song-match",
    "after": "concert-done"
+  },
+  {
+   "id": "O6",
+   "name": "공연 그룹",
+   "quote": "여러 공연을 사용자가 정한 이름으로 묶어 관리한다",
+   "create": "group-new",
+   "view": "concert-group",
+   "edit": "concert-group",
+   "after": "group-new--done"
   }
  ]
 }

@@ -407,9 +407,18 @@
    "archetype_why": "공연마다 해금 진행도를 크게 보여야 해서 사진 카드로 하나씩 보여 준다",
    "purpose": "다녀온 공연과 해금 진행도를 본다",
    "policies": [
-    "진행도는 켜진 곡 수 / 전체 곡 수로 보여 준다"
+    "진행도는 켜진 곡 수 / 전체 곡 수로 보여 준다",
+    "내 그룹 줄은 큰 제목 바로 아래, 끝에 + 새 그룹"
    ],
    "branches": [
+    {
+     "to": "concert-group",
+     "label": "그룹 열기"
+    },
+    {
+     "to": "group-new",
+     "label": "+ 새 그룹"
+    },
     {
      "to": "concert-detail",
      "label": "공연 열기"
@@ -429,6 +438,63 @@
    "file": "screens/concerts.html",
    "role": "everyone",
    "states": []
+  },
+  {
+   "id": "group-new--done",
+   "file": "screens/group-new--done.html",
+   "title": "새 그룹 · 만든 뒤",
+   "group": "공연 — 모으는 재미",
+   "kind": "sheet",
+   "over": "concerts",
+   "role": "everyone",
+   "purpose": "만든 그룹과 합친 진행도를 확인한다"
+  },
+  {
+   "id": "group-new",
+   "file": "screens/group-new.html",
+   "title": "새 그룹",
+   "group": "공연 — 모으는 재미",
+   "kind": "sheet",
+   "over": "concerts",
+   "role": "everyone",
+   "purpose": "그룹 이름을 짓고 넣을 공연을 고른다",
+   "policies": [
+    "한 공연은 여러 그룹에 들어갈 수 있다",
+    "이미 있는 그룹 이름이면 같은 칸에서 알려 준다"
+   ],
+   "traits": {
+    "list_first_use": false,
+    "form": true,
+    "shares": true,
+    "large_list": false,
+    "long_task": false
+   },
+   "states": [
+    "done"
+   ]
+  },
+  {
+   "id": "concert-group",
+   "file": "screens/concert-group.html",
+   "title": "매지컬미라이 전체 · 10/32곡",
+   "group": "공연 — 모으는 재미",
+   "kind": "detail",
+   "archetype": "진행 추적형",
+   "archetype_why": "그룹에서 보는 것은 합친 해금이 어디까지 왔는가라서 진행 추적형이다",
+   "role": "everyone",
+   "purpose": "그룹 안 공연들의 곡을 합쳐 몇 곡이 켜졌는지 본다",
+   "policies": [
+    "같은 곡은 한 번만 센다(연결된 내 곡 기준, 없으면 정리한 제목)",
+    "그룹을 지워도 공연은 남는다",
+    "이름 바꾸기·삭제는 앱바 메뉴"
+   ],
+   "traits": {
+    "list_first_use": false,
+    "form": false,
+    "shares": false,
+    "large_list": false,
+    "long_task": false
+   }
   },
   {
    "id": "concert-new",
@@ -690,6 +756,12 @@
       "song-albums",
       "song-albums-off"
      ]
+    },
+    {
+     "q": "몇 년째 다닌 공연에서 모은 곡이 몇 곡인가",
+     "at": [
+      "concert-group"
+     ]
     }
    ],
    "win": "12곡 중 6곡에 불이 켜진 것을 볼 때",
@@ -698,7 +770,9 @@
     "concert-new",
     "song-match",
     "concert-detail",
-    "song-albums"
+    "song-albums",
+    "concert-group",
+    "group-new"
    ],
    "core": false
   },
@@ -771,6 +845,12 @@
    "album-detail",
    "album-grouped",
    "add-album"
+  ],
+  "4.9": [
+   "concerts",
+   "group-new",
+   "group-new--done",
+   "concert-group"
   ]
  },
  "stage": "go",

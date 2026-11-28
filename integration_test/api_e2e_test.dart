@@ -82,6 +82,14 @@ void main() {
   Future<IAlbumRepository> openAddScreen(WidgetTester tester) async {
     app.main();
     await settle(tester);
+    // 첫 실행은 저장소 초기화가 끝나야 홈이 그려진다(최대 90초)
+    for (
+      var i = 0;
+      i < 180 && find.byType(HomeScreen).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
     final context = tester.element(find.byType(HomeScreen));
     final repository = context.read<IAlbumRepository>();
 

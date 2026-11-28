@@ -200,4 +200,30 @@ void main() {
     // 공연 탭은 요약 줄 없이 공연 카드의 진행도가 바로 보인다(시안 concerts)
     expect(find.text('1/3곡'), findsOneWidget);
   });
+
+  testWidgets('공연이 없으면 첫 공연 추가를 안내한다', (tester) async {
+    // 시안 concerts--empty: 다음 행동 하나(새 공연)
+    final repo = FakeAlbumRepository(
+      albums: [
+        album('book', ['群青']),
+      ],
+    );
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+          ChangeNotifierProvider.value(value: concertsVm()),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: const ConcertsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('다녀온 공연의 곡을 내 음반과 이어 보세요'), findsOneWidget);
+    expect(find.textContaining('아직 기록한 공연이 없어요'), findsOneWidget);
+    expect(find.byTooltip('새 공연'), findsOneWidget);
+  });
 }

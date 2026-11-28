@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -176,5 +177,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('설정에서 setlist.fm API 키를 넣어 주세요'), findsOneWidget);
     expect(find.text('설정으로 가기'), findsOneWidget);
+  });
+
+  testWidgets('불러오기 시트: 네트워크 오류면 결과 대신 이유와 다시 시도를 보이고, 다시 시도로 불러온다', (
+    tester,
+  ) async {
+    // 시안 setlist-import--error: 연결 실패 → 다시 시도(키 오류와 구분)
+    var calls = 0;
+    final flaky = SetlistFmService(
+      keyProvider: () async => 'k',
+      get: (uri, {headers}) async {
+        calls++;
+        if (calls == 1) throw const SocketException('연결 끊김(테스트)');
+        return http.Response.bytes(utf8.encode(_body), 200);
+      },
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppDesign.light,
+        home: Scaffold(
+          body: SetlistImportSheet(
+            service: flaky,
+            initialArtist: 'YOASOBI',
+            initialDate: '',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('다시 시도'), findsOneWidget);
+    expect(find.text('설정으로 가기'), findsNothing);
+    expect(find.text('YOASOBI · 2026-04-05'), findsNothing);
+
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('YOASOBI · 2026-04-05'), findsOneWidget);
   });
 }

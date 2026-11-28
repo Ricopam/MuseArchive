@@ -158,7 +158,17 @@ void main() {
         find.byKey(const ValueKey('same-album-unlink')),
         -200,
       );
+      // 묶음 풀기는 확인을 받는다: 취소하면 그대로, 확인하면 풀린다
       await tester.tap(find.byKey(const ValueKey('same-album-unlink')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('묶음을 풀까요?'), findsOneWidget);
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+      expect(links.linkIdOf('cd'), isNotNull);
+
+      await tester.tap(find.byKey(const ValueKey('same-album-unlink')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, '묶음 풀기'));
       await tester.pumpAndSettle();
       expect(links.linkIdOf('cd'), isNull);
     });

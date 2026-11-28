@@ -207,7 +207,12 @@ class _AddScreenState extends State<AddScreen> {
               child: Stack(
                 children: [
                   if (viewModel.currentAlbum != null)
-                    Form(key: _formKey, child: _buildForm(context, viewModel)),
+                    Form(
+                      key: _formKey,
+                      // 필수 칸을 건드린 뒤 비우면 그 칸 바로 아래에 알린다(시안 add-album--error)
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      child: _buildForm(context, viewModel),
+                    ),
                   if (viewModel.isLoading)
                     Positioned.fill(
                       child: Container(
@@ -310,12 +315,16 @@ class _AddScreenState extends State<AddScreen> {
                   onTap: () => _showImageSourceSelection(context),
                 ),
                 const SizedBox(height: 16),
-                _buildTextField(_controllers.title, '앨범 제목', isRequired: true),
+                _buildTextField(
+                  _controllers.title,
+                  '앨범 제목',
+                  requiredMessage: '앨범 제목을 적어 주세요',
+                ),
                 _buildTextField(_controllers.titleKr, '앨범 제목 (한국어)'),
                 _buildTextField(
                   _controllers.artist,
                   '아티스트 (쉼표로 구분)',
-                  isRequired: true,
+                  requiredMessage: '아티스트를 적어 주세요',
                 ),
                 _buildTextField(_controllers.catalogNumber, '카탈로그 번호'),
               ]),
@@ -466,7 +475,9 @@ class _AddScreenState extends State<AddScreen> {
   Widget _buildTextField(
     TextEditingController controller,
     String label, {
-    bool isRequired = false,
+
+    /// 필수 칸이면 비었을 때 보일 문구
+    String? requiredMessage,
     int maxLines = 1,
     Widget? suffixIcon,
   }) {
@@ -478,10 +489,11 @@ class _AddScreenState extends State<AddScreen> {
         maxLines: maxLines,
         // 유효성 검사는 시각적 힌트만 제공하며 엄격하게 차단하지 않음 (느슨한 저장 허용)
         // 단, 제목은 의미 있는 레코드를 위해 필수
-        validator: isRequired
-            ? (value) =>
-                  value == null || value.isEmpty ? '$label 필드는 필수입니다.' : null
-            : null,
+        validator: requiredMessage == null
+            ? null
+            : (value) => value == null || value.trim().isEmpty
+                  ? requiredMessage
+                  : null,
       ),
     );
   }

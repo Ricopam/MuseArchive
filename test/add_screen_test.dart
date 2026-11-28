@@ -54,6 +54,27 @@ void main() {
       expect(repository.lastAddedAlbum?.artists, <String>['wowaka']);
     });
 
+    testWidgets('필수 칸을 적었다 지우면 그 칸 아래에 알리고, 아티스트는 미리 채울 수 있다', (
+      WidgetTester tester,
+    ) async {
+      // 시안 add-album--error: 문제 칸만 오류로 바뀐다 / 아티스트 페이지의 '앨범 추가'는 아티스트를 미리 채운다
+      final repository = _FakeAlbumRepository();
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          child: const AddScreen(prefillArtist: 'YOASOBI'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('YOASOBI'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'THE BOOK');
+      await tester.enterText(find.byType(TextFormField).at(0), '');
+      await tester.pump();
+      expect(find.text('앨범 제목을 적어 주세요'), findsOneWidget);
+      expect(repository.addCalls, 0);
+    });
+
     testWidgets('does not autosave while required artist is missing', (
       WidgetTester tester,
     ) async {

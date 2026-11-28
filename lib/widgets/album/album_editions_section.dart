@@ -10,6 +10,7 @@ import '../../models/album.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
 import '../../viewmodels/album_links_viewmodel.dart';
+import '../common_widgets.dart';
 import 'album_grid.dart';
 
 /// 앨범 상세의 '내가 가진 판' 묶음(PRD 4.3).
@@ -78,7 +79,15 @@ class AlbumEditionsSection extends StatelessWidget {
               TextButton(
                 key: const ValueKey('same-album-unlink'),
                 onPressed: () async {
-                  HapticService.warning();
+                  // 묶음 풀기는 확인을 받는다(시안 album-detail--confirm)
+                  final ok = await ConfirmDialog.show(
+                    context,
+                    title: '${album.title} 묶음을 풀까요?',
+                    content:
+                        '${stackSummary(members)}이 따로 보여요. 판과 수록곡 정보는 그대로 남아요.',
+                    confirmText: '묶음 풀기',
+                  );
+                  if (!ok || !context.mounted) return;
                   await links.unlink(album.id);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(

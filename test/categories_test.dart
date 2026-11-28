@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -7,17 +9,17 @@ import 'package:my_album_app/domain/edition.dart';
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/models/user_folder.dart';
 import 'package:my_album_app/models/value_objects/release_date.dart';
+import 'package:my_album_app/screens/artists/artists_screen.dart';
 import 'package:my_album_app/screens/categories/categories_screen.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
+import 'package:my_album_app/services/record_store.dart';
 import 'package:my_album_app/utils/design_system.dart';
 import 'package:my_album_app/viewmodels/folders_viewmodel.dart';
 import 'package:my_album_app/viewmodels/home_viewmodel.dart';
 
-import 'package:my_album_app/screens/artists/artists_screen.dart';
-
 import 'fakes.dart';
-import 'song_providers.dart';
 import 'memory_record_store.dart';
+import 'song_providers.dart';
 
 Album album(
   String id, {
@@ -162,11 +164,12 @@ void main() {
   group('카테고리 화면', () {
     Future<FoldersViewModel> pump(
       WidgetTester tester,
-      List<Album> albums,
-    ) async {
+      List<Album> albums, {
+      RecordStore<UserFolder>? store,
+    }) async {
       final repo = FakeAlbumRepository(albums: albums);
       final home = HomeViewModel(repo);
-      final folders = FoldersViewModel(folderStore());
+      final folders = FoldersViewModel(store ?? folderStore());
       await tester.pumpWidget(
         MultiProvider(
           providers: [
@@ -261,5 +264,66 @@ void main() {
       expect(find.text('일본 공연 굿즈반 폴더를 만들었어요 · 0장'), findsOneWidget);
       expect(find.byKey(const ValueKey('folder-일본 공연 굿즈반')), findsOneWidget);
     });
+
+    testWidgets('폴더 삭제는 확인을 받고, 지워도 앨범은 남는다', (tester) async {
+      // 시안 category-detail--confirm
+      final folders = await pump(tester, [album('1'), album('2')]);
+      await folders.create('한정판 모음', const ['1', '2']);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('folder-한정판 모음')));
+      await tester.tap(find.byKey(const ValueKey('folder-한정판 모음')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('폴더 메뉴'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('폴더 삭제'));
+      await tester.pumpAndSettle();
+      expect(find.text('폴더만 지우고 앨범은 그대로 남아요.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, '삭제'));
+      await tester.pumpAndSettle();
+
+      expect(folders.folders, isEmpty);
+      expect(find.textContaining('2장'), findsWidgets, reason: '앨범은 그대로');
+    });
+
+    testWidgets('폴더 저장이 실패하면 시트를 닫지 않고 같은 칸에서 알린다', (tester) async {
+      // 시안 folder-new--error: 고른 이름은 남고 다시 시도할 수 있다
+      final store = _FailingFolderStore();
+      await pump(tester, [album('1')], store: store);
+      await tester.ensureVisible(find.byKey(const ValueKey('folder-new')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('folder-new')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('folder-name')), '굿즈반');
+      await tester.tap(find.byKey(const ValueKey('folder-create')));
+      await tester.pumpAndSettle();
+      expect(find.text('폴더를 저장하지 못했어요. 다시 시도해 주세요'), findsOneWidget);
+      expect(find.text('굿즈반'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('folder-create')));
+      await tester.pumpAndSettle();
+      expect(store.all().single.name, '굿즈반');
+    });
   });
+}
+
+/// 첫 저장만 실패하는 폴더 저장소(저장 실패 → 다시 시도 경로)
+class _FailingFolderStore extends MemoryRecordStore<UserFolder> {
+  _FailingFolderStore()
+    : super(
+        fromMap: UserFolder.fromMap,
+        toMap: (f) => f.toMap(),
+        idOf: (f) => f.id,
+      );
+
+  var _failed = false;
+
+  @override
+  Future<void> put(UserFolder record) async {
+    if (!_failed) {
+      _failed = true;
+      throw const FileSystemException('저장 공간 부족(테스트)');
+    }
+    return super.put(record);
+  }
 }

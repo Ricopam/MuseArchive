@@ -74,7 +74,8 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
             ),
           ),
           Positioned(
-            bottom: 32,
+            // 카메라 화면은 바 뒤까지 그려지므로 내비게이션 바 높이만큼 더 띄운다
+            bottom: 32 + MediaQuery.viewPaddingOf(context).bottom,
             left: 0,
             right: 0,
             child: Center(

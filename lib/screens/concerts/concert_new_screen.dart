@@ -336,37 +336,41 @@ class _ManualSongsSheetState extends State<_ManualSongsSheet> {
   @override
   Widget build(BuildContext context) {
     final count = ConcertsViewModel.songsFromLines(_text.text).length;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.pageX,
-        0,
-        AppSpacing.pageX,
-        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.pageX,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('곡 직접 입력', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          TextField(
-            key: const ValueKey('manual-songs'),
-            controller: _text,
-            autofocus: true,
-            minLines: 6,
-            maxLines: 12,
-            decoration: const InputDecoration(hintText: '한 줄에 한 곡씩 적어 주세요'),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            key: const ValueKey('manual-songs-done'),
-            onPressed: count == 0
-                ? null
-                : () => Navigator.pop(context, _text.text),
-            child: Text(count == 0 ? '곡을 적어 주세요' : '$count곡으로 곡 맞추기'),
-          ),
-        ],
+    return SafeArea(
+      // 시스템 내비게이션 바 밑으로 버튼·마지막 줄이 깔리지 않게 한다
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.pageX,
+          0,
+          AppSpacing.pageX,
+          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.pageX,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('곡 직접 입력', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('manual-songs'),
+              controller: _text,
+              autofocus: true,
+              minLines: 6,
+              maxLines: 12,
+              decoration: const InputDecoration(hintText: '한 줄에 한 곡씩 적어 주세요'),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const ValueKey('manual-songs-done'),
+              onPressed: count == 0
+                  ? null
+                  : () => Navigator.pop(context, _text.text),
+              child: Text(count == 0 ? '곡을 적어 주세요' : '$count곡으로 곡 맞추기'),
+            ),
+          ],
+        ),
       ),
     );
   }

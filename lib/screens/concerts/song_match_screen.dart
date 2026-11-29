@@ -207,49 +207,56 @@ class _TrackPickerSheetState extends State<_TrackPickerSheet> {
             (album: album, track: track),
     ].take(200).toList();
 
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.8,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              '"${widget.initialQuery}"과 같은 내 곡 고르기',
-              style: Theme.of(context).textTheme.titleMedium,
+    return SafeArea(
+      // 시스템 내비게이션 바 밑으로 버튼·마지막 줄이 깔리지 않게 한다
+      top: false,
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.8,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                '"${widget.initialQuery}"과 같은 내 곡 고르기',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: CupertinoSearchTextField(
-              placeholder: '곡·앨범 이름으로 찾기',
-              onChanged: (v) => setState(() => _query = v.trim()),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: CupertinoSearchTextField(
+                placeholder: '곡·앨범 이름으로 찾기',
+                onChanged: (v) => setState(() => _query = v.trim()),
+              ),
             ),
-          ),
-          Expanded(
-            child: rows.isEmpty
-                ? Center(
-                    child: Text('찾는 곡이 없어요', style: TextStyle(color: t.text2)),
-                  )
-                : ListView.builder(
-                    itemCount: rows.length,
-                    itemBuilder: (context, i) => ListTile(
-                      title: Text(rows[i].track.title),
-                      subtitle: Text(
-                        '${rows[i].album.title} · ${rows[i].album.isWishlist ? '위시리스트' : '보관함'}',
+            Expanded(
+              child: rows.isEmpty
+                  ? Center(
+                      child: Text(
+                        '찾는 곡이 없어요',
+                        style: TextStyle(color: t.text2),
                       ),
-                      onTap: () => Navigator.pop(
-                        context,
-                        SongLink(
-                          albumId: rows[i].album.id,
-                          trackId: rows[i].track.id,
-                          trackTitle: rows[i].track.title,
+                    )
+                  : ListView.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (context, i) => ListTile(
+                        title: Text(rows[i].track.title),
+                        subtitle: Text(
+                          '${rows[i].album.title} · ${rows[i].album.isWishlist ? '위시리스트' : '보관함'}',
+                        ),
+                        onTap: () => Navigator.pop(
+                          context,
+                          SongLink(
+                            albumId: rows[i].album.id,
+                            trackId: rows[i].track.id,
+                            trackTitle: rows[i].track.title,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

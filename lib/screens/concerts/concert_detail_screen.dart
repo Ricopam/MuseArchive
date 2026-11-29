@@ -359,94 +359,100 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
     final t = context.tokens;
     final mineTitles = widget.mine.map((a) => a.title.toLowerCase()).toSet();
 
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.7,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        children: [
-          Text(
-            '${widget.song.title} 수록 앨범',
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: 12),
-          Text('내 앨범', style: theme.textTheme.bodySmall),
-          if (widget.mine.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text('내 앨범 없음', style: TextStyle(color: t.text2)),
+    return SafeArea(
+      // 시스템 내비게이션 바 밑으로 버튼·마지막 줄이 깔리지 않게 한다
+      top: false,
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.7,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          children: [
+            Text(
+              '${widget.song.title} 수록 앨범',
+              style: theme.textTheme.titleMedium,
             ),
-          for (final album in widget.mine)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(album.title),
-              subtitle: Text(
-                '${album.format} · ${album.isWishlist ? '위시리스트' : '보관함'}',
+            const SizedBox(height: 12),
+            Text('내 앨범', style: theme.textTheme.bodySmall),
+            if (widget.mine.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text('내 앨범 없음', style: TextStyle(color: t.text2)),
               ),
-              trailing: const Icon(CupertinoIcons.chevron_right, size: 18),
-              onTap: () => Navigator.push(
-                context,
-                CupertinoPageRoute(builder: (_) => DetailScreen(album: album)),
+            for (final album in widget.mine)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(album.title),
+                subtitle: Text(
+                  '${album.format} · ${album.isWishlist ? '위시리스트' : '보관함'}',
+                ),
+                trailing: const Icon(CupertinoIcons.chevron_right, size: 18),
+                onTap: () => Navigator.push(
+                  context,
+                  CupertinoPageRoute(
+                    builder: (_) => DetailScreen(album: album),
+                  ),
+                ),
               ),
-            ),
-          const SizedBox(height: 16),
-          Text('다른 앨범(MusicBrainz)', style: theme.textTheme.bodySmall),
-          FutureBuilder<List<RecordingRelease>>(
-            future: _others,
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) {
-                return const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              if (snap.hasError) {
-                // 외부 조회 실패: 내 앨범은 그대로 보이고 다시 시도할 수 있다(PRD 8장)
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    '다른 앨범을 불러오지 못했어요',
-                    style: TextStyle(color: t.text2),
-                  ),
-                  trailing: TextButton(
-                    onPressed: () => setState(() => _others = _load()),
-                    child: const Text('다시 시도'),
-                  ),
-                );
-              }
-              final others = snap.data!
-                  .where((r) => !mineTitles.contains(r.title.toLowerCase()))
-                  .toList();
-              if (others.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    '찾은 다른 앨범이 없어요',
-                    style: TextStyle(color: t.text2),
-                  ),
-                );
-              }
-              return Column(
-                children: [
-                  for (final r in others)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(r.title),
-                      subtitle: Text(
-                        [
-                          if (r.type.isNotEmpty) r.type,
-                          if (r.date.length >= 4) r.date.substring(0, 4),
-                        ].join(', '),
-                      ),
+            const SizedBox(height: 16),
+            Text('다른 앨범(MusicBrainz)', style: theme.textTheme.bodySmall),
+            FutureBuilder<List<RecordingRelease>>(
+              future: _others,
+              builder: (context, snap) {
+                if (snap.connectionState != ConnectionState.done) {
+                  return const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (snap.hasError) {
+                  // 외부 조회 실패: 내 앨범은 그대로 보이고 다시 시도할 수 있다(PRD 8장)
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      '다른 앨범을 불러오지 못했어요',
+                      style: TextStyle(color: t.text2),
                     ),
-                  Text(
-                    'MusicBrainz에 등록된 것만 보여 전체 목록이 아닐 수 있어요',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
+                    trailing: TextButton(
+                      onPressed: () => setState(() => _others = _load()),
+                      child: const Text('다시 시도'),
+                    ),
+                  );
+                }
+                final others = snap.data!
+                    .where((r) => !mineTitles.contains(r.title.toLowerCase()))
+                    .toList();
+                if (others.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      '찾은 다른 앨범이 없어요',
+                      style: TextStyle(color: t.text2),
+                    ),
+                  );
+                }
+                return Column(
+                  children: [
+                    for (final r in others)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(r.title),
+                        subtitle: Text(
+                          [
+                            if (r.type.isNotEmpty) r.type,
+                            if (r.date.length >= 4) r.date.substring(0, 4),
+                          ].join(', '),
+                        ),
+                      ),
+                    Text(
+                      'MusicBrainz에 등록된 것만 보여 전체 목록이 아닐 수 있어요',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

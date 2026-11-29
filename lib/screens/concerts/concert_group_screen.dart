@@ -171,71 +171,78 @@ class _GroupEditSheetState extends State<_GroupEditSheet> {
     final theme = Theme.of(context);
     final t = context.tokens;
     final concerts = context.watch<ConcertsViewModel>().concerts;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        MediaQuery.viewInsetsOf(context).bottom + 16,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            widget.group == null ? '새 그룹' : '그룹 고치기',
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const ValueKey('group-name'),
-            controller: _name,
-            decoration: InputDecoration(hintText: '그룹 이름', errorText: _error),
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
-          ),
-          const SizedBox(height: 12),
-          Text('넣을 공연 ${_checked.length}곳', style: theme.textTheme.bodySmall),
-          if (concerts.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                '아직 공연이 없어요. 그룹만 먼저 만들고 나중에 넣을 수 있어요',
-                style: TextStyle(color: t.text2),
+    return SafeArea(
+      // 시스템 내비게이션 바 밑으로 버튼·마지막 줄이 깔리지 않게 한다
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.viewInsetsOf(context).bottom + 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              widget.group == null ? '새 그룹' : '그룹 고치기',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const ValueKey('group-name'),
+              controller: _name,
+              decoration: InputDecoration(hintText: '그룹 이름', errorText: _error),
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+            ),
+            const SizedBox(height: 12),
+            Text('넣을 공연 ${_checked.length}곳', style: theme.textTheme.bodySmall),
+            if (concerts.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  '아직 공연이 없어요. 그룹만 먼저 만들고 나중에 넣을 수 있어요',
+                  style: TextStyle(color: t.text2),
+                ),
+              ),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+              ),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final c in concerts)
+                    CheckboxListTile(
+                      key: ValueKey('group-pick-${c.name}'),
+                      value: _checked.contains(c.id),
+                      activeColor: t.brand,
+                      title: Text(c.name),
+                      subtitle: Text(
+                        [
+                          c.date,
+                          c.venue,
+                        ].where((s) => s.isNotEmpty).join(' · '),
+                      ),
+                      onChanged: (on) => setState(() {
+                        HapticService.selection();
+                        on == true ? _checked.add(c.id) : _checked.remove(c.id);
+                      }),
+                    ),
+                ],
               ),
             ),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+            const SizedBox(height: 8),
+            FilledButton(
+              key: const ValueKey('group-save'),
+              onPressed: _save,
+              child: Text(widget.group == null ? '그룹 만들기' : '저장'),
             ),
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                for (final c in concerts)
-                  CheckboxListTile(
-                    key: ValueKey('group-pick-${c.name}'),
-                    value: _checked.contains(c.id),
-                    activeColor: t.brand,
-                    title: Text(c.name),
-                    subtitle: Text(
-                      [c.date, c.venue].where((s) => s.isNotEmpty).join(' · '),
-                    ),
-                    onChanged: (on) => setState(() {
-                      HapticService.selection();
-                      on == true ? _checked.add(c.id) : _checked.remove(c.id);
-                    }),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          FilledButton(
-            key: const ValueKey('group-save'),
-            onPressed: _save,
-            child: Text(widget.group == null ? '그룹 만들기' : '저장'),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -89,60 +89,64 @@ class _SpotifyImportSheetState extends State<SpotifyImportSheet> {
     final theme = Theme.of(context);
     final t = context.tokens;
     final error = _error;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        MediaQuery.viewInsetsOf(context).bottom + 16,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Spotify 플레이리스트 불러오기', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            '내가 만들었거나 공동 편집하는 플레이리스트만 곡을 읽을 수 있어요(Spotify 규칙).',
-            style: theme.textTheme.bodyMedium?.copyWith(color: t.text2),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const ValueKey('spotify-link'),
-            controller: _link,
-            decoration: const InputDecoration(
-              hintText: 'https://open.spotify.com/playlist/…',
-            ),
-          ),
-          if (error != null) ...[
-            const SizedBox(height: 8),
+    return SafeArea(
+      // 시스템 내비게이션 바 밑으로 버튼·마지막 줄이 깔리지 않게 한다
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.viewInsetsOf(context).bottom + 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Spotify 플레이리스트 불러오기', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
             Text(
-              error.message,
-              key: const ValueKey('spotify-error'),
-              style: theme.textTheme.bodyMedium?.copyWith(color: t.danger),
+              '내가 만들었거나 공동 편집하는 플레이리스트만 곡을 읽을 수 있어요(Spotify 규칙).',
+              style: theme.textTheme.bodyMedium?.copyWith(color: t.text2),
             ),
-            if (error.kind == SpotifyImportErrorKind.missingClientId)
-              TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  CupertinoPageRoute(builder: (_) => const SettingsScreen()),
+            const SizedBox(height: 12),
+            TextField(
+              key: const ValueKey('spotify-link'),
+              controller: _link,
+              decoration: const InputDecoration(
+                hintText: 'https://open.spotify.com/playlist/…',
+              ),
+            ),
+            if (error != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                error.message,
+                key: const ValueKey('spotify-error'),
+                style: theme.textTheme.bodyMedium?.copyWith(color: t.danger),
+              ),
+              if (error.kind == SpotifyImportErrorKind.missingClientId)
+                TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    CupertinoPageRoute(builder: (_) => const SettingsScreen()),
+                  ),
+                  child: const Text('설정으로 가기'),
                 ),
-                child: const Text('설정으로 가기'),
-              ),
-            if (error.kind == SpotifyImportErrorKind.needsLogin)
-              OutlinedButton(
-                key: const ValueKey('spotify-login'),
-                onPressed: _busy ? null : () => _run(widget.service.login),
-                child: const Text('Spotify로 로그인'),
-              ),
+              if (error.kind == SpotifyImportErrorKind.needsLogin)
+                OutlinedButton(
+                  key: const ValueKey('spotify-login'),
+                  onPressed: _busy ? null : () => _run(widget.service.login),
+                  child: const Text('Spotify로 로그인'),
+                ),
+            ],
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const ValueKey('spotify-import'),
+              onPressed: _busy ? null : _import,
+              child: Text(_busy ? '불러오는 중' : '불러오기'),
+            ),
           ],
-          const SizedBox(height: 12),
-          FilledButton(
-            key: const ValueKey('spotify-import'),
-            onPressed: _busy ? null : _import,
-            child: Text(_busy ? '불러오는 중' : '불러오기'),
-          ),
-        ],
+        ),
       ),
     );
   }

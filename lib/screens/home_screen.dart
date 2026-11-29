@@ -36,7 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
   late final SelectionViewModel _selection;
 
   // 큰 제목이 스크롤로 가려졌는지(앱바 작은 제목 표시 기준)
-  final Map<AlbumView, String> _selectedAlbumIds = {};
 
   // region 라이프사이클
   @override
@@ -149,6 +148,21 @@ class _HomeScreenState extends State<HomeScreen> {
                           viewModel.currentView,
                           'global',
                         ),
+                        // 격자·아티스트 보기에서도 마지막으로 연 앨범을 맨 위에서 다시 연다
+                        if (_visibleRecent(viewModel, viewModel.currentView)
+                            case final recent?) ...[
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12, left: 4),
+                            child: Text(
+                              '최근에 본 앨범',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                          AlbumPreviewRow(
+                            key: ValueKey('home-recent-${recent.id}'),
+                            album: recent,
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -414,28 +428,57 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// '최근에 본 앨범': 마지막으로 연 앨범(다시 켜도 유지). 지워졌거나 지금 목록(검색 결과)에
+  /// 없으면 null — 검색 중에 결과와 무관한 앨범이 맨 위에 남지 않게 한다
+  static Album? _visibleRecent(HomeViewModel viewModel, AlbumView view) {
+    final lastOpened = viewModel.recentFor(view);
+    if (lastOpened == null) return null;
+    final visible = viewModel.getAlbumsForView(view);
+    return visible.any((a) => a.id == lastOpened.id) ? lastOpened : null;
+  }
+
   Widget _buildListPreview(
     BuildContext context,
     HomeViewModel viewModel,
     AlbumView view,
   ) {
     final albums = viewModel.getAlbumsForView(view);
-    final selectedId = _selectedAlbumIds[view];
-    final selected = albums.isEmpty
-        ? null
-        : albums.firstWhere(
-            (album) => album.id == selectedId,
-            orElse: () => albums.first,
-          );
-    final others = _stacksFor(
-      albums,
-      viewModel,
-    ).where((s) => !s.members.any((a) => a.id == selected?.id)).toList();
+    // 맨 위 카드: 마지막으로 연 앨범, 없으면 정렬상 첫 앨범
+    final recent = _visibleRecent(viewModel, view);
+    final selected = recent ?? albums.firstOrNull;
+    // 목록에서는 빼지 않는다: 방금 연 앨범도 제자리에 그대로 보인다
+    final others = _stacksFor(albums, viewModel);
     final theme = Theme.of(context);
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSegment(theme, viewModel, view, view.name),
+        if (selected != null) ...[
+          if (recent != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12, left: 4, bottom: 6),
+              child: Text('최근에 본 앨범', style: theme.textTheme.bodySmall),
+            )
+          else
+            const SizedBox(height: 12),
+          AnimatedSwitcher(
+            duration: reduceMotionEnabled
+                ? Duration.zero
+                : const Duration(milliseconds: 140),
+            switchInCurve: Curves.easeOut,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.965, end: 1).animate(animation),
+                child: child,
+              ),
+            ),
+            child: AlbumPreviewCard(
+              key: ValueKey('album-preview-${selected.id}'),
+              album: selected,
+            ),
+          ),
+        ],
         Row(
           children: [
             Expanded(
@@ -461,35 +504,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        if (selected != null) ...[
-          AnimatedSwitcher(
-            duration: reduceMotionEnabled
-                ? Duration.zero
-                : const Duration(milliseconds: 140),
-            switchInCurve: Curves.easeOut,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.965, end: 1).animate(animation),
-                child: child,
-              ),
-            ),
-            child: AlbumPreviewCard(
-              key: ValueKey('album-preview-${selected.id}'),
-              album: selected,
-            ),
-          ),
-          if (others.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Text('다른 앨범', style: theme.textTheme.titleLarge),
-                ),
-              ],
-            ),
-          ],
-        ],
       ],
     );
 
@@ -524,7 +538,6 @@ class _HomeScreenState extends State<HomeScreen> {
             stackSummary: stack.isStacked ? stackSummary(stack.members) : null,
             key: ValueKey('album-row-${album.id}'),
             album: album,
-            onSelect: () => setState(() => _selectedAlbumIds[view] = album.id),
           );
         }
         return header;

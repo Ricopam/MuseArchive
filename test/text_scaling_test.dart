@@ -81,7 +81,7 @@ void main() {
     );
     expect(
       find.textContaining('A Deliberately Very Long Album Title'),
-      findsOneWidget,
+      findsWidgets,
     );
   });
 

@@ -26,6 +26,10 @@ class HomeViewModel extends ChangeNotifier {
   static const _prefViewMode = 'home_view_mode';
   static const _prefSortOption = 'home_sort_option';
   static const _prefRecentSearches = 'home_recent_searches';
+
+  /// 마지막으로 연 앨범(보관함·위시리스트 따로)
+  static String _prefLastOpened(AlbumView view) =>
+      'home_last_opened_${view.name}';
   static const _maxRecentSearches = 8;
   //endregion
 
@@ -42,6 +46,7 @@ class HomeViewModel extends ChangeNotifier {
   bool _isPerformingReorder = false;
   ViewMode _viewMode = ViewMode.listPreview;
   List<String> _recentSearches = [];
+  final Map<AlbumView, String> _lastOpenedIds = {};
   //endregion
 
   // endregion
@@ -135,6 +140,10 @@ class HomeViewModel extends ChangeNotifier {
         _sortOption = SortOption.values[sortIndex];
       }
       _recentSearches = prefs.getStringList(_prefRecentSearches) ?? [];
+      for (final view in AlbumView.values) {
+        final id = prefs.getString(_prefLastOpened(view));
+        if (id != null) _lastOpenedIds[view] = id;
+      }
       notifyListeners();
     } catch (_) {}
   }
@@ -163,6 +172,35 @@ class HomeViewModel extends ChangeNotifier {
       await prefs.remove(_prefViewMode);
       await prefs.remove(_prefSortOption);
       await prefs.remove(_prefRecentSearches);
+      for (final view in AlbumView.values) {
+        await prefs.remove(_prefLastOpened(view));
+      }
+    } catch (_) {}
+  }
+
+  /// [view]에서 마지막으로 연 앨범. 지워졌거나 다른 목록으로 옮겨졌으면 null
+  Album? recentFor(AlbumView view) {
+    final id = _lastOpenedIds[view];
+    if (id == null) return null;
+    final isWishlist = view == AlbumView.wishlist;
+    return _allAlbums
+        .where((a) => a.id == id && a.isWishlist == isWishlist)
+        .firstOrNull;
+  }
+
+  /// 앨범 상세를 열 때 부른다: 그 앨범이 속한 목록의 '최근에 본 앨범'이 되고 다시 켜도 유지된다
+  void markOpened(Album album) {
+    final view = album.isWishlist ? AlbumView.wishlist : AlbumView.collection;
+    if (_lastOpenedIds[view] == album.id) return;
+    _lastOpenedIds[view] = album.id;
+    notifyListeners();
+    _persistLastOpened(view, album.id);
+  }
+
+  Future<void> _persistLastOpened(AlbumView view, String id) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefLastOpened(view), id);
     } catch (_) {}
   }
 

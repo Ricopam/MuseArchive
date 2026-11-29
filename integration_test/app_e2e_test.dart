@@ -79,7 +79,7 @@ void main() {
   // 예: 이미지 시나리오가 아티스트 뷰에서 끝나면 검색 시나리오가 목록 뷰로 시작해 실패한다.
   setUp(HomeViewModel.debugClearPersistedState);
 
-  testWidgets('S01 I 목록 선택 → 미리보기 → 상세 화면', (tester) async {
+  testWidgets('S01 I 목록 줄 → 바로 상세 → 맨 위 최근에 본 앨범', (tester) async {
     app.main();
     await settle(tester);
     // 첫 실행은 저장소 초기화가 끝나야 홈이 그려진다
@@ -123,21 +123,24 @@ void main() {
       );
       FocusManager.instance.primaryFocus?.unfocus();
       await settle(tester);
-      await tester.ensureVisible(find.text('E2E Preview B'));
-      await tester.tap(find.text('E2E Preview B'));
+      // 목록 줄을 누르면 바로 상세가 열리고, 돌아오면 맨 위 카드가 그 앨범이 된다
+      final rowB = find.byKey(const ValueKey('album-row-$secondId'));
+      // 떠 있는 탭바에 가리지 않게 화면 가운데로 올린 뒤 누른다
+      await Scrollable.ensureVisible(tester.element(rowB), alignment: 0.5);
       await settle(tester);
-      expect(
-        find.byKey(const ValueKey('album-preview-$secondId')),
-        findsOneWidget,
+      await tester.tap(
+        find.descendant(of: rowB, matching: find.text('E2E Preview B')),
       );
-
-      await tester.tap(find.widgetWithText(FilledButton, '상세 보기'));
       await settle(tester);
       expect(find.byType(DetailScreen), findsOneWidget);
       expect(find.text('E2E Preview B'), findsWidgets);
       await tester.binding.handlePopRoute();
       await settle(tester);
       expect(find.byType(HomeScreen), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('album-preview-$secondId')),
+        findsOneWidget,
+      );
     } finally {
       await repository.delete(firstId);
       await repository.delete(secondId);
@@ -164,8 +167,9 @@ void main() {
     await settle(tester);
 
     // 일반 그리드의 앨범 카드는 별도 키를 갖지 않으므로 제목 기준으로 찾는다
+    // (맨 위 '최근에 본 앨범' 칸과 목록에 같은 앨범이 함께 보일 수 있어, 화면에 보이는 첫 칸을 쓴다)
     expect(find.text(seedTitle), findsWidgets);
-    final seedCard = find.widgetWithText(TapScaleWrapper, seedTitle);
+    final seedCard = find.widgetWithText(TapScaleWrapper, seedTitle).first;
     expect(seedCard, findsOneWidget);
 
     // 카드 롱프레스 → 삭제 → 확인 다이얼로그
@@ -205,7 +209,9 @@ void main() {
       );
       await settle(tester);
 
-      await tester.longPress(find.widgetWithText(TapScaleWrapper, seedTitle));
+      await tester.longPress(
+        find.widgetWithText(TapScaleWrapper, seedTitle).first,
+      );
       await settle(tester);
       await tester.tap(find.text('위시리스트로 옮기기'));
       await settle(tester);
@@ -221,7 +227,9 @@ void main() {
       await settle(tester);
       expect(find.text(seedTitle), findsWidgets);
 
-      await tester.longPress(find.widgetWithText(TapScaleWrapper, seedTitle));
+      await tester.longPress(
+        find.widgetWithText(TapScaleWrapper, seedTitle).first,
+      );
       await settle(tester);
       await tester.tap(find.text('보관함으로 옮기기'));
       await settle(tester);
@@ -286,8 +294,8 @@ void main() {
       await tester.tap(find.text('앨범명'));
       await settle(tester);
 
-      final appleCard = find.widgetWithText(TapScaleWrapper, appleTitle);
-      final zebraCard = find.widgetWithText(TapScaleWrapper, zebraTitle);
+      final appleCard = find.widgetWithText(TapScaleWrapper, appleTitle).last;
+      final zebraCard = find.widgetWithText(TapScaleWrapper, zebraTitle).last;
       expect(appleCard, findsOneWidget);
       expect(zebraCard, findsOneWidget);
       expect(
@@ -404,7 +412,7 @@ void main() {
     await settle(tester);
 
     // 홈 카드 탭 → 상세 화면
-    final seedCard = find.widgetWithText(TapScaleWrapper, seedTitle);
+    final seedCard = find.widgetWithText(TapScaleWrapper, seedTitle).first;
     expect(seedCard, findsOneWidget);
     await tester.tap(seedCard);
     await settle(tester);
@@ -668,7 +676,7 @@ void main() {
     expect(await File(stored.imagePath!).exists(), isTrue);
 
     // S01: 그리드 카드가 플레이스홀더 아이콘 대신 실제 Image를 렌더링한다
-    final seedCard = find.widgetWithText(TapScaleWrapper, seedTitle);
+    final seedCard = find.widgetWithText(TapScaleWrapper, seedTitle).first;
     expect(seedCard, findsOneWidget);
     expect(
       find.descendant(of: seedCard, matching: find.byType(Image)),
@@ -779,7 +787,7 @@ void main() {
     expect(find.byType(CupertinoSearchTextField), findsOneWidget);
 
     void expectOnlyAlphaShown() {
-      expect(find.text('E2E Alpha Album'), findsOneWidget);
+      expect(find.text('E2E Alpha Album'), findsWidgets);
       expect(find.text('E2E Beta Album'), findsNothing);
     }
 
@@ -833,7 +841,7 @@ void main() {
     // 검색을 닫으면 필터가 해제되고 목록이 복원된다
     await tester.tap(find.byTooltip('검색'));
     await settle(tester);
-    expect(find.text('E2E Alpha Album'), findsOneWidget);
+    expect(find.text('E2E Alpha Album'), findsWidgets);
     expect(find.text('E2E Beta Album'), findsOneWidget);
 
     // S09: 목록 머리의 '모든 곡'에서 트랙 제목을 필터링한다

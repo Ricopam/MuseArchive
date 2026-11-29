@@ -6,6 +6,7 @@ import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/screens/songs/all_songs_screen.dart';
+import 'package:my_album_app/screens/detail_screen.dart';
 import 'package:my_album_app/screens/home_screen.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
 import 'package:my_album_app/viewmodels/home_viewmodel.dart';
@@ -42,7 +43,9 @@ void main() {
     Offset topLeftOf(WidgetTester tester, String title) =>
         tester.getTopLeft(find.text(title));
 
-    testWidgets('S01 I 목록에서 앨범 선택 시 미리보기가 바뀌고 위시리스트도 표시된다', (tester) async {
+    testWidgets('S01 I 목록에서 앨범을 누르면 바로 상세가 열리고, 돌아오면 맨 위가 그 앨범이 된다', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(360, 600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -64,9 +67,17 @@ void main() {
 
       expect(largeTitle, findsOneWidget);
       expect(find.byKey(const ValueKey('album-preview-a')), findsOneWidget);
-      await tester.tap(find.text('Preview B'));
+      expect(find.text('최근에 본 앨범'), findsNothing, reason: '처음엔 정렬상 첫 앨범');
+      // 목록 줄을 누르면 미리보기를 바꾸는 대신 바로 상세로 간다
+      await tester.tap(find.byKey(const ValueKey('album-row-b')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DetailScreen), findsOneWidget);
+      await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('album-preview-b')), findsOneWidget);
+      expect(find.text('최근에 본 앨범'), findsOneWidget);
+      // 맨 위에 올라와도 목록에서는 빠지지 않는다
+      expect(find.byKey(const ValueKey('album-row-b')), findsOneWidget);
 
       await tester.tap(find.byTooltip('검색'));
       await tester.pumpAndSettle();
@@ -113,7 +124,8 @@ void main() {
               .dy,
         ),
       );
-      expect(find.widgetWithText(FilledButton, '상세 보기'), findsOneWidget);
+      // 맨 위 카드를 누르면 상세가 열린다('상세 보기' 버튼 없이 카드 전체)
+      expect(find.byKey(const ValueKey('album-preview-c')), findsOneWidget);
       // 하단 독은 떠 있는 탭바로 대체됐다
       expect(find.byKey(const ValueKey('home-bottom-dock')), findsNothing);
 
@@ -125,7 +137,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(viewModel.currentView, AlbumView.wishlist);
-      expect(find.text('Wishlist Album'), findsOneWidget);
+      expect(find.text('Wishlist Album'), findsWidgets);
 
       await tester.tap(find.byKey(const ValueKey('home-all-songs')).first);
       await tester.pumpAndSettle();
@@ -185,7 +197,8 @@ void main() {
       await openHome(tester);
 
       expect(viewModel.currentView, AlbumView.collection);
-      expect(find.text('Coll Album'), findsOneWidget);
+      // 맨 위 카드와 목록 줄에 함께 보인다
+      expect(find.text('Coll Album'), findsWidgets);
       expect(find.text('Wish Album'), findsNothing);
 
       await tester.tap(
@@ -197,7 +210,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(viewModel.currentView, AlbumView.wishlist);
-      expect(find.text('Wish Album'), findsOneWidget);
+      expect(find.text('Wish Album'), findsWidgets);
       expect(find.text('Coll Album'), findsNothing);
     });
 
@@ -218,7 +231,8 @@ void main() {
       await tester.enterText(find.byType(CupertinoSearchTextField), 'alpha');
       await tester.pumpAndSettle();
 
-      expect(find.text('Alpha Song'), findsOneWidget);
+      // 맨 위 카드와 목록 줄에 함께 보인다
+      expect(find.text('Alpha Song'), findsWidgets);
       expect(find.text('Beta Beat'), findsNothing);
     });
 
@@ -239,7 +253,8 @@ void main() {
       await tester.enterText(find.byType(CupertinoSearchTextField), '네온');
       await tester.pumpAndSettle();
 
-      expect(find.text('Neon'), findsOneWidget);
+      // 맨 위 카드와 목록 줄에 함께 보인다
+      expect(find.text('Neon'), findsWidgets);
       expect(find.text('Beta Beat'), findsNothing);
     });
 
@@ -315,7 +330,8 @@ void main() {
       await tester.tap(find.byTooltip('목록과 미리보기로 보기'));
       await tester.pumpAndSettle();
       expect(viewModel.viewMode, ViewMode.listPreview);
-      expect(find.text('View One'), findsOneWidget);
+      // 맨 위 카드와 목록 줄에 함께 보인다
+      expect(find.text('View One'), findsWidgets);
     });
 
     testWidgets('S02 앨범 카드가 스크린리더에 탭·롱프레스 가능한 버튼으로 노출된다', (tester) async {

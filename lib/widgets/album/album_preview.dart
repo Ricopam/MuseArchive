@@ -11,6 +11,19 @@ import '../../viewmodels/home_viewmodel.dart';
 import '../animation_widgets.dart';
 import 'album_menu_sheet.dart';
 
+/// 앨범 상세를 연다. 상세에서 고치거나 지웠으면 목록을 다시 불러온다.
+/// (상세가 열리면 그 앨범이 '최근에 본 앨범'이 된다 — DetailScreen)
+Future<void> openAlbumDetail(BuildContext context, Album album) async {
+  HapticService.lightTap();
+  final viewModel = context.read<HomeViewModel>();
+  final result = await Navigator.push(
+    context,
+    AnimatedPageRoute(page: DetailScreen(album: album)),
+  );
+  if (result == true) await viewModel.loadAlbums();
+}
+
+/// 보관함 맨 위 '최근에 본 앨범' 카드(마지막으로 연 앨범, 없으면 정렬상 첫 앨범)
 class AlbumPreviewCard extends StatelessWidget {
   const AlbumPreviewCard({super.key, required this.album});
 
@@ -19,21 +32,12 @@ class AlbumPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final viewModel = context.read<HomeViewModel>();
 
-    void openDetail() async {
-      HapticService.lightTap();
-      final result = await Navigator.push(
-        context,
-        AnimatedPageRoute(page: DetailScreen(album: album)),
-      );
-      if (result == true) viewModel.loadAlbums();
-    }
-
+    void openDetail() => openAlbumDetail(context, album);
     void openMenu() => showAlbumMenu(context, album);
 
     return Semantics(
-      label: '${album.title}, ${album.artist} 앨범 미리보기',
+      label: '${album.title}, ${album.artist} 앨범 열기',
       button: true,
       onTap: openDetail,
       onLongPress: openMenu,
@@ -50,7 +54,6 @@ class AlbumPreviewCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AlbumPreviewCover(album: album, size: 105, hero: true),
                 const SizedBox(width: 14),
@@ -77,20 +80,12 @@ class AlbumPreviewCard extends StatelessWidget {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      FilledButton(
-                        onPressed: openDetail,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 44),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                        ),
-                        child: const Text('상세 보기'),
-                      ),
                     ],
                   ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -101,16 +96,11 @@ class AlbumPreviewCard extends StatelessWidget {
   }
 }
 
+/// 보관함 목록 한 줄: 누르면 바로 앨범 상세, 길게 누르면 메뉴
 class AlbumPreviewRow extends StatelessWidget {
-  const AlbumPreviewRow({
-    super.key,
-    required this.album,
-    required this.onSelect,
-    this.stackSummary,
-  });
+  const AlbumPreviewRow({super.key, required this.album, this.stackSummary});
 
   final Album album;
-  final VoidCallback onSelect;
 
   /// 같은 앨범으로 묶인 판 요약(예: 'CD·LP 2장')
   final String? stackSummary;
@@ -119,24 +109,20 @@ class AlbumPreviewRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    void select() {
-      HapticService.selection();
-      onSelect();
-    }
-
+    void open() => openAlbumDetail(context, album);
     void openMenu() => showAlbumMenu(context, album);
 
     return Semantics(
-      label: '${album.title}, ${album.artist} 앨범 미리보기 선택',
+      label: '${album.title}, ${album.artist} 앨범 열기',
       button: true,
-      onTap: select,
+      onTap: open,
       onLongPress: openMenu,
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: theme.colorScheme.outline)),
         ),
         child: TapScaleWrapper(
-          onTap: select,
+          onTap: open,
           onLongPress: openMenu,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 7),

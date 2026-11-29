@@ -87,6 +87,8 @@ class _DetailScreenState extends State<DetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _handleScroll();
+        // 어디서 열었든(목록·격자·검색·아티스트) 보관함 맨 위 '최근에 본 앨범'이 된다
+        context.read<HomeViewModel?>()?.markOpened(widget.album);
       }
     });
   }

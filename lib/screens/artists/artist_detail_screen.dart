@@ -18,6 +18,7 @@ import '../../widgets/large_title_scaffold.dart';
 import '../add_screen.dart';
 import 'artist_detail_sections.dart';
 import 'artist_edit.dart';
+import 'artist_photo_sheet.dart';
 
 /// 아티스트 상세(시안 artist-detail, PRD 4.11).
 /// 폭을 채운 사진 위에 이름을 겹치고, 스크롤하면 이름이 앱바 제목으로 넘어간다.

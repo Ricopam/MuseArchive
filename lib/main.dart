@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/album_repository.dart';
+import 'services/artist_photo_search.dart';
 import 'services/discogs_service.dart';
 import 'services/i_album_repository.dart';
 import 'screens/root_shell.dart';
@@ -73,6 +74,7 @@ void main() async {
         Provider<UpdateService>.value(value: updateService),
         Provider<SetlistFmService>.value(value: SetlistFmService()),
         Provider<SpotifyPlaylistService>.value(value: SpotifyPlaylistService()),
+        Provider<ArtistPhotoSearch>.value(value: ArtistPhotoSearch()),
 
         // 뷰모델 프로바이더
         ChangeNotifierProvider(

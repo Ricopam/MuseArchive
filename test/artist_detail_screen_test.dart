@@ -213,7 +213,7 @@ void main() {
       await openArtist(tester, artistName: 'Artist C');
 
       await openMenu(tester, '사진 바꾸기');
-      await tester.tap(find.text('갤러리에서 선택'));
+      await tester.tap(find.text('갤러리에서 고르기'));
       await tester.pumpAndSettle();
       expect(repository.getArtistByName('Artist C')?.imagePath, pickedPath);
 
@@ -233,7 +233,7 @@ void main() {
       await openArtist(tester, artistName: 'Artist E');
 
       await openMenu(tester, '사진 바꾸기');
-      await tester.tap(find.text('갤러리에서 선택'));
+      await tester.tap(find.text('갤러리에서 고르기'));
       await tester.pumpAndSettle();
       expect(find.text('새 사진을 저장하지 못했어요. 이전 사진이 그대로 보여요'), findsOneWidget);
       expect(repository.getArtistByName('Artist E')?.imagePath, isNull);

@@ -479,6 +479,10 @@
     {
      "to": "add-album",
      "label": "디스코그래피 끝 앨범 추가"
+    },
+    {
+     "to": "artist-photo-find",
+     "label": "사진 바꾸기"
     }
    ],
    "traits": {
@@ -508,6 +512,59 @@
    "policies": [
     "[R12] 사진 저장 실패 + 재시도"
    ]
+  },
+  {
+   "id": "artist-photo-find",
+   "file": "screens/artist-photo-find.html",
+   "title": "사진 찾기",
+   "group": "카테고리 — 묶어 본다",
+   "kind": "sheet",
+   "over": "artist-detail",
+   "role": "editor",
+   "purpose": "아티스트 이름으로 VocaDB·Deezer에서 사진 후보를 찾아 하나를 골라 바꾼다",
+   "policies": [
+    "앱바 메뉴의 사진 바꾸기를 누르면 열리고, 찾을 이름은 아티스트 이름으로 채워져 있다",
+    "VocaDB를 먼저, 이어 Deezer 후보를 출처별로 3칸 격자에 보인다(동인·보컬로이드는 VocaDB, 일반 J-pop·해외는 Deezer)",
+    "자동으로 바꾸지 않는다. 동명이인·다른 가수가 섞일 수 있어 직접 고른다",
+    "고른 사진은 휴대폰에 저장해 백업·복원에 포함한다",
+    "갤러리에서 고르기는 같은 시트 아래에 둔다",
+    "출처 하나가 실패해도 다른 출처 후보는 그대로 보이고 실패한 출처만 다시 시도한다"
+   ],
+   "traits": {
+    "list_first_use": true,
+    "form": true,
+    "shares": false,
+    "large_list": false,
+    "long_task": false
+   },
+   "states": [
+    "empty",
+    "error"
+   ]
+  },
+  {
+   "id": "artist-photo-find--empty",
+   "file": "screens/artist-photo-find--empty.html",
+   "group": "카테고리 — 묶어 본다",
+   "title": "사진 찾기 · 결과 없음",
+   "purpose": "두 출처 모두 결과가 없을 때 다른 표기·갤러리로 안내",
+   "role": "editor",
+   "kind": "sheet",
+   "state_of": "artist-photo-find",
+   "state": "empty",
+   "over": "artist-detail"
+  },
+  {
+   "id": "artist-photo-find--error",
+   "file": "screens/artist-photo-find--error.html",
+   "group": "카테고리 — 묶어 본다",
+   "title": "사진 찾기 · 한 출처 실패",
+   "purpose": "Deezer만 실패: VocaDB 후보는 보이고 Deezer만 다시 시도",
+   "role": "editor",
+   "kind": "sheet",
+   "state_of": "artist-photo-find",
+   "state": "error",
+   "over": "artist-detail"
   },
   {
    "id": "category-detail",

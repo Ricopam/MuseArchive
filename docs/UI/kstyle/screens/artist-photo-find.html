@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=375, initial-scale=1">
+<title>사진 찾기</title>
+<link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script><script src="../motion.js" defer></script>
+</head>
+<body class="plain is-photo-top">
+<header class="appbar"><a class="appbar-btn" href="artists.html" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><p class="appbar-title">YOASOBI</p><button class="appbar-btn" data-stay="사진 바꾸기·정보 편집·이 아티스트 앨범 추가 메뉴가 열려요" aria-label="아티스트 메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></header>
+<main class="page">
+  <header class="artist-cover" data-anchor><img src="../assets/photos/concert-c1.jpg" alt="YOASOBI 아티스트 사진(직접 고른 사진)">
+    <div class="hero"><h1 class="title">YOASOBI</h1><p class="lead">앨범 3장 · 내 곡 18곡</p></div>
+  </header>
+  <section class="block is-list">
+    <div class="block-head"><h2 class="h2">많이 가진 곡</h2><a class="block-link" href="artist-songs.html">18곡 모두</a></div>
+    <a class="row" href="song-detail.html"><span class="row-rank">1</span><span class="thumb-stack" aria-hidden="true"><img src="../assets/photos/cover-a1.jpg" class="edition-signed" alt=""><img src="../assets/photos/single-yoru.jpg" alt=""></span><div class="row-main"><p class="row-title">夜に駆ける</p><p class="row-sub">앨범 2장 · 버전 2</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" data-stay="群青 곡 상세가 열려요"><span class="row-rank">2</span><span class="thumb edition-signed"><img src="../assets/photos/cover-a1.jpg" alt=""></span><div class="row-main"><p class="row-title">群青</p><p class="row-sub">앨범 1장 · 버전 2</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" data-stay="アンコール 곡 상세가 열려요"><span class="row-rank">3</span><span class="thumb edition-signed"><img src="../assets/photos/cover-a1.jpg" alt=""></span><div class="row-main"><p class="row-title">アンコール</p><p class="row-sub">앨범 1장 · 공연 켜짐</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" data-stay="ハルジオン 곡 상세가 열려요"><span class="row-rank">4</span><span class="thumb edition-signed"><img src="../assets/photos/cover-a1.jpg" alt=""></span><div class="row-main"><p class="row-title">ハルジオン</p><p class="row-sub">앨범 1장</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+    <a class="row" data-stay="アイドル 곡 상세가 열려요. 위시리스트 앨범에만 있어요"><span class="row-rank">5</span><span class="thumb"><img src="../assets/photos/cover-a7-dim.jpg" alt=""></span><div class="row-main"><p class="row-title is-dim">アイドル</p><p class="row-sub">앨범 1장 · 위시리스트</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+  </section>
+  <section class="block">
+    <div class="block-head"><h2 class="h2">디스코그래피</h2><button class="block-link" data-stay="발매일 오래된 순으로 바꿨어요">최신순</button></div>
+    <div class="chips" role="group" aria-label="디스코그래피 거르기"><button class="chip is-selected" aria-pressed="true">전체 3</button><button class="chip" aria-pressed="false" data-stay="앨범만 보여요">앨범 2</button><button class="chip" aria-pressed="false" data-stay="싱글·EP만 보여요">싱글·EP 1</button><button class="chip" aria-pressed="false" data-stay="위시리스트 판만 보여요">위시리스트 2</button></div>
+    <div class="scroller"><a class="p-card" href="album-grouped.html"><div class="photo is-1x1 edition-signed"><img src="../assets/photos/cover-a1.jpg" alt="THE BOOK"></div><p class="p-name">THE BOOK</p><p class="p-meta">CD·LP 2장 · 2021</p></a><a class="p-card" data-stay="THE BOOK 3 앨범 상세가 열려요"><div class="photo is-1x1"><img src="../assets/photos/cover-a7-dim.jpg" alt="THE BOOK 3"></div><p class="p-name">THE BOOK 3</p><p class="p-meta">위시리스트 · 2023</p></a><a class="p-card" data-stay="싱글 앨범 상세가 열려요"><div class="photo is-1x1"><img src="../assets/photos/single-yoru.jpg" alt="夜に駆ける"></div><p class="p-name">夜に駆ける</p><p class="p-meta">싱글 · 위시리스트 · 2019</p></a><a class="p-card" href="add-album.html"><div class="add-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><p class="p-name">앨범 추가</p><p class="p-meta">YOASOBI로 찾기</p></a></div>
+  </section>
+  <section class="block is-list">
+    <div class="block-head"><h2 class="h2">공연</h2></div>
+    <a class="row" href="concert-detail.html"><span class="thumb"><img src="../assets/photos/concert-c1.jpg" alt=""></span><div class="row-main"><p class="row-title">YOASOBI 도쿄 공연</p><p class="row-sub">2026-04-05 · 6/12곡</p></div><span class="row-trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+  </section>
+  <section class="block">
+    <div class="block-head"><h2 class="h2">정보</h2><button class="block-link" data-stay="별명과 소속 그룹을 고치는 시트가 열려요">편집</button></div>
+    <p class="block-note">별명 ヨアソビ · 요아소비</p>
+    <div class="scroller"><a class="s-circle" data-stay="Ayase 아티스트 페이지가 열려요. 소속 그룹에 YOASOBI가 있어요"><span><img src="../assets/photos/concert-c2.jpg" alt="Ayase 사진"></span>멤버 Ayase</a><a class="s-circle" data-stay="幾田りら 아티스트 페이지가 열려요. 소속 그룹에 YOASOBI가 있어요"><span><img src="../assets/photos/concert-c3.jpg" alt="幾田りら 사진"></span>멤버 幾田りら</a></div>
+  </section>
+  <section class="block">
+    <div class="block-head"><h2 class="h2">참여한 앨범</h2></div>
+    <div class="scroller"><a class="p-card" data-stay="2021 J-POP HITS 앨범 상세가 열려요. 아티스트 목록 두 번째에 YOASOBI가 있어요"><div class="photo is-1x1"><img src="../assets/photos/cover-a20.jpg" alt="2021 J-POP HITS"></div><p class="p-name">2021 J-POP HITS</p><p class="p-meta">Various Artists · CD</p></a></div>
+  </section>
+</main>
+<div class="dim" data-back data-href="artist-detail.html"></div>
+<div class="sheet is-tall" role="dialog" aria-label="사진 찾기">
+  <span class="sheet-grip"></span>
+  <div class="sheet-head"><p class="h2">사진 찾기</p><button class="appbar-btn" data-back aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="field"><label class="label" for="pq">찾을 이름</label><input class="input" id="pq" value="YOASOBI" enterkeyhint="search"><p class="row-sub">못 찾으면 영어·일본어 이름으로 바꿔 찾아 보세요</p></div>
+  <div class="field"><span class="label">VocaDB · 1장</span></div>
+  <div class="pick-grid" role="radiogroup" aria-label="VocaDB 후보"><button class="pick" role="radio" aria-checked="true" aria-label="YOASOBI 밴드 사진 고르기"><span><img src="../assets/photos/concert-c1.jpg" alt=""></span>YOASOBI<small>밴드</small></button></div>
+  <div class="field"><span class="label">Deezer · 2장</span></div>
+  <div class="pick-grid" role="radiogroup" aria-label="Deezer 후보"><button class="pick" role="radio" aria-checked="false" aria-label="YOASOBI 팬 13만 사진 고르기"><span><img src="../assets/photos/concert-c2.jpg" alt=""></span>YOASOBI<small>팬 13만</small></button><button class="pick" role="radio" aria-checked="false" aria-label="YOASOBI 팬 1.6만 사진 고르기"><span><img src="../assets/photos/concert-c3.jpg" alt=""></span>YOASOBI<small>팬 1.6만</small></button></div>
+  <div class="sheet-actions"><p class="row-sub">고른 사진은 휴대폰에 저장돼요. 사진 저작권은 각 출처에 있어요.</p>
+  <a class="btn primary full" href="artist-detail.html">이 사진으로 바꾸기</a>
+  <button class="btn secondary full" data-stay="휴대폰 갤러리가 열려요">갤러리에서 고르기</button></div>
+</div>
+</body></html>

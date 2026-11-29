@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:my_album_app/models/album.dart';
+import 'package:my_album_app/screens/detail_screen.dart';
 import 'package:my_album_app/screens/home_screen.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
 import 'package:my_album_app/viewmodels/home_viewmodel.dart';
@@ -77,5 +78,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('최근에 본 앨범'), findsOneWidget);
     expect(find.byKey(const ValueKey('home-recent-c2')), findsOneWidget);
+  });
+
+  testWidgets('목록 줄의 빈 곳(제목 오른쪽)을 눌러도 상세가 열린다(회귀)', (tester) async {
+    // 휴대폰에서 줄의 글자가 없는 곳을 누르면 반응이 없던 결함
+    final repo = FakeAlbumRepository(albums: [album('c1'), album('c2')]);
+    final vm = HomeViewModel(repo);
+    await tester.runAsync(settle);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: vm),
+          ...songProviders(),
+        ],
+        child: const MaterialApp(home: HomeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final row = tester.getRect(find.byKey(const ValueKey('album-row-c2')));
+    // 제목(짧음)과 오른쪽 화살표 사이의 빈 곳
+    await tester.tapAt(Offset(row.left + row.width * 0.7, row.center.dy));
+    await tester.pumpAndSettle();
+    expect(find.byType(DetailScreen), findsOneWidget);
   });
 }

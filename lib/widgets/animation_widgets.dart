@@ -141,8 +141,11 @@ class _TapScaleWrapperState extends State<TapScaleWrapper>
 
   @override
   Widget build(BuildContext context) {
+    // 누를 수 있는 영역은 감싼 칸 전체다. 기본값(자식에게 맡김)이면 글자·아이콘이 없는
+    // 빈 곳(목록 줄의 제목 오른쪽 등)을 눌러도 반응하지 않는다.
     if (!widget.enabled) {
       return GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         onLongPress: widget.onLongPress,
         child: widget.child,
@@ -150,6 +153,7 @@ class _TapScaleWrapperState extends State<TapScaleWrapper>
     }
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
       onTapCancel: _onTapCancel,

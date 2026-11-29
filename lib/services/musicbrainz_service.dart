@@ -47,6 +47,8 @@ class MusicBrainzService {
   static const String _baseUrl = 'https://musicbrainz.org/ws/2';
   static const String _coverArtBaseUrl = 'https://coverartarchive.org';
   static const String _userAgent = 'MuseArchiveApp/1.0 (museArchive@app.com)';
+  static const Duration _defaultRetryDelay = Duration(seconds: 2);
+  static const int _maxRetryAfterSeconds = 5;
   //endregion
 
   // region API 요청 헬퍼
@@ -64,11 +66,19 @@ class MusicBrainzService {
     try {
       // 타임아웃이 없으면 응답 지연 시 UI가 무한 로딩에 빠진다.
       // 간헐적 연결 지연은 새 요청으로 한 번 더 시도해 흡수한다.
-      try {
-        return await _httpGet(uri, headers: headers).timeout(_apiTimeout);
-      } on TimeoutException {
-        return await _httpGet(uri, headers: headers).timeout(_apiTimeout);
+      Future<http.Response> send() async {
+        try {
+          return await _httpGet(uri, headers: headers).timeout(_apiTimeout);
+        } on TimeoutException {
+          return await _httpGet(uri, headers: headers).timeout(_apiTimeout);
+        }
       }
+
+      // 서버가 바쁘면(503) 알려 준 시간만큼 기다렸다 한 번만 다시 요청한다
+      final response = await send();
+      if (response.statusCode != 503) return response;
+      await Future<void>.delayed(_retryDelayOf(response));
+      return await send();
     } on TimeoutException {
       throw const MusicBrainzServiceException(
         'MusicBrainz 응답이 지연되고 있습니다. 잠시 후 다시 시도해주세요.',
@@ -79,6 +89,15 @@ class MusicBrainzService {
         'MusicBrainz 요청 중 오류가 발생했습니다. 네트워크 상태를 확인한 뒤 다시 시도해주세요.',
       );
     }
+  }
+
+  /// 503 응답의 Retry-After(초)를 따르되, 없거나 너무 길면 기본값을 쓴다
+  static Duration _retryDelayOf(http.Response response) {
+    final seconds = int.tryParse(response.headers['retry-after'] ?? '');
+    if (seconds == null || seconds < 0 || seconds > _maxRetryAfterSeconds) {
+      return _defaultRetryDelay;
+    }
+    return Duration(seconds: seconds);
   }
 
   static String _messageForStatusCode(int statusCode) {
@@ -98,27 +117,10 @@ class MusicBrainzService {
     if (query.trim().isEmpty) return [];
 
     try {
-      // rate limit(503) 시 1회 재시도
-      late http.Response response;
-      for (int attempt = 0; attempt < 2; attempt++) {
-        response = await _get(
-          '/release/',
-          queryParams: {'query': query, 'limit': '20'},
-        );
-
-        if (response.statusCode == 503) {
-          if (attempt == 0) {
-            await Future.delayed(const Duration(seconds: 2));
-            continue;
-          }
-          throw MusicBrainzServiceException(
-            _messageForStatusCode(response.statusCode),
-          );
-        }
-
-        break;
-      }
-
+      final response = await _get(
+        '/release/',
+        queryParams: {'query': query, 'limit': '20'},
+      );
       if (response.statusCode != 200) {
         throw MusicBrainzServiceException(
           _messageForStatusCode(response.statusCode),
@@ -271,27 +273,12 @@ class MusicBrainzService {
     }
   }
 
-  /// 릴리스 상세 데이터 조회 (503 재시도 포함)
+  /// 릴리스 상세 데이터 조회 (503 재시도는 _get이 맡는다)
   Future<Map<String, dynamic>?> _fetchReleaseData(String mbid) async {
-    late http.Response response;
-    for (int attempt = 0; attempt < 2; attempt++) {
-      response = await _get(
-        '/release/$mbid',
-        queryParams: {'inc': 'recordings+artists+labels+media'},
-      );
-
-      if (response.statusCode == 503) {
-        if (attempt == 0) {
-          await Future.delayed(const Duration(seconds: 2));
-          continue;
-        }
-        throw MusicBrainzServiceException(
-          _messageForStatusCode(response.statusCode),
-        );
-      }
-
-      break;
-    }
+    final response = await _get(
+      '/release/$mbid',
+      queryParams: {'inc': 'recordings+artists+labels+media'},
+    );
 
     if (response.statusCode == 404) {
       return null;

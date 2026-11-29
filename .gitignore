@@ -92,3 +92,9 @@ AGENTS*.md
 
 # 로컬 백업 산출물 (보내기 zip)
 /docs/REF/
+
+# UI 시안 작업 부산물 — 시안 본체(html·css·js·json·assets)만 추적
+# .shots: 화면 캡처, .cands: 이미지 후보 시트, market: 경쟁 앱 스토어 캡처·리뷰 수집본
+/docs/UI/**/.shots/
+/docs/UI/**/.cands/
+/docs/UI/**/market/

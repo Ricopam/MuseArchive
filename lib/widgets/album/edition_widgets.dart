@@ -4,10 +4,13 @@ import '../../domain/edition.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
 
-/// 판 종류별 테두리 색(시안 edition-*): 사인반 빨강 · 한정판 호박 · 초회판 파랑 · 기타 회색
+/// 한정판 테두리 금색(시안 --c-edition-gold). 경고색(황토)과 달리 커버 위에서 눈에 띄게, 밝기 테마와 무관하게 같은 색을 쓴다.
+const Color limitedEditionGold = Color(0xFFF2B600);
+
+/// 판 종류별 테두리 색(시안 edition-*): 사인반 빨강 · 한정판 금색 · 초회판 파랑 · 기타 회색
 Color editionColor(Edition edition, AppTokens tokens) => switch (edition) {
   Edition.signed => tokens.danger,
-  Edition.limited => tokens.warning,
+  Edition.limited => limitedEditionGold,
   Edition.firstPress => tokens.info,
   Edition.other => tokens.lineStrong,
 };

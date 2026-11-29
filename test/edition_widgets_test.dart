@@ -53,4 +53,12 @@ void main() {
     );
     expect(border.color, AppTokens.light.danger);
   });
+
+  test('한정판 테두리는 경고색(황토)이 아닌 금색이다', () {
+    for (final tokens in [AppTokens.light, AppTokens.dark]) {
+      final color = editionColor(Edition.limited, tokens);
+      expect(color, limitedEditionGold);
+      expect(color, isNot(tokens.warning));
+    }
+  });
 }

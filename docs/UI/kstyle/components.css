@@ -495,3 +495,7 @@ button.row { width: 100%; text-align: left; }
 .search-clear svg { width: 18px; height: 18px; }
 .search > span { display: inline-flex; }
 .search-has { font-size: var(--fs-caption); }
+/* 되돌리기 같은 버튼이 붙은 알림: 버튼은 오른쪽 가운데 고정, 글이 길거나 글자가 커져 좁아지면 아랫줄 오른쪽으로 내린다(Material·Flutter 스낵바 규칙) */
+.done.has-action { display: flex; flex-wrap: wrap; align-items: center; gap: var(--stack-s) var(--stack-m); }
+.done.has-action > span { flex: 1 1 12em; min-width: 0; }
+.done.has-action > .btn { flex: none; margin-left: auto; }

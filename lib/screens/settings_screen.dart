@@ -634,13 +634,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             inCard: true,
             child: Column(
               children: [
-                ListTile(
-                  leading: Icon(CupertinoIcons.moon, color: t.brand),
-                  title: const Text('다크 모드'),
-                  subtitle: const Text('어두운 화면으로 바꿔요'),
-                  trailing: Switch(
-                    value: _isDarkMode,
-                    onChanged: _toggleDarkMode,
+                // 줄과 스위치를 하나로 읽고, 줄 어디를 눌러도 바뀐다
+                MergeSemantics(
+                  child: ListTile(
+                    leading: Icon(CupertinoIcons.moon, color: t.brand),
+                    title: const Text('다크 모드'),
+                    subtitle: const Text('어두운 화면으로 바꿔요'),
+                    onTap: () => _toggleDarkMode(!_isDarkMode),
+                    trailing: Switch(
+                      value: _isDarkMode,
+                      onChanged: _toggleDarkMode,
+                    ),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),

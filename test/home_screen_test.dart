@@ -67,6 +67,14 @@ void main() {
 
       expect(largeTitle, findsOneWidget);
       expect(find.byKey(const ValueKey('album-preview-a')), findsOneWidget);
+      // 화면 읽기: 카드·줄은 한 번씩만 읽고, 옆의 장수 글자를 흡수하지 않는다
+      expect(
+        tester
+            .getSemantics(find.byKey(const ValueKey('album-preview-a')))
+            .label,
+        'Preview A, Artist A 앨범 열기',
+      );
+      expect(find.bySemanticsLabel(RegExp('Preview B')), findsOneWidget);
       expect(find.text('최근에 본 앨범'), findsNothing, reason: '처음엔 정렬상 첫 앨범');
       // 목록 줄을 누르면 미리보기를 바꾸는 대신 바로 상세로 간다
       await tester.tap(find.byKey(const ValueKey('album-row-b')));
@@ -87,7 +95,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('album-preview-a')), findsOneWidget);
-      await tester.tap(find.byTooltip('검색'));
+      // 검색 중에는 같은 자리 버튼이 '검색 닫기'로 읽힌다
+      await tester.tap(find.byTooltip('검색 닫기'));
       await tester.pumpAndSettle();
 
       await tester.tap(

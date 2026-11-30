@@ -39,8 +39,14 @@ class AlbumPreviewCard extends StatelessWidget {
     void openDetail() => openAlbumDetail(context, album);
     void openMenu() => showAlbumMenu(context, album);
 
+    final subtitle = album.releaseDateString.isEmpty
+        ? album.artist
+        : '${album.artist} · ${album.releaseDateString}';
+    // 한 덩어리로 한 번만 읽고(안쪽 글자·제스처는 제외), 옆의 '최근에 본 앨범'·장수 글자를 흡수하지 않는다
     return Semantics(
-      label: '${album.title}, ${album.artist} 앨범 열기',
+      container: true,
+      excludeSemantics: true,
+      label: '${album.title}, $subtitle 앨범 열기',
       button: true,
       onTap: openDetail,
       onLongPress: openMenu,
@@ -74,9 +80,7 @@ class AlbumPreviewCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        album.releaseDateString.isEmpty
-                            ? album.artist
-                            : '${album.artist} · ${album.releaseDateString}',
+                        subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -115,8 +119,13 @@ class AlbumPreviewRow extends StatelessWidget {
     void open() => openAlbumDetail(context, album);
     void openMenu() => showAlbumMenu(context, album);
 
+    final subtitle = stackSummary == null
+        ? album.artist
+        : '${album.artist} · $stackSummary';
     return Semantics(
-      label: '${album.title}, ${album.artist} 앨범 열기',
+      container: true,
+      excludeSemantics: true,
+      label: '${album.title}, $subtitle 앨범 열기',
       button: true,
       onTap: open,
       onLongPress: openMenu,
@@ -146,9 +155,7 @@ class AlbumPreviewRow extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        stackSummary == null
-                            ? album.artist
-                            : '${album.artist} · $stackSummary',
+                        subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(

@@ -93,7 +93,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
               HapticService.lightTap();
               viewModel.toggleSearch();
             },
-            tooltip: '검색',
+            tooltip: viewModel.isSearching ? '검색 닫기' : '검색',
           ),
           if (viewModel.viewMode != ViewMode.listPreview)
             IconButton(

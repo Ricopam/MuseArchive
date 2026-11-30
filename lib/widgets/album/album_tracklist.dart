@@ -44,9 +44,13 @@ class _AlbumTracklistState extends State<AlbumTracklist> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          discCount > 1 ? '수록곡 · $discCount장' : '수록곡',
-          style: theme.textTheme.titleLarge,
+        Semantics(
+          header: true,
+          container: true,
+          child: Text(
+            discCount > 1 ? '수록곡 · $discCount장' : '수록곡',
+            style: theme.textTheme.titleLarge,
+          ),
         ),
         const SizedBox(height: 8),
         if (editions.length > 1) ...[

@@ -91,7 +91,7 @@ class CategoriesScreen extends StatelessWidget {
             trailing: TextButton(
               key: const ValueKey('artists-all'),
               onPressed: () => _open(context, const ArtistsScreen()),
-              child: const Text('모두 보기'),
+              child: const Text('모두 보기', semanticsLabel: '아티스트 모두 보기'),
             ),
             child: SizedBox(
               height: 64 + MediaQuery.textScalerOf(context).scale(48),

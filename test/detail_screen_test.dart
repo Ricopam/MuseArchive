@@ -79,6 +79,30 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('화면 읽기: 제목·아티스트·정보 줄을 각자 읽고 아티스트는 버튼으로 알린다', (tester) async {
+      final album = Album(
+        id: 'd-sem',
+        title: 'Detail Album',
+        artists: const ['Detail Artist'],
+        catalogNumber: 'CAT-1',
+        labels: const ['Label X'],
+      );
+      repository = FakeAlbumRepository(albums: [album]);
+      await openDetail(tester, album);
+
+      // 본문 전체가 한 덩어리로 합쳐 읽히지 않는다
+      final title = tester.getSemantics(find.text('Detail Album').last);
+      expect(title.label, 'Detail Album');
+      expect(title, isSemantics(isHeader: true));
+      expect(
+        tester.getSemantics(find.text('Detail Artist')),
+        isSemantics(label: 'Detail Artist', isButton: true, hasTapAction: true),
+      );
+      final catalog = tester.getSemantics(find.text('카탈로그'));
+      expect(catalog.label, contains('CAT-1'));
+      expect(catalog.label, isNot(contains('Label X')));
+    });
+
     testWidgets('위시리스트 토글이 저장소에 반영된다', (tester) async {
       final album = Album(
         id: 'd1',

@@ -70,9 +70,13 @@ class AlbumEditionsSection extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                isLinked ? stackSummary(members) : '내가 가진 판 1장',
-                style: theme.textTheme.bodySmall,
+              child: Semantics(
+                header: true,
+                container: true,
+                child: Text(
+                  isLinked ? stackSummary(members) : '내가 가진 판 1장',
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
             ),
             if (isLinked)

@@ -125,7 +125,11 @@ class SectionBlock extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(left: 4, bottom: 6),
-                    child: Text(title, style: theme.textTheme.bodySmall),
+                    child: Semantics(
+                      header: true,
+                      container: true,
+                      child: Text(title, style: theme.textTheme.bodySmall),
+                    ),
                   ),
                 ),
                 ?trailing,

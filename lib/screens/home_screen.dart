@@ -450,7 +450,11 @@ class _HomeScreenState extends State<HomeScreen> {
           if (recent != null)
             Padding(
               padding: const EdgeInsets.only(top: 12, left: 4, bottom: 6),
-              child: Text('최근에 본 앨범', style: theme.textTheme.bodySmall),
+              child: Semantics(
+                header: true,
+                container: true,
+                child: Text('최근에 본 앨범', style: theme.textTheme.bodySmall),
+              ),
             )
           else
             const SizedBox(height: 12),
@@ -475,10 +479,14 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           children: [
             Expanded(
-              child: Text(
-                '${albums.length}장 · ${sortOptionText(viewModel.sortOption)}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              // 빈 보관함 안내 등 아래 글자와 한 덩어리로 합쳐 읽히지 않게 따로 둔다
+              child: Semantics(
+                container: true,
+                child: Text(
+                  '${albums.length}장 · ${sortOptionText(viewModel.sortOption)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),

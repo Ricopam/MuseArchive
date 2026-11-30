@@ -222,26 +222,32 @@ class _DetailScreenState extends State<DetailScreen> {
           children: [
             Hero(
               tag: 'album-cover-${_currentAlbum.id}',
-              child: GestureDetector(
-                onTap: _openCoverViewer,
-                child:
-                    _currentAlbum.imagePath != null &&
-                        fileExistsSync(_currentAlbum.imagePath!)
-                    ? Image.file(
-                        File(_currentAlbum.imagePath!),
-                        fit: BoxFit.cover,
-                        cacheWidth: 1080,
-                      )
-                    : ColoredBox(
-                        color: context.tokens.line,
-                        child: Center(
-                          child: Icon(
-                            CupertinoIcons.music_albums,
-                            size: 100,
-                            color: context.tokens.text2,
+              // 표지가 있을 때만 크게 보기가 되므로 그때만 버튼으로 알린다
+              child: Semantics(
+                button: _hasCover,
+                label: _hasCover ? '표지 크게 보기' : null,
+                excludeSemantics: !_hasCover,
+                child: GestureDetector(
+                  onTap: _openCoverViewer,
+                  child:
+                      _currentAlbum.imagePath != null &&
+                          fileExistsSync(_currentAlbum.imagePath!)
+                      ? Image.file(
+                          File(_currentAlbum.imagePath!),
+                          fit: BoxFit.cover,
+                          cacheWidth: 1080,
+                        )
+                      : ColoredBox(
+                          color: context.tokens.line,
+                          child: Center(
+                            child: Icon(
+                              CupertinoIcons.music_albums,
+                              size: 100,
+                              color: context.tokens.text2,
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
             ),
             // 위쪽 버튼 가독용 그래디언트(순수 시각 효과라 히트 테스트에서 제외해 커버 탭이 통하도록 한다)
@@ -315,41 +321,58 @@ class _DetailScreenState extends State<DetailScreen> {
 
   Widget _buildHeader(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    // 본문 글자는 경계가 없으면 한 덩어리로 합쳐 읽히므로 제목·아티스트·정보 줄마다 묶음을 나눈다
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          _primaryTitle,
-          style: textTheme.titleLarge,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        if (_secondaryTitle != null)
-          Text(
-            _secondaryTitle!,
-            style: textTheme.bodyMedium?.copyWith(color: context.tokens.text2),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        Semantics(
+          header: true,
+          container: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _primaryTitle,
+                style: textTheme.titleLarge,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (_secondaryTitle != null)
+                Text(
+                  _secondaryTitle!,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: context.tokens.text2,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
           ),
+        ),
         const SizedBox(height: 4),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: _currentAlbum.artists.asMap().entries.map((entry) {
             final isLast = entry.key == _currentAlbum.artists.length - 1;
-            return InkWell(
-              onTap: () {
-                HapticService.lightTap();
-                Navigator.push(
-                  context,
-                  AnimatedPageRoute(
-                    page: ArtistDetailScreen(artistName: entry.value),
+            return Semantics(
+              container: true,
+              button: true,
+              child: InkWell(
+                onTap: () {
+                  HapticService.lightTap();
+                  Navigator.push(
+                    context,
+                    AnimatedPageRoute(
+                      page: ArtistDetailScreen(artistName: entry.value),
+                    ),
+                  );
+                },
+                child: Text(
+                  entry.value + (isLast ? '' : ', '),
+                  semanticsLabel: entry.value,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: context.tokens.brandText,
                   ),
-                );
-              },
-              child: Text(
-                entry.value + (isLast ? '' : ', '),
-                style: textTheme.titleMedium?.copyWith(
-                  color: context.tokens.brandText,
                 ),
               ),
             );
@@ -400,7 +423,11 @@ class _DetailScreenState extends State<DetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('앨범 설명', style: textTheme.titleLarge),
+        Semantics(
+          header: true,
+          container: true,
+          child: Text('앨범 설명', style: textTheme.titleLarge),
+        ),
         const SizedBox(height: 8),
         _buildSectionContainer(
           context,
@@ -448,23 +475,26 @@ class _DetailScreenState extends State<DetailScreen> {
     if (value.isEmpty) return const SizedBox.shrink();
     final textTheme = Theme.of(context).textTheme;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 80,
-            child: Text(
-              label,
-              style: textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+    return Semantics(
+      container: true,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 80,
+              child: Text(
+                label,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(child: Text(value, style: textTheme.bodyMedium)),
-        ],
+            const SizedBox(width: 16),
+            Expanded(child: Text(value, style: textTheme.bodyMedium)),
+          ],
+        ),
       ),
     );
   }
@@ -526,9 +556,14 @@ class _DetailScreenState extends State<DetailScreen> {
 
   // region 기능 메서드
   /// 커버를 풀스크린 뷰어로 연다. 핀치줌과 수직 드래그 닫기를 지원한다.
-  void _openCoverViewer() {
+  bool get _hasCover {
     final path = _currentAlbum.imagePath;
-    if (path == null || !fileExistsSync(path)) return;
+    return path != null && fileExistsSync(path);
+  }
+
+  void _openCoverViewer() {
+    if (!_hasCover) return;
+    final path = _currentAlbum.imagePath!;
     HapticService.lightTap();
     Navigator.of(context).push(
       PageRouteBuilder(

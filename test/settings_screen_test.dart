@@ -162,6 +162,14 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(themeNotifier.value, ThemeMode.dark);
       expect(prefs.getBool('is_dark_mode'), isTrue);
+
+      // 줄과 스위치를 하나로 읽고, 줄 글자를 눌러도 바뀐다
+      final darkRow = tester.getSemantics(find.text('다크 모드'));
+      expect(darkRow.label, contains('어두운 화면으로 바꿔요'));
+      expect(darkRow, isSemantics(isToggled: true));
+      await tester.tap(find.text('다크 모드'));
+      await tester.pumpAndSettle();
+      expect(themeNotifier.value, ThemeMode.light);
     });
 
     testWidgets('다크 설정 화면은 공통 회색 배경과 표면을 사용한다', (tester) async {

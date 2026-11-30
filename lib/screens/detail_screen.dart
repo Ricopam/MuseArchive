@@ -160,7 +160,8 @@ class _DetailScreenState extends State<DetailScreen> {
         child: _buildTopBarIconButton(
           // 뒤로가기는 Android 사용자 습관을 따라 Material 화살표를 유지한다(HIG 규칙 19 예외)
           icon: Icons.arrow_back,
-          tooltip: 'Back',
+          // 시스템 언어의 뒤로가기 문구(한국어 '뒤로')를 쓴다
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context, _albumWasModified),
           appBarStyle: appBarStyle,
         ),

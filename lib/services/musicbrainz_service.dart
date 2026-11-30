@@ -30,17 +30,30 @@ class MusicBrainzService {
   factory MusicBrainzService() => _instance;
   MusicBrainzService._internal()
     : _httpGet = http.get,
-      _apiTimeout = const Duration(seconds: 15);
+      _apiTimeout = const Duration(seconds: 15),
+      _minRequestInterval = const Duration(milliseconds: 1100);
 
   @visibleForTesting
   MusicBrainzService.forTesting({
     MusicBrainzHttpGet? get,
     Duration apiTimeout = const Duration(seconds: 15),
+    Duration minRequestInterval = Duration.zero,
   }) : _httpGet = get ?? http.get,
-       _apiTimeout = apiTimeout;
+       _apiTimeout = apiTimeout,
+       _minRequestInterval = minRequestInterval;
 
   final MusicBrainzHttpGet _httpGet;
   final Duration _apiTimeout;
+
+  /// MusicBrainz는 IP당 초당 1회를 넘기면 503으로 거절한다.
+  /// 이름으로 찾기·곡의 수록 앨범 등 여러 화면이 동시에 불러도 요청을 줄 세워 간격을 지킨다.
+  final Duration _minRequestInterval;
+
+  /// 기기 시계를 바꿔도 흔들리지 않는 경과 시간 기준
+  final Stopwatch _clock = Stopwatch()..start();
+
+  /// 다음 요청을 보내도 되는 가장 이른 경과 시간(요청마다 미리 자리를 예약한다)
+  Duration _nextRequestAt = Duration.zero;
   //endregion
 
   // region 상수
@@ -63,6 +76,7 @@ class MusicBrainzService {
     ).replace(queryParameters: params);
     final headers = {'User-Agent': _userAgent, 'Accept': 'application/json'};
 
+    await _waitForTurn();
     try {
       // 타임아웃이 없으면 응답 지연 시 UI가 무한 로딩에 빠진다.
       // 간헐적 연결 지연은 새 요청으로 한 번 더 시도해 흡수한다.
@@ -78,6 +92,8 @@ class MusicBrainzService {
       final response = await send();
       if (response.statusCode != 503) return response;
       await Future<void>.delayed(_retryDelayOf(response));
+      // 다시 보낼 때도 자리를 예약해 다른 요청과 겹치지 않게 한다
+      await _waitForTurn();
       return await send();
     } on TimeoutException {
       throw const MusicBrainzServiceException(
@@ -89,6 +105,16 @@ class MusicBrainzService {
         'MusicBrainz 요청 중 오류가 발생했습니다. 네트워크 상태를 확인한 뒤 다시 시도해주세요.',
       );
     }
+  }
+
+  /// 앞 요청과 [_minRequestInterval] 이상 떨어지도록 차례를 기다린다.
+  /// 기다림을 사슬로 잇지 않고 보낼 시각을 동기적으로 예약해, 한 요청이 멈춰도 뒤 요청이 막히지 않는다.
+  Future<void> _waitForTurn() async {
+    final now = _clock.elapsed;
+    final sendAt = now > _nextRequestAt ? now : _nextRequestAt;
+    _nextRequestAt = sendAt + _minRequestInterval;
+    final wait = sendAt - now;
+    if (wait > Duration.zero) await Future<void>.delayed(wait);
   }
 
   /// 503 응답의 Retry-After(초)를 따르되, 없거나 너무 길면 기본값을 쓴다

@@ -37,6 +37,31 @@ void main() {
       expect(viewModel.errorMessage, isNull);
     });
 
+    test('동시에 여러 번 찾아도 요청 사이 간격을 지킨다(초당 1회 제한)', () async {
+      final sentAt = <DateTime>[];
+      final service = MusicBrainzService.forTesting(
+        minRequestInterval: const Duration(milliseconds: 300),
+        get: (Uri uri, {Map<String, String>? headers}) async {
+          sentAt.add(DateTime.now());
+          return http.Response('{"releases":[]}', 200);
+        },
+      );
+
+      await Future.wait([
+        service.searchAlbums('a'),
+        service.searchAlbums('b'),
+        service.searchAlbums('c'),
+      ]);
+
+      expect(sentAt, hasLength(3));
+      for (var i = 1; i < sentAt.length; i++) {
+        expect(
+          sentAt[i].difference(sentAt[i - 1]),
+          greaterThanOrEqualTo(const Duration(milliseconds: 280)),
+        );
+      }
+    });
+
     test('검색 결과에 판을 가를 국가·곡 수·카탈로그 번호를 담는다', () async {
       final viewModel = _buildViewModel(
         MusicBrainzService.forTesting(

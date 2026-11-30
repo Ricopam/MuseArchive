@@ -37,22 +37,27 @@ class AlbumGrid extends StatelessWidget {
         ),
       );
     }
-    final width = MediaQuery.sizeOf(context).width;
-    final columns = (width / 170).floor().clamp(2, 6);
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: columns,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.75,
-      ),
-      itemCount: albums.length,
-      itemBuilder: (context, i) => AlbumCard(
-        album: albums[i],
-        menuActions: menuActionsFor?.call(albums[i]) ?? const [],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final columns = (width / 170).floor().clamp(2, 6);
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          // 칸 높이 = 정사각 커버 + 아래 제목·부제(보관함 카드와 같은 규칙)
+          gridDelegate: AlbumCard.gridDelegate(
+            context,
+            width: width,
+            columns: columns,
+            spacing: 12,
+          ),
+          itemCount: albums.length,
+          itemBuilder: (context, i) => AlbumCard(
+            album: albums[i],
+            menuActions: menuActionsFor?.call(albums[i]) ?? const [],
+          ),
+        );
+      },
     );
   }
 }

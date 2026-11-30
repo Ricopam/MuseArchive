@@ -104,24 +104,32 @@ class AlbumCard extends StatelessWidget {
       enabled: canShowMenu || selectionMark != null,
       onTap: onOpenDetail,
       onLongPress: canShowMenu ? onOpenMenu : null,
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(
-            Radius.circular(AppRadius.medium),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(AppRadius.medium),
+                ),
+                side: editionBorder(context, album.editions),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _buildAlbumImage(),
+                  _buildFormatBadge(isCompact),
+                  ?selectionMark,
+                ],
+              ),
+            ),
           ),
-          side: editionBorder(context, album.editions),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            _buildAlbumImage(),
-            _buildGradientOverlay(),
-            _buildAlbumInfo(context),
-            _buildFormatBadge(isCompact),
-            ?selectionMark,
-          ],
-        ),
+          const SizedBox(height: _infoGap),
+          ..._buildAlbumInfo(context),
+        ],
       ),
     );
   }
@@ -150,52 +158,65 @@ class AlbumCard extends StatelessWidget {
     );
   }
 
-  Widget _buildGradientOverlay() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Colors.black87],
-          stops: [0.6, 1.0],
-        ),
+  /// 사진 아래 제목·부제(시안 p-card). 커버에 인쇄된 글자와 겹치지 않게 사진 밖에 둔다.
+  List<Widget> _buildAlbumInfo(BuildContext context) {
+    final (title, sub) = _infoStyles(context, isCompact);
+    final t = context.tokens;
+    return [
+      Text(
+        album.title,
+        style: title?.copyWith(color: t.text1),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
-    );
+      Text(
+        // 판 종류는 색만으로 구분하지 않고 글자로도 보인다
+        [
+          album.artists.join(', '),
+          if (!isCompact && album.editions.isNotEmpty)
+            Edition.describe(album.editions),
+        ].join(' · '),
+        style: sub?.copyWith(color: t.text2),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ];
   }
 
-  Widget _buildAlbumInfo(BuildContext context) {
+  /// 사진과 제목 사이 간격
+  static const double _infoGap = 6;
+
+  static (TextStyle?, TextStyle?) _infoStyles(
+    BuildContext context,
+    bool isCompact,
+  ) {
     final textTheme = Theme.of(context).textTheme;
-    return Positioned(
-      bottom: isCompact ? 4 : 8,
-      left: isCompact ? 4 : 8,
-      right: isCompact ? 4 : 8,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            album.title,
-            style: (isCompact ? textTheme.labelSmall : textTheme.titleMedium)
-                ?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-            maxLines: isCompact ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            // 판 종류는 색만으로 구분하지 않고 글자로도 보인다
-            [
-              album.artists.join(', '),
-              if (!isCompact && album.editions.isNotEmpty)
-                Edition.describe(album.editions),
-            ].join(' · '),
-            style: (isCompact ? textTheme.labelSmall : textTheme.bodyMedium)
-                ?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  fontSize: isCompact ? 9 : null,
-                ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
+    return isCompact
+        ? (textTheme.labelMedium, textTheme.labelSmall)
+        : (textTheme.titleSmall, textTheme.bodySmall);
+  }
+
+  /// 앨범 격자 칸: 정사각 커버 + 아래 제목·부제 두 줄. 글자를 키우면 그만큼 칸을 늘려 넘치지 않게 한다.
+  /// [width]는 격자가 실제로 쓰는 폭(바깥 여백 제외).
+  static SliverGridDelegate gridDelegate(
+    BuildContext context, {
+    required double width,
+    required int columns,
+    required double spacing,
+    bool isCompact = false,
+  }) {
+    final cell = (width - spacing * (columns - 1)) / columns;
+    final scaler = MediaQuery.textScalerOf(context);
+    final (title, sub) = _infoStyles(context, isCompact);
+    double lineHeight(TextStyle? style) =>
+        scaler.scale(style?.fontSize ?? 14) * (style?.height ?? 1.3);
+    // 글꼴마다 줄 높이가 조금 달라 2px 여유를 둔다
+    final info = _infoGap + lineHeight(title) + lineHeight(sub) + 2;
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: columns,
+      crossAxisSpacing: spacing,
+      mainAxisSpacing: spacing,
+      mainAxisExtent: cell + info,
     );
   }
 

@@ -681,6 +681,16 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    // 칸 높이 = 정사각 커버 + 아래 제목·부제(글자 확대 반영). 바깥 여백 16씩을 뺀 폭 기준.
+    const gridPadding = 16.0;
+    final gridDelegate = AlbumCard.gridDelegate(
+      context,
+      width: MediaQuery.sizeOf(context).width - gridPadding * 2,
+      columns: crossAxisCount,
+      spacing: isCompact ? 12 : 16,
+      isCompact: isCompact,
+    );
+
     if (viewModel.isReorderMode) {
       // ReorderableGridView에는 빌더 또는 개수가 필요합니다.
       // 효율성을 위해 빌더를 사용합니다.
@@ -689,12 +699,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return ReorderableGridView.builder(
         key: PageStorageKey('home-grid-${view.name}'),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
-          crossAxisSpacing: isCompact ? 12 : 16,
-          mainAxisSpacing: isCompact ? 12 : 16,
-          childAspectRatio: 0.75,
-        ),
+        gridDelegate: gridDelegate,
         itemCount: albums.length,
         onReorder: (oldIndex, newIndex) {
           viewModel.reorderInView(oldIndex, newIndex, view);
@@ -717,12 +722,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // 뷰 전환·화면 복귀 시 스크롤 위치를 복원한다
         key: PageStorageKey('home-grid-${view.name}'),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
-          crossAxisSpacing: isCompact ? 12 : 16,
-          mainAxisSpacing: isCompact ? 12 : 16,
-          childAspectRatio: 0.75,
-        ),
+        gridDelegate: gridDelegate,
         itemCount: stacks.length,
         itemBuilder: (context, index) {
           final stack = stacks[index];

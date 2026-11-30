@@ -370,6 +370,12 @@ void main() {
       await settle(tester);
       expect(find.byType(SettingsScreen), findsOneWidget);
 
+      // 다크 모드는 '앱' 묶음(화면 아래쪽)에 있어 떠 있는 탭바에 가리지 않게 가운데로 올린다
+      await Scrollable.ensureVisible(
+        tester.element(find.byType(Switch)),
+        alignment: 0.5,
+      );
+      await settle(tester);
       await tester.tap(find.byType(Switch));
       await settle(tester);
       expect(themeNotifier.value, ThemeMode.dark);
@@ -469,13 +475,13 @@ void main() {
     await settle(tester);
     expect(find.byType(SettingsScreen), findsOneWidget);
 
-    // 백업 섹션은 리스트 아래쪽에 있어 스크롤로 노출시킨다
+    // 백업은 '데이터' 묶음의 '백업·복원' 줄에서 시트로 연다
     await tester.scrollUntilVisible(
-      find.text('백업 및 복원'),
+      find.text('백업·복원'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('백업 및 복원'), findsWidgets);
+    expect(find.text('백업·복원'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await settle(tester);
@@ -604,11 +610,17 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tab-설정')));
       await settle(tester);
 
-      await tester.scrollUntilVisible(
-        find.text('백업 생성'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      Future<void> openBackupSheet() async {
+        await tester.scrollUntilVisible(
+          find.text('백업·복원'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('백업·복원'));
+        await settle(tester);
+      }
+
+      await openBackupSheet();
       await tester.tap(find.text('백업 생성'));
       await tester.pump();
       await waitForText(tester, '백업이 생성되었습니다.');
@@ -619,11 +631,7 @@ void main() {
         isFalse,
       );
 
-      await tester.scrollUntilVisible(
-        find.text('백업 복원'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await openBackupSheet();
       await tester.tap(find.text('백업 복원'));
       await settle(tester);
       await tester.tap(find.widgetWithText(FilledButton, '복원'));

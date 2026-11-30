@@ -9,6 +9,7 @@ import 'package:my_album_app/models/artist.dart';
 import 'package:my_album_app/screens/settings_screen.dart';
 import 'package:my_album_app/services/discogs_service.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
+import 'package:my_album_app/services/setlist_fm_service.dart';
 import 'package:my_album_app/services/spotify_service.dart';
 import 'package:my_album_app/services/theme_manager.dart';
 import 'package:my_album_app/services/update_service.dart';
@@ -44,15 +45,101 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final texts = tester
+      List<String> fieldTexts() => tester
           .widgetList<TextField>(find.byType(TextField))
           .map((field) => field.controller?.text ?? '')
           .toList();
 
-      expect(texts, contains('discogs-token'));
-      expect(texts, contains('spotify-client-id'));
-      expect(texts, contains('spotify-client-secret'));
+      // 키가 저장된 서비스는 줄에 '설정됨'으로, 요약 줄에 개수로 보인다
+      expect(find.text('API 3곳 중 2곳 설정됨'), findsOneWidget);
+      expect(find.text('설정됨'), findsNWidgets(2));
+      expect(find.text('현재 버전 9.9.9'), findsOneWidget);
       expect(updateService.getCurrentVersionCalls, 1);
+
+      // 줄을 누르면 시트에서 저장된 값을 이어서 고칠 수 있다
+      await tester.tap(find.byKey(const ValueKey('api-discogs')));
+      await tester.pumpAndSettle();
+      expect(fieldTexts(), contains('discogs-token'));
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('api-spotify')));
+      await tester.pumpAndSettle();
+      expect(fieldTexts(), contains('spotify-client-id'));
+      expect(fieldTexts(), contains('spotify-client-secret'));
+    });
+
+    testWidgets('setlist.fm 시트에서 키를 저장하면 설정 상태가 바로 바뀐다', (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          repository: _FakeAlbumRepository(),
+          updateService: _FakeUpdateService(currentVersion: '1.0.0'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('설정된 API 없음'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('api-setlistfm')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('setlistfm-key')),
+        'setlist-key',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, '저장'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('setlist.fm 키를 저장했어요'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(SetlistFmService.prefsKey), 'setlist-key');
+      expect(find.text('API 3곳 중 1곳 설정됨'), findsOneWidget);
+    });
+
+    testWidgets('Discogs 시트에서 저장하면 시트가 닫히고 설정됨으로 바뀐다', (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          repository: _FakeAlbumRepository(),
+          updateService: _FakeUpdateService(currentVersion: '1.0.0'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('api-discogs')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'new-token');
+      await tester.tap(find.widgetWithText(FilledButton, '저장'));
+      await tester.pumpAndSettle();
+
+      // 시트는 닫히고(입력칸 없음) 설정 화면에 알림과 상태가 보인다
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Discogs 토큰이 저장되었습니다.'), findsOneWidget);
+      expect(find.text('API 3곳 중 1곳 설정됨'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('discogs_api_token'), 'new-token');
+    });
+
+    testWidgets('setlist.fm 저장을 연달아 눌러도 설정 화면은 닫히지 않는다', (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          repository: _FakeAlbumRepository(),
+          updateService: _FakeUpdateService(currentVersion: '1.0.0'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('api-setlistfm')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('setlistfm-key')),
+        'setlist-key',
+      );
+      final save = find.widgetWithText(FilledButton, '저장');
+      await tester.tap(save);
+      await tester.tap(save, warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('setlistfm-key')), findsNothing);
+      expect(find.text('API 3곳 중 1곳 설정됨'), findsOneWidget);
     });
 
     testWidgets('theme switch persists dark mode preference', (
@@ -68,6 +155,7 @@ void main() {
 
       expect(themeNotifier.value, ThemeMode.light);
 
+      await _scrollUntilVisible(tester, find.byType(Switch));
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
 
@@ -118,19 +206,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await _scrollUntilVisible(tester, find.text('백업 생성'));
+      await _openBackupSheet(tester);
       await tester.tap(find.text('백업 생성'));
       await tester.pumpAndSettle();
 
       expect(repository.saveBackupCalls, 1);
 
-      await _scrollUntilVisible(tester, find.text('백업 공유'));
+      await _openBackupSheet(tester);
       await tester.tap(find.text('백업 공유'));
       await tester.pumpAndSettle();
 
       expect(repository.shareBackupCalls, 1);
 
-      await _scrollUntilVisible(tester, find.text('백업 복원'));
+      await _openBackupSheet(tester);
       await tester.tap(find.text('백업 복원'));
       await tester.pumpAndSettle();
 
@@ -158,7 +246,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await _scrollUntilVisible(tester, find.text('백업 복원'));
+      await _openBackupSheet(tester);
       await tester.tap(find.text('백업 복원'));
       await tester.pumpAndSettle();
 
@@ -222,6 +310,13 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
     });
   });
+}
+
+/// 데이터 묶음의 '백업·복원' 줄을 눌러 백업 시트를 연다
+Future<void> _openBackupSheet(WidgetTester tester) async {
+  await _scrollUntilVisible(tester, find.text('백업·복원'));
+  await tester.tap(find.text('백업·복원'));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _scrollUntilVisible(WidgetTester tester, Finder finder) async {

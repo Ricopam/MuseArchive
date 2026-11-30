@@ -270,7 +270,7 @@ class _FolderCircle extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                isAdd ? '+ 새 폴더' : label,
+                isAdd ? '새 폴더' : label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(color: t.text1),

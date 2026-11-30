@@ -1,15 +1,18 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/album.dart';
 import '../../screens/detail_screen.dart';
 import '../../services/haptic_service.dart';
+import '../../utils/design_system.dart';
 import '../../utils/file_utils.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../animation_widgets.dart';
 import 'album_menu_sheet.dart';
+import 'edition_widgets.dart';
 
 /// 앨범 상세를 연다. 상세에서 고치거나 지웠으면 목록을 다시 불러온다.
 /// (상세가 열리면 그 앨범이 '최근에 본 앨범'이 된다 — DetailScreen)
@@ -170,6 +173,7 @@ class AlbumPreviewRow extends StatelessWidget {
   }
 }
 
+/// 보관함 목록·최근 카드 커버. 판 종류 테두리는 커버 안쪽에 겹쳐 그려 크기를 바꾸지 않는다(시안 edition-*::after).
 class AlbumPreviewCover extends StatelessWidget {
   const AlbumPreviewCover({
     super.key,
@@ -184,9 +188,10 @@ class AlbumPreviewCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = context.tokens;
+    const radius = BorderRadius.all(Radius.circular(AppRadius.small));
     Widget cover = ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: radius,
       child: SizedBox.square(
         dimension: size,
         child: album.imagePath != null && fileExistsSync(album.imagePath!)
@@ -196,16 +201,26 @@ class AlbumPreviewCover extends StatelessWidget {
                 cacheWidth: 400,
               )
             : ColoredBox(
-                color: scheme.surfaceContainerHighest,
+                color: t.line,
                 child: Icon(
-                  Icons.album_outlined,
-                  color: scheme.primary,
+                  CupertinoIcons.music_albums,
+                  color: t.text2,
                   size: size * 0.42,
                 ),
               ),
       ),
     );
+    // 상세 화면 Hero에는 테두리가 없으므로, 테두리는 Hero 밖에 두어 전환 중 깜빡이지 않게 한다
     if (hero) cover = Hero(tag: 'album-cover-${album.id}', child: cover);
-    return cover;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.fromBorderSide(
+          editionBorder(context, album.editions, width: size >= 48 ? 2 : 1.5),
+        ),
+      ),
+      child: cover,
+    );
   }
 }

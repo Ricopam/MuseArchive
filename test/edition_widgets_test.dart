@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:my_album_app/domain/edition.dart';
+import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/utils/design_system.dart';
+import 'package:my_album_app/widgets/album/album_preview.dart';
 import 'package:my_album_app/widgets/album/edition_widgets.dart';
 
 void main() {
@@ -52,6 +54,39 @@ void main() {
       ),
     );
     expect(border.color, AppTokens.light.danger);
+  });
+
+  testWidgets('보관함 목록 커버도 판 종류 테두리를 그린다', (tester) async {
+    Color? borderOf(List<Edition> editions) {
+      final box = tester.widget<DecoratedBox>(
+        find.descendant(
+          of: find.byType(AlbumPreviewCover),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox &&
+                w.position == DecorationPosition.foreground,
+          ),
+        ),
+      );
+      final border = (box.decoration as BoxDecoration).border as Border;
+      return border.top == BorderSide.none ? null : border.top.color;
+    }
+
+    for (final (editions, expected) in [
+      (const [Edition.limited], limitedEditionGold),
+      (const <Edition>[], null),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppDesign.light,
+          home: AlbumPreviewCover(
+            album: Album(title: 't', artists: const ['a'], editions: editions),
+            size: 42,
+          ),
+        ),
+      );
+      expect(borderOf(editions), expected);
+    }
   });
 
   test('한정판 테두리는 경고색(황토)이 아닌 금색이다', () {

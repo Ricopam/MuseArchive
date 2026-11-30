@@ -328,6 +328,7 @@ class _CoverHeader extends StatelessWidget {
             children: [
               Semantics(
                 header: true,
+                headingLevel: 1,
                 child: Text(
                   name,
                   maxLines: 2,

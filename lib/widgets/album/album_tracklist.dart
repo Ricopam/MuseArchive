@@ -46,6 +46,7 @@ class _AlbumTracklistState extends State<AlbumTracklist> {
       children: [
         Semantics(
           header: true,
+          headingLevel: 2,
           container: true,
           child: Text(
             discCount > 1 ? '수록곡 · $discCount장' : '수록곡',

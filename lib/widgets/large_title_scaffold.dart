@@ -46,6 +46,7 @@ class _LargeTitleScaffoldState extends State<LargeTitleScaffold> {
     final head = <Widget>[
       Semantics(
         header: true,
+        headingLevel: 1,
         child: Text(widget.title, style: theme.textTheme.displayLarge),
       ),
       if (widget.lead != null) ...[
@@ -127,6 +128,7 @@ class SectionBlock extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 4, bottom: 6),
                     child: Semantics(
                       header: true,
+                      headingLevel: 2,
                       container: true,
                       child: Text(title, style: theme.textTheme.bodySmall),
                     ),

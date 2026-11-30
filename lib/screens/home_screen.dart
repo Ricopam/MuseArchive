@@ -452,6 +452,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.only(top: 12, left: 4, bottom: 6),
               child: Semantics(
                 header: true,
+                headingLevel: 2,
                 container: true,
                 child: Text('최근에 본 앨범', style: theme.textTheme.bodySmall),
               ),

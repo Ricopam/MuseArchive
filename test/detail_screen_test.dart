@@ -94,6 +94,7 @@ void main() {
       final title = tester.getSemantics(find.text('Detail Album').last);
       expect(title.label, 'Detail Album');
       expect(title, isSemantics(isHeader: true));
+      expect(title.getSemanticsData().headingLevel, 1);
       expect(
         tester.getSemantics(find.text('Detail Artist')),
         isSemantics(label: 'Detail Artist', isButton: true, hasTapAction: true),

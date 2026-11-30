@@ -72,6 +72,7 @@ class AlbumEditionsSection extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
+                headingLevel: 2,
                 container: true,
                 child: Text(
                   isLinked ? stackSummary(members) : '내가 가진 판 1장',

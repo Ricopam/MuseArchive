@@ -217,6 +217,7 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
           focusNode: _headerFocus[source],
           child: Semantics(
             header: true,
+            headingLevel: 2,
             // 결과가 오면 '· N건'이 붙는 것을 화면 읽기가 알린다(실패·0건은 아래 안내가 알린다)
             liveRegion: (count ?? 0) > 0,
             child: Text(

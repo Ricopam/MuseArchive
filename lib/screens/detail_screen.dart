@@ -327,6 +327,7 @@ class _DetailScreenState extends State<DetailScreen> {
       children: [
         Semantics(
           header: true,
+          headingLevel: 1,
           container: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,6 +426,7 @@ class _DetailScreenState extends State<DetailScreen> {
       children: [
         Semantics(
           header: true,
+          headingLevel: 2,
           container: true,
           child: Text('앨범 설명', style: textTheme.titleLarge),
         ),

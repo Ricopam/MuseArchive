@@ -75,7 +75,11 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                 key: const ValueKey('app-title'),
                 opacity: title == null ? 0 : 1,
                 duration: const Duration(milliseconds: 200),
-                child: Semantics(header: true, child: Text(title ?? '')),
+                child: Semantics(
+                  header: true,
+                  headingLevel: 1,
+                  child: Text(title ?? ''),
+                ),
               ),
       ),
       backgroundColor: theme.scaffoldBackgroundColor,

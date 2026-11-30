@@ -73,7 +73,7 @@ void main() {
     }
 
     for (final (editions, expected) in [
-      (const [Edition.limited], limitedEditionGold),
+      (const [Edition.limited], AppTokens.light.editionGold),
       (const <Edition>[], null),
     ]) {
       await tester.pumpWidget(
@@ -92,8 +92,19 @@ void main() {
   test('한정판 테두리는 경고색(황토)이 아닌 금색이다', () {
     for (final tokens in [AppTokens.light, AppTokens.dark]) {
       final color = editionColor(Edition.limited, tokens);
-      expect(color, limitedEditionGold);
+      expect(color, tokens.editionGold);
       expect(color, isNot(tokens.warning));
+    }
+  });
+
+  test('한정판 금색은 두 테마 카드색 위에서 그래픽 대비 3:1 이상이다', () {
+    double contrast(Color a, Color b) {
+      final l = [a.computeLuminance(), b.computeLuminance()]..sort();
+      return (l.last + 0.05) / (l.first + 0.05);
+    }
+
+    for (final t in [AppTokens.light, AppTokens.dark]) {
+      expect(contrast(t.editionGold, t.surface), greaterThanOrEqualTo(3));
     }
   });
 }

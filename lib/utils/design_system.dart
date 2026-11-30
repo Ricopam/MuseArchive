@@ -31,6 +31,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.warningTint,
     required this.info,
     required this.infoTint,
+    required this.editionGold,
     required this.fill,
     required this.overlay,
     required this.barShadow,
@@ -55,6 +56,10 @@ class AppTokens extends ThemeExtension<AppTokens> {
   final Color warningTint;
   final Color info;
   final Color infoTint;
+
+  /// 한정판 테두리 금색. 경고색(황토)과 분리한 장식 전용 색이며,
+  /// 라이트는 흰 바탕 대비 3:1 이상, 다크는 눈에 띄는 밝은 금색을 쓴다.
+  final Color editionGold;
 
   /// 검색창·세그먼트 바탕(시스템 채움색)
   final Color fill;
@@ -81,6 +86,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     warningTint: Color(0xFFFBF4E3),
     info: Color(0xFF0A63D1),
     infoTint: Color(0xFFE8F0FB),
+    editionGold: Color(0xFFC08A00),
     fill: Color(0x1F767680),
     overlay: Color(0x661C1C1E),
     barShadow: Color(0x24000000),
@@ -107,6 +113,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     warningTint: Color(0xFF332A0B),
     info: Color(0xFF5EA8FF),
     infoTint: Color(0xFF13243A),
+    editionGold: Color(0xFFF2B600),
     fill: Color(0x3D767680),
     overlay: Color(0x99000000),
     barShadow: Color(0x66000000),
@@ -133,6 +140,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     warningTint: warningTint,
     info: info,
     infoTint: infoTint,
+    editionGold: editionGold,
     fill: fill,
     overlay: overlay,
     barShadow: barShadow,

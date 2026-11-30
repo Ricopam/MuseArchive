@@ -79,6 +79,7 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
   late final TextEditingController _query = TextEditingController(
     text: widget.initialQuery,
   );
+  final _queryFocus = FocusNode(debugLabel: '이름 검색칸');
   late final AlbumNameSearchViewModel _search = AlbumNameSearchViewModel(
     searchers: {
       AlbumSearchSource.discogs: widget.form.findOnDiscogs,
@@ -94,6 +95,13 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
     isTokenError: AlbumFormViewModel.isSearchTokenError,
   );
 
+  /// 출처 묶음 제목. 다시 시도를 누르면 사라질 버튼 대신 여기에 포커스를 둬
+  /// 화면 읽기가 검색칸 같은 엉뚱한 곳으로 튀지 않게 한다(키보드 Tab 이동에서는 건너뛴다).
+  final Map<AlbumSearchSource, FocusNode> _headerFocus = {
+    for (final source in AlbumSearchSource.values)
+      source: FocusNode(debugLabel: '${source.label} 결과', skipTraversal: true),
+  };
+
   @override
   void initState() {
     super.initState();
@@ -104,7 +112,11 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
   @override
   void dispose() {
     _query.dispose();
+    _queryFocus.dispose();
     _search.dispose();
+    for (final node in _headerFocus.values) {
+      node.dispose();
+    }
     super.dispose();
   }
 
@@ -151,6 +163,7 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
             child: CupertinoSearchTextField(
               key: const ValueKey('name-search-field'),
               controller: _query,
+              focusNode: _queryFocus,
               placeholder: '앨범 제목·아티스트',
               onSubmitted: _submit,
               style: theme.textTheme.bodyLarge,
@@ -198,12 +211,18 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
 
     return [
       Padding(
+        key: ValueKey('search-header-${source.name}'),
         padding: const EdgeInsets.only(top: 12, bottom: 4),
-        child: Semantics(
-          header: true,
-          child: Text(
-            count == null ? source.label : '${source.label} · $count건',
-            style: theme.textTheme.bodySmall,
+        child: Focus(
+          focusNode: _headerFocus[source],
+          child: Semantics(
+            header: true,
+            // 결과가 오면 '· N건'이 붙는 것을 화면 읽기가 알린다(실패·0건은 아래 안내가 알린다)
+            liveRegion: (count ?? 0) > 0,
+            child: Text(
+              count == null ? source.label : '${source.label} · $count건',
+              style: theme.textTheme.bodySmall,
+            ),
           ),
         ),
       ),
@@ -222,7 +241,11 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
             text: '${source.label}를 불러오지 못했어요',
             detail: state.message,
             actionLabel: '다시 시도',
-            onAction: () => _search.retry(source),
+            onAction: () {
+              // 입력 중이면 키보드를 내리지 않게 검색칸 포커스는 그대로 둔다
+              if (!_queryFocus.hasFocus) _headerFocus[source]!.requestFocus();
+              _search.retry(source);
+            },
           ),
         ],
         SourceStatus.needsToken => [

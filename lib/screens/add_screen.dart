@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:provider/provider.dart';
 import 'package:reorderables/reorderables.dart';
 import '../models/album.dart';
@@ -24,6 +25,16 @@ part 'add/add_link_dialogs.dart';
 part 'add/add_form_widgets.dart';
 
 typedef BarcodeScanCallback = Future<String?> Function();
+
+/// 찾은 정보로 채운 직후의 되돌리기 기준: 채우기 전·후 앨범, 바뀐 항목 문구,
+/// 채우기 전에 이미 저장된 기록이 있었는지, 채우기 전에 사용자가 손댄 필수 칸
+typedef _FillUndo = ({
+  Album before,
+  Album after,
+  String summary,
+  bool wasSaved,
+  Set<TextEditingController> touchedBefore,
+});
 
 class AddScreen extends StatefulWidget {
   final Album? albumToEdit;
@@ -54,8 +65,18 @@ class _AddScreenState extends State<AddScreen> {
 
   String? _albumId;
 
-  /// 바코드·이름으로 찾은 정보로 채운 직후의 되돌리기(채우기 전·후 앨범과 바뀐 항목 문구)
-  ({Album before, Album after, String summary})? _lastFill;
+  /// 바코드·이름으로 찾은 정보로 채운 직후의 되돌리기
+  _FillUndo? _lastFill;
+
+  /// 사용자가 손대거나 찾은 정보로 채운 필수 칸. 비었다는 알림은 이 칸에만 보인다
+  /// (되돌리기처럼 코드가 값을 바꿨다고 처음 연 빈 칸에 오류를 띄우지 않게).
+  final Set<TextEditingController> _touchedRequired = {};
+
+  /// 되돌린 뒤 TalkBack·키보드 포커스를 둘 곳(사라지는 되돌리기 버튼 대신)
+  final _findByNameFocus = FocusNode(debugLabel: '이름으로 검색');
+
+  /// 진행 중인 자동 저장(끝나야 새로 만든 기록의 ID를 안다)
+  Future<bool>? _inFlightSave;
 
   // 자동 저장 상태 인디케이터용
   bool _isSaving = false;
@@ -85,14 +106,25 @@ class _AddScreenState extends State<AddScreen> {
     _viewModel.removeListener(_updateControllers);
     _controllers.removeListener(_onFieldChanged);
     _controllers.dispose();
+    _findByNameFocus.dispose();
     super.dispose();
   }
   // endregion
 
   // region 로직 및 이벤트 핸들러
   /// 채운 뒤 되돌리기 알림을 보이거나(값) 거둔다(null)
-  void _showFillUndo(({Album before, Album after, String summary})? fill) {
+  void _showFillUndo(_FillUndo? fill) {
     if (mounted) setState(() => _lastFill = fill);
+  }
+
+  /// 채우기로 생긴 기록을 버린 뒤: 처음 연 새 앨범처럼 저장 기록을 지운다.
+  /// 기다리는 동안 새로 입력해 저장이 예약됐으면 대기 표시는 남긴다.
+  void _forgetSavedRecord() {
+    if (!mounted) return;
+    setState(() {
+      _albumId = null;
+      if (!(_debounce?.isActive ?? false)) _hasPendingChanges = false;
+    });
   }
 
   void _updateControllers() {
@@ -141,6 +173,17 @@ class _AddScreenState extends State<AddScreen> {
       return false;
     }
 
+    final saving = _persist();
+    _inFlightSave = saving;
+    try {
+      return await saving;
+    } finally {
+      if (identical(_inFlightSave, saving)) _inFlightSave = null;
+    }
+  }
+
+  /// 양식 값을 저장하고, 새 앨범이면 만든 기록의 ID를 기억한다
+  Future<bool> _persist() async {
     _controllers.commitChanges(_viewModel);
 
     if (mounted) {
@@ -287,6 +330,8 @@ class _AddScreenState extends State<AddScreen> {
           padding: const EdgeInsets.all(16),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
+              // 알림이 생기고 사라져도 아래 칸의 위치(순번)가 그대로여야
+              // 화면 읽기 포커스가 머물던 버튼이 새로 만들어지며 튀지 않는다
               if (_lastFill case final fill?)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
@@ -294,7 +339,9 @@ class _AddScreenState extends State<AddScreen> {
                     message: fill.summary,
                     onUndo: _undoFill,
                   ),
-                ),
+                )
+              else
+                const SizedBox.shrink(),
               _buildSection('앨범 찾기', [
                 // 시안처럼 두 입구를 가로로 꽉 채운다
                 OutlinedButton.icon(
@@ -315,6 +362,7 @@ class _AddScreenState extends State<AddScreen> {
                     minimumSize: const Size.fromHeight(AppSpacing.minTouch),
                   ),
                   key: const ValueKey('find-by-name'),
+                  focusNode: _findByNameFocus,
                   onPressed: _findByName,
                   icon: const Icon(CupertinoIcons.search),
                   label: const Text('이름으로 검색'),
@@ -501,13 +549,19 @@ class _AddScreenState extends State<AddScreen> {
         controller: controller,
         decoration: InputDecoration(labelText: label, suffixIcon: suffixIcon),
         maxLines: maxLines,
+        onChanged: requiredMessage == null
+            ? null
+            : (_) => _touchedRequired.add(controller),
         // 유효성 검사는 시각적 힌트만 제공하며 엄격하게 차단하지 않음 (느슨한 저장 허용)
         // 단, 제목은 의미 있는 레코드를 위해 필수
         validator: requiredMessage == null
             ? null
-            : (value) => value == null || value.trim().isEmpty
-                  ? requiredMessage
-                  : null,
+            : (value) {
+                final isEmpty = value == null || value.trim().isEmpty;
+                return isEmpty && _touchedRequired.contains(controller)
+                    ? requiredMessage
+                    : null;
+              },
       ),
     );
   }

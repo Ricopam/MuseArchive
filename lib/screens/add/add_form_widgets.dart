@@ -12,39 +12,45 @@ class _ImagePicker extends StatelessWidget {
     final album = viewModel.currentAlbum!;
     final theme = Theme.of(context);
     final heroTag = 'add-album-cover-${album.id}';
+    final hasCover =
+        album.imagePath != null && fileExistsSync(album.imagePath!);
 
     return Center(
       child: Hero(
         tag: heroTag,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 150,
-            height: 150,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
-              border: Border.all(color: theme.dividerColor, width: 2),
-              image: album.imagePath != null && fileExistsSync(album.imagePath!)
-                  ? DecorationImage(
-                      image: ResizeImage(
-                        FileImage(File(album.imagePath!)),
-                        width: 450,
+        // 아이콘만 있는 칸이라 화면 읽기에 할 일을 이름으로 알린다
+        child: Semantics(
+          button: true,
+          label: hasCover ? '표지 사진 바꾸기' : '표지 사진 넣기',
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+                border: Border.all(color: theme.dividerColor, width: 2),
+                image: hasCover
+                    ? DecorationImage(
+                        image: ResizeImage(
+                          FileImage(File(album.imagePath!)),
+                          width: 450,
+                        ),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
+              ),
+              child: !hasCover
+                  ? Center(
+                      child: Icon(
+                        CupertinoIcons.camera,
+                        size: 40,
+                        color: theme.colorScheme.primary,
                       ),
-                      fit: BoxFit.cover,
                     )
                   : null,
             ),
-            child:
-                (album.imagePath == null || !fileExistsSync(album.imagePath!))
-                ? Center(
-                    child: Icon(
-                      CupertinoIcons.camera,
-                      size: 40,
-                      color: theme.colorScheme.primary,
-                    ),
-                  )
-                : null,
           ),
         ),
       ),

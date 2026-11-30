@@ -68,6 +68,10 @@ extension _AddScreenSearchDialogs on _AddScreenState {
     // 아직 뷰모델에 반영되지 않은 입력(자동 저장 대기 중)을 먼저 반영해 되돌릴 기준으로 삼는다
     _controllers.commitChanges(_viewModel);
     final before = _viewModel.currentAlbum;
+    // 채우기 전 입력이 저장되는 중이면 끝까지 기다려야 '이미 있던 기록'인지 안다
+    await _inFlightSave;
+    final wasSaved = _albumId != null;
+    final touchedBefore = Set.of(_touchedRequired);
     await load();
     if (!mounted) return;
     final errorMessage = _viewModel.errorMessage;
@@ -84,26 +88,64 @@ extension _AddScreenSearchDialogs on _AddScreenState {
     final after = _viewModel.currentAlbum;
     if (before != null && after != null && !identical(before, after)) {
       HapticService.success();
+      // 찾은 정보로 채운 필수 칸은 손댄 칸처럼 다뤄, 비어 오면 바로 알린다
+      _touchedRequired.addAll([_controllers.title, _controllers.artist]);
       _showFillUndo((
         before: before,
         after: after,
         summary: albumFillSummary(before, after),
+        wasSaved: wasSaved,
+        touchedBefore: touchedBefore,
       ));
     }
     _onFieldChanged();
   }
 
+  static const _undoneMessage = '채우기 전으로 되돌렸어요';
+
   /// 채우기 전 입력으로 되돌린다. 채운 뒤 직접 고친 칸은 남기고, 자동 저장도 되돌린 값으로 다시 맞춘다.
-  void _undoFill() {
+  /// 채우기 때문에 처음 저장된 기록은, 되돌린 양식이 필수 칸을 못 채우면 버린다(되돌렸는데 보관함에 남지 않게).
+  Future<void> _undoFill() async {
     final fill = _lastFill;
     if (fill == null) return;
     HapticService.lightTap();
+    // 사라질 되돌리기 버튼 대신 '이름으로 검색'에 포커스를 둔다(화면 읽기가 맨 위로 튀지 않게)
+    _findByNameFocus.requestFocus();
+    _touchedRequired
+      ..clear()
+      ..addAll(fill.touchedBefore);
     _controllers.commitChanges(_viewModel);
     final current = _viewModel.currentAlbum ?? fill.after;
-    _viewModel.updateCurrentAlbum(
-      revertFill(before: fill.before, after: fill.after, current: current),
+    final reverted = revertFill(
+      before: fill.before,
+      after: fill.after,
+      current: current,
     );
+    _viewModel.updateCurrentAlbum(reverted);
     _showFillUndo(null);
-    _onFieldChanged();
+    // 알림 줄이 사라지므로 되돌린 결과를 화면 읽기로 따로 알린다
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      _undoneMessage,
+      TextDirection.ltr,
+    );
+
+    final canSaveReverted =
+        reverted.title.trim().isNotEmpty && reverted.artists.isNotEmpty;
+    if (fill.wasSaved || canSaveReverted) {
+      _onFieldChanged();
+      return;
+    }
+    // 채운 값이 저장되는 중이면 끝나야 만든 기록의 ID를 안다
+    await _inFlightSave;
+    final createdId = _albumId;
+    if (createdId == null) return;
+    // ponytail: 저장된 표지 대신 양식의 표지로 판단한다. 어긋나면 안 쓰는 파일이 남을 뿐
+    // 쓰는 파일을 지우지는 않는다. 남는 파일이 문제되면 저장소의 imagePath로 판단한다.
+    final discarded = await _viewModel.discardSavedAlbum(
+      createdId,
+      keepCover: current.imagePath == reverted.imagePath,
+    );
+    if (discarded) _forgetSavedRecord();
   }
 }

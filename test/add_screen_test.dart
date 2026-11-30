@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
@@ -711,6 +712,175 @@ void main() {
       await tester.pumpAndSettle();
       expect(repository.lastUpdatedAlbum?.title, 'Before Title');
       expect(repository.lastUpdatedAlbum?.tracks, isEmpty);
+    });
+
+    testWidgets('새 앨범에서 채운 뒤 되돌리면 채우기로 저장된 기록을 버리고 빈 칸 오류도 띄우지 않는다', (
+      tester,
+    ) async {
+      final repository = _FakeAlbumRepository();
+      final viewModel = _FakeAlbumFormViewModel(
+        repository: repository,
+        musicBrainzSearchResults: const <Map<String, dynamic>>[
+          <String, dynamic>{'id': 'mb-1', 'title': 'Found', 'artist': 'X'},
+        ],
+      );
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          viewModel: viewModel,
+          child: const AddScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openNameSearch(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('name-search-field')),
+        'Found',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('search-result-musicBrainz-mb-1'));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+
+      // 채운 값은 자동 저장으로 새 기록이 된다
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(repository.addCalls, 1);
+      final createdId = repository.lastAddedAlbum!.id;
+
+      final announcements = <String>[];
+      tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<dynamic>(SystemChannels.accessibility, (
+            message,
+          ) async {
+            final data = (message as Map)['data'] as Map;
+            if (message['type'] == 'announce') {
+              announcements.add(data['message'] as String);
+            }
+          });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler<dynamic>(
+              SystemChannels.accessibility,
+              null,
+            ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('fill-undo')));
+      await tester.pumpAndSettle();
+      expect(announcements, ['채우기 전으로 되돌렸어요']);
+
+      // 되돌린 빈 양식은 저장할 수 없으니 채우기로 생긴 기록을 버린다
+      expect(repository.deleted.map((d) => d.id), [createdId]);
+      // 표지는 바뀌지 않았으니 양식이 쓰는 파일을 남긴다
+      expect(repository.deleted.single.preserveFiles, isTrue);
+      expect(viewModel.currentAlbum?.title, isEmpty);
+      // 처음 연 빈 칸처럼 오류를 띄우지 않는다
+      expect(find.text('앨범 제목을 적어 주세요'), findsNothing);
+      expect(find.text('아티스트를 적어 주세요'), findsNothing);
+      // 사라진 되돌리기 대신 '이름으로 검색'에 포커스를 둔다
+      expect(FocusManager.instance.primaryFocus?.debugLabel, '이름으로 검색');
+
+      // 나중에 다시 저장되거나 지운 기록을 고쳐 쓰지 않는다
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(repository.addCalls, 1);
+      expect(repository.updateCalls, 0);
+    });
+
+    testWidgets('이미 있던 앨범은 되돌려도 기록을 버리지 않는다', (tester) async {
+      final repository = _FakeAlbumRepository();
+      final existingAlbum = Album(
+        id: 'album-keep',
+        title: 'Before',
+        artists: const <String>['A'],
+      );
+      final viewModel = _FakeAlbumFormViewModel(
+        repository: repository,
+        musicBrainzSearchResults: const <Map<String, dynamic>>[
+          <String, dynamic>{'id': 'mb-1', 'title': 'After', 'artist': 'X'},
+        ],
+      );
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          viewModel: viewModel,
+          child: AddScreen(albumToEdit: existingAlbum),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openNameSearch(tester, scope: AlbumSearchSource.musicBrainz);
+      await tester.tap(
+        find.byKey(const ValueKey('search-result-musicBrainz-mb-1')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('fill-undo')));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, isEmpty);
+      expect(viewModel.currentAlbum?.title, 'Before');
+    });
+
+    testWidgets('표지 사진 칸은 화면 읽기에 할 일을 이름으로 알린다', (tester) async {
+      final repository = _FakeAlbumRepository();
+      await tester.pumpWidget(
+        _buildAddScreenApp(repository: repository, child: const AddScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('표지 사진 넣기')),
+        isSemantics(label: '표지 사진 넣기', isButton: true, hasTapAction: true),
+      );
+    });
+
+    testWidgets('이름으로 찾기: 다시 시도를 누르면 사라질 버튼 대신 출처 제목에 포커스를 둔다', (tester) async {
+      final repository = _FakeAlbumRepository();
+      final viewModel = _FakeAlbumFormViewModel(
+        repository: repository,
+        musicBrainzSearchError: 'MusicBrainz 응답이 지연되고 있습니다.',
+        vocadbSearchResults: const <Map<String, dynamic>>[
+          <String, dynamic>{'id': 1, 'title': 'V', 'artist': 'Y'},
+        ],
+      );
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          viewModel: viewModel,
+          child: AddScreen(
+            albumToEdit: Album(
+              id: 'album-retry',
+              title: 'Q',
+              artists: const <String>['Y'],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _openNameSearch(tester);
+
+      // 결과가 온 출처 제목은 바뀌면 읽히는 영역(결과 도착을 알린다)
+      expect(
+        tester.getSemantics(find.text('VocaDB · 1건')),
+        isSemantics(isHeader: true, isLiveRegion: true),
+      );
+
+      final retry = find.descendant(
+        of: find.byKey(const ValueKey('search-failed-musicBrainz')),
+        matching: find.text('다시 시도'),
+      );
+      await tester.ensureVisible(retry);
+      await tester.pumpAndSettle();
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+
+      expect(viewModel.musicBrainzSearchCalls, 2);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'MusicBrainz 결과');
     });
 
     testWidgets('이름으로 찾기: 전체에서는 앞 두 건만 보이고 더 보기로 그 출처만 본다', (tester) async {
@@ -2290,8 +2460,12 @@ class _FakeAlbumRepository implements IAlbumRepository {
     lastUpdatedAlbum = album;
   }
 
+  final deleted = <({String id, bool preserveFiles})>[];
+
   @override
-  Future<void> delete(String albumId, {bool preserveFiles = false}) async {}
+  Future<void> delete(String albumId, {bool preserveFiles = false}) async {
+    deleted.add((id: albumId, preserveFiles: preserveFiles));
+  }
 
   @override
   Future<void> reorder(int oldIndex, int newIndex) async {}

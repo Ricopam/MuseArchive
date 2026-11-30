@@ -118,6 +118,22 @@ class AlbumFormViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// 찾은 정보로 채우면서 처음 저장된 기록을 버린다(되돌린 양식이 필수 칸을 못 채워 다시 저장할 수 없을 때).
+  /// [keepCover]면 양식이 아직 쓰는 표지 파일을 남긴다. 버렸으면 true.
+  Future<bool> discardSavedAlbum(
+    String albumId, {
+    required bool keepCover,
+  }) async {
+    try {
+      await _repository.delete(albumId, preserveFiles: keepCover);
+      return true;
+    } catch (e) {
+      _errorMessage = '채우기 전으로 되돌리지 못했습니다: $e';
+      notifyListeners();
+      return false;
+    }
+  }
   //endregion
 
   // endregion

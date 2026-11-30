@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +12,7 @@ import '../viewmodels/home_viewmodel.dart';
 import '../widgets/album/album_editions_section.dart';
 import '../widgets/album/album_tracklist.dart';
 import '../services/i_album_repository.dart';
+import '../utils/design_system.dart';
 import '../utils/file_utils.dart';
 import '../services/haptic_service.dart';
 import '../widgets/common_widgets.dart';
@@ -220,11 +222,14 @@ class _DetailScreenState extends State<DetailScreen> {
                         fit: BoxFit.cover,
                         cacheWidth: 1080,
                       )
-                    : Center(
-                        child: Icon(
-                          Icons.album,
-                          size: 100,
-                          color: const Color(0xFFD4AF37), // 메탈릭 골드
+                    : ColoredBox(
+                        color: context.tokens.line,
+                        child: Center(
+                          child: Icon(
+                            CupertinoIcons.music_albums,
+                            size: 100,
+                            color: context.tokens.text2,
+                          ),
                         ),
                       ),
               ),

@@ -683,7 +683,10 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: seedCard, matching: find.byIcon(Icons.album)),
+      find.descendant(
+        of: seedCard,
+        matching: find.byIcon(CupertinoIcons.music_albums),
+      ),
       findsNothing,
     );
 

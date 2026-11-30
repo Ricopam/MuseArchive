@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -132,14 +133,16 @@ class AlbumCard extends StatelessWidget {
               fit: BoxFit.cover,
               cacheWidth: 600,
             )
-          : Container(
-              color: const Color(0xFF1E1E2C),
-              child: const Center(
-                child: Icon(
-                  Icons.album,
-                  size: 50,
-                  color: Color(0xFFD4AF37),
-                ), // 메탈릭 골드
+          : Builder(
+              builder: (context) => ColoredBox(
+                color: context.tokens.line,
+                child: Center(
+                  child: Icon(
+                    CupertinoIcons.music_albums,
+                    size: 50,
+                    color: context.tokens.text2,
+                  ),
+                ),
               ),
             ),
     );

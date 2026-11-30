@@ -8,6 +8,7 @@ import '../models/album.dart';
 import '../models/artist.dart';
 import '../services/haptic_service.dart';
 import '../services/i_album_repository.dart';
+import '../utils/design_system.dart';
 import '../utils/file_utils.dart';
 
 // region 텍스트 입력 위젯
@@ -262,24 +263,16 @@ class AlbumFormatBadges extends StatelessWidget {
     this.isCompact = false,
   });
 
-  static const _colors = {
-    'LP': Color(0xFFD4AF37), // 메탈릭 골드
-    'CD': Color(0xFF546E7A), // 실버 톤은 흰 글자 대비 확보를 위해 한 단계 어둡게
-    'DVD': Color(0xFF8E24AA), // 퍼플
-    'Blu-ray': Color(0xFF2962FF), // 비비드 블루
-  };
-  static const _unknownColor = Color(0xFF616161);
-
   @override
   Widget build(BuildContext context) {
     // 매체 판정은 도메인 규칙(Medium)을 공유한다
     final badges = <Widget>[
       for (final medium in Medium.allOf(formats))
-        _Badge(medium.label, _colors[medium.label]!, isCompact),
+        _Badge(medium.label, isCompact),
       // 알려진 포맷과 매칭되지 않은 값도 원문 그대로 배지로 노출한다
       for (final f in formats)
         if (Medium.of(f) == null && f.trim().isNotEmpty)
-          _Badge(f.trim(), _unknownColor, isCompact),
+          _Badge(f.trim(), isCompact),
     ];
 
     if (badges.isEmpty) return const SizedBox.shrink();
@@ -292,12 +285,13 @@ class AlbumFormatBadges extends StatelessWidget {
   }
 }
 
+/// 커버 위 포맷 배지: 묶음 요약 배지와 같은 중립 캡슐(검정 60%·흰 글자).
+/// 매체별 색을 두지 않는다 — 금색은 한정판 테두리 의미로만 쓰고, 매체는 글자로 구분한다.
 class _Badge extends StatelessWidget {
   final String label;
-  final Color color;
   final bool isCompact;
 
-  const _Badge(this.label, this.color, this.isCompact);
+  const _Badge(this.label, this.isCompact);
 
   @override
   Widget build(BuildContext context) {
@@ -308,14 +302,8 @@ class _Badge extends StatelessWidget {
         vertical: isCompact ? 1 : 2,
       ),
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(4),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: isCompact ? 2 : 3,
-          ),
-        ],
+        color: Colors.black.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       // 미지 포맷 원문이 길어도 카드 밖으로 넘치지 않게 너비를 제한한다
       child: ConstrainedBox(
@@ -325,10 +313,7 @@ class _Badge extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            // 밝은 배지(골드 LP)에는 어두운 글자로 대비를 확보한다
-            color: color.computeLuminance() > 0.4
-                ? Colors.black87
-                : Colors.white,
+            color: Colors.white,
             fontSize: isCompact ? 8 : 10,
             fontWeight: FontWeight.bold,
           ),

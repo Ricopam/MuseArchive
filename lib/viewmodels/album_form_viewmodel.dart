@@ -521,6 +521,39 @@ class AlbumFormViewModel extends ChangeNotifier {
     return fallbackMessage;
   }
 
+  // region 이름으로 찾기(출처별 동시 검색)
+  // 화면 공용 로딩·오류 상태를 건드리지 않고, 실패는 예외로 돌려준다(출처마다 따로 보이기 위해).
+  Future<List<Map<String, dynamic>>> findOnDiscogs(String query) =>
+      _discogsService.searchAlbumsByTitleArtist(title: query);
+
+  Future<List<Map<String, dynamic>>> findOnVocadb(String query) =>
+      _vocadbService.searchAlbums(query);
+
+  Future<List<Map<String, dynamic>>> findOnMusicBrainz(String query) =>
+      _musicBrainzService.searchAlbums(query);
+
+  Future<bool> hasDiscogsToken() => _discogsService.hasApiToken();
+
+  /// MusicBrainz는 아티스트·제목을 나눠 주면 정확도가 높다(Lucene: artist:"…" AND release:"…").
+  /// 둘 다 비면 null.
+  static String? musicBrainzFieldQuery({String? artist, String? title}) {
+    final parts = [
+      if (artist != null && artist.trim().isNotEmpty)
+        'artist:"${artist.trim()}"',
+      if (title != null && title.trim().isNotEmpty) 'release:"${title.trim()}"',
+    ];
+    return parts.isEmpty ? null : parts.join(' AND ');
+  }
+
+  /// 출처 검색 실패를 사용자 문구로 바꾼다(서비스가 만든 안내가 있으면 그대로 쓴다)
+  static String describeSearchError(Object error) => switch (error) {
+    DiscogsServiceException(:final message) => message,
+    VocadbServiceException(:final message) => message,
+    MusicBrainzServiceException(:final message) => message,
+    _ => '네트워크 상태를 확인한 뒤 다시 시도해 주세요.',
+  };
+  // endregion
+
   void clearError() {
     _errorMessage = null;
     notifyListeners();

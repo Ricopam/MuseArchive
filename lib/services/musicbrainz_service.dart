@@ -183,6 +183,15 @@ class MusicBrainzService {
       }
     }
 
+    // 썸네일이 없는 대신 판을 가를 정보(국가·곡 수·카탈로그 번호)를 함께 넘긴다
+    final labelInfo = item['label-info'];
+    final catalogNumber = labelInfo is List
+        ? labelInfo
+              .whereType<Map<String, dynamic>>()
+              .map((li) => li['catalog-number']?.toString() ?? '')
+              .firstWhere((c) => c.isNotEmpty, orElse: () => '')
+        : '';
+
     return {
       'id': id,
       'title': title,
@@ -190,6 +199,9 @@ class MusicBrainzService {
       'year': year,
       'thumb': null, // 검색 결과에서 이미지 로드 시 연결 풀 점유로 API 타임아웃 발생
       'format': format,
+      'country': item['country']?.toString() ?? '',
+      'trackCount': item['track-count'] is int ? item['track-count'] : null,
+      'catalogNumber': catalogNumber,
     };
   }
   //endregion

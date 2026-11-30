@@ -21,6 +21,7 @@ import 'package:my_album_app/services/musicbrainz_service.dart';
 import 'package:my_album_app/services/spotify_service.dart';
 import 'package:my_album_app/services/vocadb_service.dart';
 import 'package:my_album_app/viewmodels/album_form_viewmodel.dart';
+import 'package:my_album_app/viewmodels/album_name_search_viewmodel.dart';
 
 import 'fakes.dart';
 
@@ -408,7 +409,7 @@ void main() {
 
       final spotifyLinkSearch = find.byTooltip('Spotify에서 링크 검색');
       await tester.scrollUntilVisible(
-        spotifyLinkSearch.first,
+        spotifyLinkSearch,
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -454,7 +455,7 @@ void main() {
 
       final spotifyLinkSearch = find.byTooltip('Spotify에서 링크 검색');
       await tester.scrollUntilVisible(
-        spotifyLinkSearch.first,
+        spotifyLinkSearch,
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -511,7 +512,7 @@ void main() {
 
       final spotifyLinkSearch = find.byTooltip('Spotify에서 링크 검색');
       await tester.scrollUntilVisible(
-        spotifyLinkSearch.first,
+        spotifyLinkSearch,
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -613,7 +614,7 @@ void main() {
     });
 
     testWidgets(
-      'prefills the Discogs search dialog and trims submitted query values',
+      'prefills the name search with trimmed artist and title and searches every source',
       (WidgetTester tester) async {
         final repository = _FakeAlbumRepository();
         final existingAlbum = Album(
@@ -635,27 +636,198 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('Discogs에서 검색'));
-        await tester.pumpAndSettle();
+        await _openNameSearch(tester);
 
-        final discogsFields = tester
-            .widgetList<TextField>(find.byType(TextField))
-            .toList();
-        final prefilledTexts = discogsFields
-            .map((field) => field.controller?.text ?? '')
-            .toList();
-        expect(prefilledTexts, contains('  wowaka  '));
-        expect(prefilledTexts, contains('  Unhappy Refrain  '));
-
-        await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-        await tester.pumpAndSettle();
-
+        // 검색칸 하나에 '아티스트 제목'을 다듬어 채우고, 열자마자 세 출처를 함께 찾는다
+        final field = tester.widget<CupertinoSearchTextField>(
+          find.byKey(const ValueKey('name-search-field')),
+        );
+        expect(field.controller?.text, 'wowaka Unhappy Refrain');
         expect(viewModel.discogsSearchCalls, 1);
-        expect(viewModel.lastDiscogsArtist, 'wowaka');
-        expect(viewModel.lastDiscogsTitle, 'Unhappy Refrain');
-        expect(find.text('검색 결과가 없습니다.'), findsOneWidget);
+        expect(viewModel.vocadbSearchCalls, 1);
+        expect(viewModel.musicBrainzSearchCalls, 1);
+        expect(viewModel.lastDiscogsQuery, 'wowaka Unhappy Refrain');
+        expect(
+          find.byKey(const ValueKey('search-empty-discogs')),
+          findsOneWidget,
+        );
       },
     );
+
+    testWidgets('이름으로 찾기: 고른 정보로 덮어쓰고 바뀐 항목과 되돌리기를 보인다', (tester) async {
+      final repository = _FakeAlbumRepository();
+      final existingAlbum = Album(
+        id: 'album-fill-undo',
+        title: 'Before Title',
+        artists: const <String>['Before Artist'],
+      );
+      final viewModel = _FakeAlbumFormViewModel(
+        repository: repository,
+        musicBrainzSearchResults: const <Map<String, dynamic>>[
+          <String, dynamic>{
+            'id': 'mb-1',
+            'title': 'After Title',
+            'artist': 'X',
+          },
+        ],
+        loadedMusicBrainzAlbumResult: existingAlbum.copyWith(
+          title: 'After Title',
+          tracks: [
+            Track(title: 'one'),
+            Track(title: 'two'),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          viewModel: viewModel,
+          child: AddScreen(albumToEdit: existingAlbum),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openNameSearch(tester, scope: AlbumSearchSource.musicBrainz);
+      await tester.tap(
+        find.byKey(const ValueKey('search-result-musicBrainz-mb-1')),
+      );
+      await tester.pumpAndSettle();
+
+      // 시트가 닫히고 위쪽 알림에 바뀐 항목과 되돌리기가 보인다
+      expect(find.byKey(const ValueKey('name-search-field')), findsNothing);
+      expect(find.text('제목·수록곡 2곡을 바꿨어요'), findsOneWidget);
+      expect(viewModel.currentAlbum?.title, 'After Title');
+
+      await tester.tap(find.byKey(const ValueKey('fill-undo')));
+      await tester.pumpAndSettle();
+      expect(viewModel.currentAlbum?.title, 'Before Title');
+      expect(viewModel.currentAlbum?.tracks, isEmpty);
+      expect(find.byKey(const ValueKey('fill-undo')), findsNothing);
+
+      // 되돌린 값이 자동 저장으로 저장소에도 반영된다
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(repository.lastUpdatedAlbum?.title, 'Before Title');
+      expect(repository.lastUpdatedAlbum?.tracks, isEmpty);
+    });
+
+    testWidgets('이름으로 찾기: 전체에서는 앞 두 건만 보이고 더 보기로 그 출처만 본다', (tester) async {
+      final repository = _FakeAlbumRepository();
+      final viewModel = _FakeAlbumFormViewModel(
+        repository: repository,
+        musicBrainzSearchResults: [
+          for (var i = 0; i < 5; i++)
+            <String, dynamic>{'id': 'mb-$i', 'title': 'MB $i'},
+        ],
+      );
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          viewModel: viewModel,
+          child: AddScreen(
+            albumToEdit: Album(id: 'x', title: 'T', artists: const ['A']),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openNameSearch(tester);
+      expect(find.text('MB 1'), findsOneWidget);
+      expect(find.text('MB 2'), findsNothing);
+      expect(find.text('전체 5'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('search-more-musicBrainz')));
+      await tester.pumpAndSettle();
+      expect(find.text('MB 4'), findsOneWidget);
+      expect(find.text('MusicBrainz 5'), findsOneWidget);
+      // 범위만 바꾸고 다시 찾지 않는다
+      expect(viewModel.musicBrainzSearchCalls, 1);
+    });
+
+    testWidgets('이름으로 찾기: Discogs 토큰이 없으면 토큰을 넣고 같은 검색어로 돌아와 다시 찾는다', (
+      tester,
+    ) async {
+      final repository = _FakeAlbumRepository();
+      final viewModel = _FakeAlbumFormViewModel(repository: repository)
+        ..hasDiscogsTokenValue = false;
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          viewModel: viewModel,
+          child: AddScreen(
+            albumToEdit: Album(id: 'x', title: '狂言', artists: const ['Ado']),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openNameSearch(tester, scope: AlbumSearchSource.discogs);
+      expect(viewModel.discogsSearchCalls, 0);
+      expect(find.byKey(const ValueKey('search-needs-token')), findsOneWidget);
+
+      await tester.tap(find.text('토큰 넣기'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('name-search-field')), findsNothing);
+
+      viewModel.hasDiscogsTokenValue = true;
+      await tester.enterText(
+        find.byKey(const ValueKey('discogs-token-field')),
+        'new-token',
+      );
+      await tester.tap(find.text('저장하고 다시 찾기'));
+      await tester.pumpAndSettle();
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('discogs_api_token'), 'new-token');
+      final field = tester.widget<CupertinoSearchTextField>(
+        find.byKey(const ValueKey('name-search-field')),
+      );
+      expect(field.controller?.text, 'Ado 狂言');
+      expect(viewModel.discogsSearchCalls, 1);
+      // 양식 값 그대로 찾을 때 MusicBrainz에는 아티스트·제목을 나눠 보낸다
+      expect(viewModel.lastMusicBrainzQuery, 'artist:"Ado" AND release:"狂言"');
+    });
+
+    testWidgets('이름으로 찾기: 검색어를 고친 뒤 토큰을 넣고 돌아오면 고친 검색어 그대로 찾는다', (
+      tester,
+    ) async {
+      final repository = _FakeAlbumRepository();
+      final viewModel = _FakeAlbumFormViewModel(repository: repository)
+        ..hasDiscogsTokenValue = false;
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          viewModel: viewModel,
+          child: AddScreen(
+            albumToEdit: Album(id: 'x', title: '狂言', artists: const ['Ado']),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openNameSearch(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('name-search-field')),
+        'Kyougen',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(viewModel.lastMusicBrainzQuery, 'Kyougen');
+
+      await tester.tap(find.text('토큰 넣기'));
+      await tester.pumpAndSettle();
+      viewModel.hasDiscogsTokenValue = true;
+      await tester.enterText(
+        find.byKey(const ValueKey('discogs-token-field')),
+        'new-token',
+      );
+      await tester.tap(find.text('저장하고 다시 찾기'));
+      await tester.pumpAndSettle();
+
+      expect(viewModel.lastMusicBrainzQuery, 'Kyougen');
+      expect(viewModel.lastDiscogsQuery, 'Kyougen');
+    });
 
     testWidgets('loads and autosaves the selected Discogs search result', (
       WidgetTester tester,
@@ -694,10 +866,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Discogs에서 검색'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-      await tester.pumpAndSettle();
+      await _openNameSearch(tester, scope: AlbumSearchSource.discogs);
 
       expect(viewModel.discogsSearchCalls, 1);
       expect(find.text('Loaded Album'), findsWidgets);
@@ -742,14 +911,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Discogs에서 검색'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-      await tester.pumpAndSettle();
+      await _openNameSearch(tester, scope: AlbumSearchSource.discogs);
 
       expect(viewModel.discogsSearchCalls, 1);
       expect(find.text(errorMessage), findsOneWidget);
-      expect(find.text('검색 결과가 없습니다.'), findsNothing);
+      expect(find.byKey(const ValueKey('search-empty-discogs')), findsNothing);
     });
 
     testWidgets('does not autosave when the selected Discogs load fails', (
@@ -786,10 +952,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Discogs에서 검색'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-      await tester.pumpAndSettle();
+      await _openNameSearch(tester, scope: AlbumSearchSource.discogs);
 
       final failedResultTitle = find.text('Failed Load Album').last;
       await tester.ensureVisible(failedResultTitle);
@@ -985,14 +1148,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('VocaDB에서 검색'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-      await tester.pumpAndSettle();
+      await _openNameSearch(tester, scope: AlbumSearchSource.vocadb);
 
       expect(viewModel.vocadbSearchCalls, 1);
       expect(viewModel.lastVocadbQuery, 'wowaka World End Umbrella');
-      expect(find.text('VocaDB 검색 결과가 없습니다.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('search-empty-vocadb')), findsOneWidget);
     });
 
     testWidgets('loads and autosaves the selected VocaDB search result', (
@@ -1032,10 +1192,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('VocaDB에서 검색'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-      await tester.pumpAndSettle();
+      await _openNameSearch(tester, scope: AlbumSearchSource.vocadb);
 
       final vocadbResultTitle = find.text('Miku Symphony 2024').last;
       await tester.ensureVisible(vocadbResultTitle);
@@ -1091,10 +1248,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('VocaDB에서 검색'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-        await tester.pumpAndSettle();
+        await _openNameSearch(tester, scope: AlbumSearchSource.vocadb);
 
         final vocadbResultTitle = find.text('Miku Symphony Partial Image').last;
         await tester.ensureVisible(vocadbResultTitle);
@@ -1138,14 +1292,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('VocaDB에서 검색'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-      await tester.pumpAndSettle();
+      await _openNameSearch(tester, scope: AlbumSearchSource.vocadb);
 
       expect(viewModel.vocadbSearchCalls, 1);
       expect(find.text(errorMessage), findsOneWidget);
-      expect(find.text('VocaDB 검색 결과가 없습니다.'), findsNothing);
+      expect(find.byKey(const ValueKey('search-empty-vocadb')), findsNothing);
     });
 
     testWidgets('does not autosave when selected VocaDB load fails', (
@@ -1182,10 +1333,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('VocaDB에서 검색'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-      await tester.pumpAndSettle();
+      await _openNameSearch(tester, scope: AlbumSearchSource.vocadb);
 
       final vocadbResultTitle = find.text('Miku Symphony Failed Load').last;
       await tester.ensureVisible(vocadbResultTitle);
@@ -1236,10 +1384,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('VocaDB에서 검색'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-        await tester.pumpAndSettle();
+        await _openNameSearch(tester, scope: AlbumSearchSource.vocadb);
 
         final vocadbResultTitle = find
             .text('Miku Symphony Delayed Failed Load')
@@ -1303,10 +1448,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('VocaDB에서 검색'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-        await tester.pumpAndSettle();
+        await _openNameSearch(tester, scope: AlbumSearchSource.vocadb);
 
         final vocadbResultTitle = find.text('Miku Symphony Delayed Load').last;
         await tester.ensureVisible(vocadbResultTitle);
@@ -1357,15 +1499,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('MusicBrainz에서 검색'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-      await tester.pumpAndSettle();
+      await _openNameSearch(tester, scope: AlbumSearchSource.musicBrainz);
 
       expect(viewModel.musicBrainzSearchCalls, 1);
       expect(find.text(errorMessage), findsOneWidget);
-      expect(find.text('MusicBrainz 검색 결과가 없습니다.'), findsNothing);
-      expect(find.text('MusicBrainz 검색 결과'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('search-empty-musicBrainz')),
+        findsNothing,
+      );
       expect(repository.updateCalls, 0);
     });
 
@@ -1402,10 +1543,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('MusicBrainz에서 검색'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-      await tester.pumpAndSettle();
+      await _openNameSearch(tester, scope: AlbumSearchSource.musicBrainz);
 
       final musicBrainzResultTitle = find.text('Metallica Failed Load').last;
       await tester.ensureVisible(musicBrainzResultTitle);
@@ -1455,10 +1593,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('MusicBrainz에서 검색'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-        await tester.pumpAndSettle();
+        await _openNameSearch(tester, scope: AlbumSearchSource.musicBrainz);
 
         final musicBrainzResultTitle = find
             .text('Metallica Delayed Failed Load')
@@ -1468,7 +1603,7 @@ void main() {
         await tester.pump();
         await tester.pumpAndSettle();
 
-        expect(find.text('MusicBrainz 검색 결과'), findsNothing);
+        expect(find.byKey(const ValueKey('name-search-field')), findsNothing);
         expect(viewModel.loadMusicBrainzAlbumByIdCalls, 1);
         expect(viewModel.lastMusicBrainzAlbumId, 'mbid-delayed-failed-load');
 
@@ -1521,10 +1656,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('MusicBrainz에서 검색'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-        await tester.pumpAndSettle();
+        await _openNameSearch(tester, scope: AlbumSearchSource.musicBrainz);
 
         final musicBrainzResultTitle = find.text('Metallica Delayed Load').last;
         await tester.ensureVisible(musicBrainzResultTitle);
@@ -1532,7 +1664,7 @@ void main() {
         await tester.pump();
         await tester.pumpAndSettle();
 
-        expect(find.text('MusicBrainz 검색 결과'), findsNothing);
+        expect(find.byKey(const ValueKey('name-search-field')), findsNothing);
         expect(viewModel.loadMusicBrainzAlbumByIdCalls, 1);
         expect(viewModel.lastMusicBrainzAlbumId, 'mbid-delayed-load');
         expect(repository.updateCalls, 0);
@@ -1584,10 +1716,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('MusicBrainz에서 검색'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-        await tester.pumpAndSettle();
+        await _openNameSearch(tester, scope: AlbumSearchSource.musicBrainz);
 
         expect(
           viewModel.lastMusicBrainzQuery,
@@ -1690,10 +1819,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('Discogs에서 검색'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ElevatedButton, '검색'));
-        await tester.pumpAndSettle();
+        await _openNameSearch(tester, scope: AlbumSearchSource.discogs);
 
         await tester.ensureVisible(find.text('Official Title').last);
         await tester.tap(find.text('Official Title').last);
@@ -1937,6 +2063,19 @@ void main() {
   });
 }
 
+/// 앨범 찾기의 '이름으로 검색'으로 시트를 열고(열리면 세 출처를 바로 찾는다), [scope]가 있으면 그 출처만 본다
+Future<void> _openNameSearch(
+  WidgetTester tester, {
+  AlbumSearchSource? scope,
+}) async {
+  await tester.tap(find.byKey(const ValueKey('find-by-name')));
+  await tester.pumpAndSettle();
+  if (scope != null) {
+    await tester.tap(find.byKey(ValueKey('search-scope-${scope.name}')));
+    await tester.pumpAndSettle();
+  }
+}
+
 Widget _buildAddScreenApp({
   required _FakeAlbumRepository repository,
   AlbumFormViewModel? viewModel,
@@ -2166,6 +2305,8 @@ class _FakeAlbumFormViewModel extends AlbumFormViewModel {
   int discogsSearchCalls = 0;
   String? lastDiscogsArtist;
   String? lastDiscogsTitle;
+  String? lastDiscogsQuery;
+  bool hasDiscogsTokenValue = true;
   int loadAlbumByIdCalls = 0;
   int? lastLoadedReleaseId;
   int updateCoverFromUrlCalls = 0;
@@ -2240,6 +2381,37 @@ class _FakeAlbumFormViewModel extends AlbumFormViewModel {
     }
     return discogsSearchResults;
   }
+
+  // 이름으로 찾기 시트는 화면 공용 오류 상태 대신 예외로 실패를 받는다
+  @override
+  Future<List<Map<String, dynamic>>> findOnDiscogs(String query) async {
+    discogsSearchCalls += 1;
+    lastDiscogsQuery = query;
+    final error = discogsSearchError;
+    if (error != null) throw DiscogsServiceException(error);
+    return discogsSearchResults;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> findOnVocadb(String query) async {
+    vocadbSearchCalls += 1;
+    lastVocadbQuery = query;
+    final error = vocadbSearchError;
+    if (error != null) throw VocadbServiceException(error);
+    return vocadbSearchResults;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> findOnMusicBrainz(String query) async {
+    musicBrainzSearchCalls += 1;
+    lastMusicBrainzQuery = query;
+    final error = musicBrainzSearchError;
+    if (error != null) throw MusicBrainzServiceException(error);
+    return musicBrainzSearchResults;
+  }
+
+  @override
+  Future<bool> hasDiscogsToken() async => hasDiscogsTokenValue;
 
   @override
   Future<void> loadAlbumById(int releaseId) async {

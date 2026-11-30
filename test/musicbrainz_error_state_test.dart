@@ -37,6 +37,34 @@ void main() {
       expect(viewModel.errorMessage, isNull);
     });
 
+    test('검색 결과에 판을 가를 국가·곡 수·카탈로그 번호를 담는다', () async {
+      final viewModel = _buildViewModel(
+        MusicBrainzService.forTesting(
+          get: (Uri uri, {Map<String, String>? headers}) async {
+            // 일본어 제목이 있어 UTF-8 바이트로 응답한다
+            return http.Response.bytes(
+              utf8.encode(
+                '{"releases":[{"id":"r1","title":"狂言","date":"2022-01-26",'
+                '"country":"JP","track-count":14,'
+                '"label-info":[{"catalog-number":"UPCH-20604"}],'
+                '"media":[{"format":"CD"}]}]}',
+              ),
+              200,
+              headers: {'content-type': 'application/json; charset=utf-8'},
+            );
+          },
+        ),
+      );
+      viewModel.initialize(null, false);
+
+      final results = await viewModel.findOnMusicBrainz('Ado 狂言');
+
+      expect(results.single['country'], 'JP');
+      expect(results.single['trackCount'], 14);
+      expect(results.single['catalogNumber'], 'UPCH-20604');
+      expect(results.single['format'], 'CD');
+    });
+
     test('검색 요청 한도 초과를 빈 검색 결과와 구분한다', () async {
       final viewModel = _buildViewModel(
         MusicBrainzService.forTesting(

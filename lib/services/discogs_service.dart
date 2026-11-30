@@ -68,6 +68,16 @@ class DiscogsService {
     return prefs.getString(_tokenKey);
   }
 
+  /// 토큰이 저장돼 있는지(검색 전에 '토큰 넣기' 안내를 보일지 정한다)
+  Future<bool> hasApiToken() async =>
+      (await _tokenProvider())?.trim().isNotEmpty ?? false;
+
+  /// 토큰을 기기에 저장한다(설정 화면과 같은 저장 위치)
+  static Future<void> saveApiToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_tokenKey, token.trim());
+  }
+
   Future<http.Response> _authenticatedGet(
     String endpoint, {
     Map<String, String>? queryParams,
@@ -187,6 +197,8 @@ class DiscogsService {
               'year': result['year']?.toString() ?? '',
               'thumb': result['thumb'] ?? '',
               'format': (result['format'] as List?)?.join(', ') ?? '',
+              'country': result['country']?.toString() ?? '',
+              'catalogNumber': result['catno']?.toString() ?? '',
             },
           )
           .toList();

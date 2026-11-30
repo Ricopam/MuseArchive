@@ -6,13 +6,16 @@ import 'package:provider/provider.dart';
 import 'package:reorderables/reorderables.dart';
 import '../models/album.dart';
 import '../models/track.dart';
+import '../domain/album_fill_summary.dart';
 import '../models/value_objects/release_date.dart';
 import '../viewmodels/album_form_viewmodel.dart';
+import '../viewmodels/album_name_search_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/album/edition_widgets.dart';
 import '../services/haptic_service.dart';
 import '../utils/design_system.dart';
 import '../utils/file_utils.dart';
+import 'add/album_name_search_sheet.dart';
 import 'barcode_scanner_screen.dart';
 import 'settings_screen.dart';
 
@@ -51,6 +54,9 @@ class _AddScreenState extends State<AddScreen> {
 
   String? _albumId;
 
+  /// 바코드·이름으로 찾은 정보로 채운 직후의 되돌리기(채우기 전·후 앨범과 바뀐 항목 문구)
+  ({Album before, Album after, String summary})? _lastFill;
+
   // 자동 저장 상태 인디케이터용
   bool _isSaving = false;
   bool _hasPendingChanges = false;
@@ -84,6 +90,11 @@ class _AddScreenState extends State<AddScreen> {
   // endregion
 
   // region 로직 및 이벤트 핸들러
+  /// 채운 뒤 되돌리기 알림을 보이거나(값) 거둔다(null)
+  void _showFillUndo(({Album before, Album after, String summary})? fill) {
+    if (mounted) setState(() => _lastFill = fill);
+  }
+
   void _updateControllers() {
     if (_viewModel.isLoading) {
       return;
@@ -264,40 +275,6 @@ class _AddScreenState extends State<AddScreen> {
             ),
         ],
       ),
-      actions: [
-        IconButton(
-          icon: const Icon(CupertinoIcons.qrcode_viewfinder),
-          onPressed: () {
-            HapticService.lightTap();
-            _scanBarcode(context, viewModel);
-          },
-          tooltip: '바코드 스캔',
-        ),
-        IconButton(
-          icon: const Icon(CupertinoIcons.search),
-          onPressed: () {
-            HapticService.lightTap();
-            _showSearchDialog(context, viewModel);
-          },
-          tooltip: 'Discogs에서 검색',
-        ),
-        IconButton(
-          icon: const Icon(CupertinoIcons.music_mic),
-          onPressed: () {
-            HapticService.lightTap();
-            _showVocadbSearchDialog(context, viewModel);
-          },
-          tooltip: 'VocaDB에서 검색',
-        ),
-        IconButton(
-          icon: const Icon(CupertinoIcons.music_albums),
-          onPressed: () {
-            HapticService.lightTap();
-            _showMusicBrainzSearchDialog(viewModel);
-          },
-          tooltip: 'MusicBrainz에서 검색',
-        ),
-      ],
     );
   }
 
@@ -310,6 +287,39 @@ class _AddScreenState extends State<AddScreen> {
           padding: const EdgeInsets.all(16),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
+              if (_lastFill case final fill?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _FillUndoBanner(
+                    message: fill.summary,
+                    onUndo: _undoFill,
+                  ),
+                ),
+              _buildSection('앨범 찾기', [
+                // 시안처럼 두 입구를 가로로 꽉 채운다
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(AppSpacing.minTouch),
+                  ),
+                  key: const ValueKey('find-barcode'),
+                  onPressed: () {
+                    HapticService.lightTap();
+                    _scanBarcode(context, viewModel);
+                  },
+                  icon: const Icon(CupertinoIcons.qrcode_viewfinder),
+                  label: const Text('바코드 스캔'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(AppSpacing.minTouch),
+                  ),
+                  key: const ValueKey('find-by-name'),
+                  onPressed: _findByName,
+                  icon: const Icon(CupertinoIcons.search),
+                  label: const Text('이름으로 검색'),
+                ),
+              ]),
               _buildSection('기본 정보', [
                 _ImagePicker(
                   viewModel: viewModel,

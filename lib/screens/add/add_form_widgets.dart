@@ -369,3 +369,65 @@ class _FormControllers {
 }
 
 // endregion
+
+/// 찾은 정보로 채운 뒤 알림: 바뀐 항목 + 되돌리기(시안 add-album-search--done).
+/// 버튼은 오른쪽 가운데에 두고, 글자가 커지거나 폭이 좁으면 아랫줄 오른쪽으로 내린다.
+class _FillUndoBanner extends StatelessWidget {
+  const _FillUndoBanner({required this.message, required this.onUndo});
+
+  final String message;
+  final VoidCallback onUndo;
+
+  /// 이 폭보다 좁으면(글자 확대 포함) 버튼을 아랫줄로 내린다
+  static const double _stackBelowWidth = 300;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final text = Text(
+      message,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: t.brandText,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final button = TextButton(
+      key: const ValueKey('fill-undo'),
+      onPressed: onUndo,
+      child: const Text('되돌리기'),
+    );
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        decoration: BoxDecoration(
+          color: t.brandTint,
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final scaledWidth =
+                constraints.maxWidth /
+                MediaQuery.textScalerOf(context).scale(1);
+            if (scaledWidth < _stackBelowWidth) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(padding: const EdgeInsets.only(top: 6), child: text),
+                  Align(alignment: Alignment.centerRight, child: button),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: text),
+                const SizedBox(width: 8),
+                button,
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

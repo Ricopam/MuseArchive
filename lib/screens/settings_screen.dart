@@ -13,6 +13,7 @@ import '../services/update_service.dart';
 import '../utils/design_system.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/large_title_scaffold.dart';
+import 'settings/discogs_token_help.dart';
 import 'settings/setlist_fm_key_fields.dart';
 
 // region 설정 화면 메인
@@ -338,26 +339,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  void _showDiscogsTokenHelp(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('API 토큰 발급'),
-        content: const Text(
-          '1. discogs.com에 로그인\n'
-          '2. Settings > Developers\n'
-          '3. Generate new token\n'
-          '4. 생성된 토큰 복사',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('확인'),
-          ),
-        ],
-      ),
-    );
-  }
   // endregion
 
   // region 시트
@@ -375,7 +356,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             suffixIcon: IconButton(
               tooltip: '토큰 발급 방법',
               icon: const Icon(CupertinoIcons.question_circle),
-              onPressed: () => _showDiscogsTokenHelp(sheet),
+              onPressed: () => showDiscogsTokenHelp(sheet),
             ),
           ),
         ),

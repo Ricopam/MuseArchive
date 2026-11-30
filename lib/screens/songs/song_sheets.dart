@@ -7,6 +7,7 @@ import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
 import '../../viewmodels/song_decisions_viewmodel.dart';
 import '../../widgets/album/cover_thumb.dart';
+import '../../widgets/common_widgets.dart' show showUndoSnackBar;
 import 'all_songs_screen.dart' show songCountLine;
 
 /// 결정을 저장하고 '되돌리기'가 있는 알림을 띄운다(묶은 직후·나눈 직후 되돌리기, PRD 4.10)
@@ -20,17 +21,12 @@ Future<void> _decideWithUndo(
   final decisions = context.read<SongDecisionsViewModel>();
   final messenger = ScaffoldMessenger.of(context);
   final decision = await decisions.decide(kind, a, b);
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        action: SnackBarAction(
-          label: '되돌리기',
-          onPressed: () => decisions.undo(decision),
-        ),
-      ),
-    );
+  messenger.hideCurrentSnackBar();
+  showUndoSnackBar(
+    messenger,
+    message: message,
+    onUndo: () => decisions.undo(decision),
+  );
 }
 
 // region 같은 곡 제안(시안 song-suggest)

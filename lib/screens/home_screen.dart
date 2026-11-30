@@ -312,11 +312,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     HapticService.success();
     final destination = _destinationWithParticle(toWishlist);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text('$moved장을 $destination 옮겼어요'),
-        action: SnackBarAction(label: '되돌리기', onPressed: _selection.undoMove),
-      ),
+    showUndoSnackBar(
+      messenger,
+      message: '$moved장을 $destination 옮겼어요',
+      onUndo: _selection.undoMove,
     );
   }
 

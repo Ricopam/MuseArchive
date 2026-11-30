@@ -362,9 +362,34 @@ class ConfirmDialog {
 // endregion
 
 // region 앨범 삭제 실행취소
-/// 앨범을 삭제하고 스낵바로 "실행 취소"를 제공한다.
+/// 되돌리기 알림 표시 시간. 읽고 버튼을 찾을 시간을 두되(Gmail 보내기 취소 10초 수준) 화면을 오래 가리지 않는다.
+const Duration undoSnackBarDuration = Duration(seconds: 10);
+
+/// 되돌리기 알림(앱 공통). 보통은 [undoSnackBarDuration] 뒤 닫히고,
+/// 화면 읽기·스위치 접근(accessibleNavigation)을 쓰면 저절로 닫지 않고 닫기 버튼을 둔다.
+/// 버튼 이름은 '되돌리기'로 통일한다. 긴 문구면 버튼은 Flutter 규칙대로 아랫줄로 내려간다.
+/// ponytail: Android '조치를 취할 시간' 설정값은 Flutter가 노출하지 않아 반영하지 못한다(플랫폼 채널로 읽으면 확장 가능).
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
+  ScaffoldMessengerState messenger, {
+  required String message,
+  required VoidCallback onUndo,
+}) {
+  final keepOpen = MediaQuery.accessibleNavigationOf(messenger.context);
+  return messenger.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      behavior: SnackBarBehavior.floating,
+      duration: undoSnackBarDuration,
+      persist: keepOpen,
+      showCloseIcon: keepOpen,
+      action: SnackBarAction(label: '되돌리기', onPressed: onUndo),
+    ),
+  );
+}
+
+/// 앨범을 삭제하고 되돌리기 알림([showUndoSnackBar])을 띄운다.
 /// 삭제 레코드는 즉시 지우되 커버 파일은 스낵바가 닫힐 때까지 보존해,
-/// 실행 취소 시 add()로 완전 복원한다.
+/// 되돌리면 add()로 완전 복원한다.
 /// [messenger]는 호출 화면이 pop되어도 유효한 루트 메신저여야 하므로
 /// 반드시 삭제 전에 `ScaffoldMessenger.of(context)`로 미리 얻는다.
 Future<void> deleteAlbumWithUndo(
@@ -403,49 +428,44 @@ Future<void> deleteAlbumsWithUndo(
     await repository.delete(album.id, preserveFiles: true);
   }
 
-  messenger
-      .showSnackBar(
-        SnackBar(
-          content: Text(message ?? '${albums.length}장을 삭제했어요'),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(label: '실행 취소', onPressed: () {}),
-        ),
-      )
-      .closed
-      .then((reason) async {
-        try {
-          if (reason == SnackBarClosedReason.action) {
-            // 앞 위치부터 복원해야 뒤 앨범의 원래 위치가 어긋나지 않는다
-            final ordered = [...albums]
-              ..sort(
-                (a, b) => originalIndex[a.id]!.compareTo(originalIndex[b.id]!),
-              );
-            for (final album in ordered) {
-              await _restoreDeletedAlbum(
-                repository,
-                album,
-                artists.where((x) => album.artists.contains(x.name)).toList(),
-                originalIndex[album.id]!,
-              );
-            }
-          } else {
-            for (final album in albums) {
-              await _purgePreservedFiles(album);
-            }
-          }
-        } catch (e) {
-          // 복원/정리 실패를 조용히 삼키지 않고 로그와 사용자 안내를 남긴다
-          debugPrint('삭제 후처리 실패 (reason=$reason): $e');
-          if (reason == SnackBarClosedReason.action) {
-            messenger.showSnackBar(
-              const SnackBar(
-                content: Text('앨범 복원에 실패했습니다. 앨범 목록을 확인해주세요.'),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          }
+  showUndoSnackBar(
+    messenger,
+    message: message ?? '${albums.length}장을 삭제했어요',
+    // 복원은 닫힌 이유(action)로 처리한다
+    onUndo: () {},
+  ).closed.then((reason) async {
+    try {
+      if (reason == SnackBarClosedReason.action) {
+        // 앞 위치부터 복원해야 뒤 앨범의 원래 위치가 어긋나지 않는다
+        final ordered = [
+          ...albums,
+        ]..sort((a, b) => originalIndex[a.id]!.compareTo(originalIndex[b.id]!));
+        for (final album in ordered) {
+          await _restoreDeletedAlbum(
+            repository,
+            album,
+            artists.where((x) => album.artists.contains(x.name)).toList(),
+            originalIndex[album.id]!,
+          );
         }
-      });
+      } else {
+        for (final album in albums) {
+          await _purgePreservedFiles(album);
+        }
+      }
+    } catch (e) {
+      // 복원/정리 실패를 조용히 삼키지 않고 로그와 사용자 안내를 남긴다
+      debugPrint('삭제 후처리 실패 (reason=$reason): $e');
+      if (reason == SnackBarClosedReason.action) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('앨범 복원에 실패했습니다. 앨범 목록을 확인해주세요.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  });
 }
 
 Future<void> _restoreDeletedAlbum(

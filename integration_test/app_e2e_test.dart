@@ -184,8 +184,8 @@ void main() {
     expect(albums.any((a) => a.id == seedId), isFalse);
     expect(find.text(seedTitle), findsNothing);
 
-    // 삭제 스낵바의 "실행 취소"로 복원된다
-    await tester.tap(find.text('실행 취소'));
+    // 삭제 스낵바의 "되돌리기"로 복원된다
+    await tester.tap(find.text('되돌리기'));
     await settle(tester);
     expect(find.text(seedTitle), findsWidgets);
     expect((await repository.getAll()).any((a) => a.id == seedId), isTrue);

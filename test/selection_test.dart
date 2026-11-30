@@ -122,7 +122,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.albums, isEmpty);
 
-      await tester.tap(find.text('실행 취소'));
+      await tester.tap(find.text('되돌리기'));
       await tester.pumpAndSettle();
       expect(repo.albums.map((a) => a.id), ['c1', 'c2', 'c3']);
     });

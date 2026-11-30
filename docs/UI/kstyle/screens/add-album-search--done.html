@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=375, initial-scale=1">
+<title>앨범 추가 · 찾은 정보로 채운 뒤</title>
+<link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script><script src="../motion.js" defer></script>
+</head>
+<body class="plain has-cta">
+<header class="appbar"><a class="appbar-btn" href="#" data-back aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a><h1 class="appbar-title">앨범 추가</h1><span></span></header>
+<main class="page">
+  <p class="done">MusicBrainz의 狂言 정보로 채웠어요 <button class="btn small secondary" data-stay="찾기 전 입력으로 되돌렸어요">되돌리기</button></p>
+  <div class="field"><span class="label">앨범 찾기</span>
+    <button class="btn secondary full" data-stay="바코드를 인식했어요">바코드 스캔</button>
+    <a class="btn secondary full" href="add-album-search.html">이름으로 검색</a>
+  </div>
+  <div class="row"><span class="thumb is-l edition-first"><img src="../assets/photos/cover-a9.jpg" alt="Ado 狂言 CD 앨범 커버"></span><div class="row-main"><p class="row-title">狂言</p><p class="row-sub">Ado · CD · 2022 · 초회판</p></div></div>
+  <div class="row"><div class="row-main"><p class="row-title">위시리스트에 추가</p></div><button class="switch" role="switch" aria-checked="false" aria-label="위시리스트에 추가"></button></div>
+  <div class="field"><label class="label" for="t">원제</label><input class="input" id="t" value="狂言"></div>
+  <div class="field"><label class="label" for="a">아티스트</label><input class="input" id="a" value="Ado"></div>
+  <div class="field"><label class="label" for="f">구성 (매체·장수)</label><input class="input" id="f" value="CD 1장"></div>
+  <div class="field"><span class="label">판 종류</span><div class="chips"><button class="chip" aria-pressed="false" data-stay="한정판을 골랐어요">한정판</button><button class="chip is-selected" aria-pressed="true" data-stay="초회판을 뺐어요">초회판</button><button class="chip" aria-pressed="false" data-stay="사인반을 골랐어요">사인반</button><button class="chip" aria-pressed="false" data-stay="기타를 골랐어요">기타</button></div></div>
+  <div class="field"><label class="label" for="d">발매일</label><input class="input" id="d" value="2022"></div>
+  <div class="field"><label class="label" for="g">장르</label><input class="input" id="g" value="J-Pop"></div>
+  <p class="info"><img src="../assets/fluent/clipboard.svg" alt=""><svg class="sym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5h6v3H9zM9 11.5h6M9 15.5h4"/></svg><span>닫아도 입력한 내용은 남아 있어요</span></p>
+</main>
+<div class="cta"><a class="btn primary full" href="add-album--done.html">보관함에 추가하기</a></div>
+
+</body></html>

@@ -482,3 +482,9 @@ button.row { width: 100%; text-align: left; }
 .pick[aria-checked="true"] > span { outline: 3px solid var(--c-brand-line); outline-offset: 0; }
 .pick[aria-checked="true"] > span::after { content: ""; position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: var(--r-pill); background: var(--c-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E") center / 16px no-repeat; }
 .pick small { font-size: var(--fs-caption, 12px); color: var(--c-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 이름으로 찾기 시트: 찾을 곳 범위 막대(기본 전체)와 출처별 묶음 결과 */
+.sheet .search-scope .seg-item { font-size: var(--fs-caption); padding: 0 2px; }   /* 4칸에 'MusicBrainz'가 한 줄로 들어가게 */
+.sheet .row { width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; }
+.search-more { align-self: flex-start; justify-content: flex-start; color: var(--c-brand-text); }
+.search-loading { display: flex; align-items: center; gap: var(--stack-s); min-height: 44px; }
+.search-loading::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: var(--r-pill); border: 2px solid var(--c-line-strong); border-right-color: transparent; animation: spin .8s linear infinite; }

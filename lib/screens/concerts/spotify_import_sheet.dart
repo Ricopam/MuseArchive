@@ -15,7 +15,7 @@ SongSourceOption spotifyOption(SpotifyPlaylistService service) =>
       subtitle: '내가 만든 플레이리스트만 가져와요',
       leading: const Icon(
         CupertinoIcons.music_note_list,
-        color: Color(0xFF1DB954), // Spotify 브랜드 녹색
+        color: AppBrandColors.spotify,
       ),
       load: (context, {required artist, required date}) =>
           showModalBottomSheet<ImportedSongs>(

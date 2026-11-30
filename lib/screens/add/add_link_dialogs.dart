@@ -512,7 +512,7 @@ extension _AddScreenLinkDialogs on _AddScreenState {
             ListTile(
               leading: const Icon(
                 CupertinoIcons.music_note,
-                color: Color(0xFF1DB954),
+                color: AppBrandColors.spotify,
               ),
               title: const Text('Spotify에서 검색'),
               onTap: () async {

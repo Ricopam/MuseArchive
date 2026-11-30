@@ -158,9 +158,9 @@ class _TrackListItemWidgetState extends State<_TrackListItemWidget> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     CupertinoIcons.minus_circle_fill,
-                    color: Colors.redAccent,
+                    color: context.tokens.danger,
                   ),
                   onPressed: () {
                     widget.viewModel.removeTrack(widget.index);
@@ -216,9 +216,9 @@ class _TrackListItemWidgetState extends State<_TrackListItemWidget> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     CupertinoIcons.minus_circle,
-                    color: Colors.redAccent,
+                    color: context.tokens.danger,
                   ),
                   onPressed: () {
                     widget.viewModel.removeTrack(widget.index);

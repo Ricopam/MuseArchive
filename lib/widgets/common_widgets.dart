@@ -64,7 +64,7 @@ class ModernTextField extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.small),
-          borderSide: BorderSide(color: Colors.grey.withAlpha(77)),
+          borderSide: BorderSide(color: context.tokens.line),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.small),
@@ -137,7 +137,7 @@ class LoadingOverlay extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           child: isLoading
               ? Container(
-                  color: Colors.black54,
+                  color: context.tokens.overlay,
                   child: const Center(child: CircularProgressIndicator()),
                 )
               : const SizedBox.shrink(),
@@ -172,7 +172,9 @@ class EmptyState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             message,
-            style: TextStyle(fontSize: 18, color: hintColor),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: hintColor),
             textAlign: TextAlign.center,
           ),
           if (onAction != null && actionLabel != null) ...[
@@ -226,11 +228,7 @@ class SuccessSnackBar {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.green,
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 }
@@ -240,11 +238,7 @@ class InfoSnackBar {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Theme.of(context).colorScheme.primary,
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 }
@@ -253,7 +247,7 @@ class InfoSnackBar {
 // endregion
 
 // region 앨범 포맷 배지
-/// 카드 좌상단 포맷 배지 열. 알려진 포맷은 고유 색, 나머지는 회색으로 표시한다.
+/// 카드 좌상단 포맷 배지 열. 모든 배지는 같은 중립 캡슐이고 매체는 글자로 구분한다.
 class AlbumFormatBadges extends StatelessWidget {
   final List<String> formats;
   final bool isCompact;

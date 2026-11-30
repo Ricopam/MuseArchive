@@ -111,9 +111,11 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
           color: Colors.black54,
           borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
-        child: const Text(
+        child: Text(
           '바코드를 스캔하세요',
-          style: TextStyle(color: Colors.white, fontSize: 16),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyLarge?.copyWith(color: Colors.white),
         ),
       ),
     ),
@@ -155,7 +157,9 @@ class _ScannerError extends StatelessWidget {
                 scannerErrorMessage(code),
                 key: const ValueKey('scanner-error'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 16),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: Colors.white),
               ),
               if (canRetry) ...[
                 const SizedBox(height: 24),

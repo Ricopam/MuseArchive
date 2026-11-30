@@ -257,10 +257,9 @@ class _AddScreenState extends State<AddScreen> {
           if (saveStatus != null)
             Text(
               saveStatus,
-              style: TextStyle(
-                fontSize: 11,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.normal,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: context.tokens.text2,
+                fontWeight: FontWeight.w400,
               ),
             ),
         ],
@@ -339,7 +338,7 @@ class _AddScreenState extends State<AddScreen> {
                   suffixIcon: IconButton(
                     icon: const Icon(
                       CupertinoIcons.search,
-                      color: Color(0xFF1DB954),
+                      color: AppBrandColors.spotify,
                     ),
                     tooltip: 'Spotify에서 링크 검색',
                     onPressed: () async {

@@ -181,13 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(
-                            '최근 검색',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
+                          Text('최근 검색', style: theme.textTheme.bodySmall),
                           for (final term in viewModel.recentSearches)
                             InputChip(
                               label: Text(term),
@@ -588,11 +582,8 @@ class _HomeScreenState extends State<HomeScreen> {
         key: PageStorageKey('home-artists-${view.name}'),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         itemCount: uniqueNames.length,
-        separatorBuilder: (context, index) => Divider(
-          height: 1,
-          indent: 60,
-          color: Colors.grey.withValues(alpha: 0.2),
-        ),
+        separatorBuilder: (context, index) =>
+            const Divider(height: 1, indent: 60),
         itemBuilder: (context, index) {
           final artistName = uniqueNames[index];
           // 앨범 수 계산
@@ -605,19 +596,8 @@ class _HomeScreenState extends State<HomeScreen> {
             index: index,
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(vertical: 4),
-              leading: Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
+              leading: SizedBox.square(
+                dimension: 50,
                 child: ClipOval(
                   child:
                       artist?.imagePath != null &&
@@ -627,35 +607,29 @@ class _HomeScreenState extends State<HomeScreen> {
                           fit: BoxFit.cover,
                           cacheWidth: 150,
                         )
-                      : Container(
-                          color: Colors.grey[300],
-                          child: const Icon(
+                      : ColoredBox(
+                          color: context.tokens.line,
+                          child: Icon(
                             CupertinoIcons.person_fill,
-                            color: Colors.white,
+                            color: context.tokens.text2,
                           ),
                         ),
                 ),
               ),
               title: Text(
                 artistName,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
                 '앨범 $albumCount장',
-                style: TextStyle(
-                  color: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
-                  fontSize: 13,
-                ),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
-              trailing: const Icon(
+              trailing: Icon(
                 CupertinoIcons.chevron_forward,
-                color: Colors.grey,
-                size: 20,
+                color: context.tokens.text2,
+                size: 18,
               ),
               onTap: () {
                 HapticService.lightTap();

@@ -159,6 +159,11 @@ extension AppTokensContext on BuildContext {
       Theme.of(this).extension<AppTokens>() ?? AppTokens.light;
 }
 
+/// 외부 서비스 표시 색(테마와 무관한 브랜드 고정색)
+abstract final class AppBrandColors {
+  static const Color spotify = Color(0xFF1DB954);
+}
+
 /// 모서리 반지름: 바깥 26 → 안쪽 16 → 가장 안쪽 10(동심원), 버튼·검색은 캡슐
 abstract final class AppRadius {
   static const double large = 26;

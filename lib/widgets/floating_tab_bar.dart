@@ -144,8 +144,7 @@ class _TabButton extends StatelessWidget {
                 textScaler: MediaQuery.textScalerOf(
                   context,
                 ).clamp(maxScaleFactor: 1.3),
-                style: TextStyle(
-                  fontSize: 11,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   color: color,
                 ),

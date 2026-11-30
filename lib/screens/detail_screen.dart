@@ -73,11 +73,17 @@ class DetailScreen extends StatefulWidget {
 class _DetailScreenState extends State<DetailScreen> {
   static const double _expandedAppBarHeight = 320.0;
 
+  /// 본문 위 여백(16) + 제목 한 줄 높이(약 28)
+  static const double _headerTitleClearance = 44.0;
+
   late IAlbumRepository _repository;
   late final ScrollController _scrollController;
   late Album _currentAlbum;
   bool _albumWasModified = false;
   bool _isAppBarCollapsed = false;
+
+  /// 본문 제목이 접힌 앱 바 아래로 지나갔는지(앱 바 제목 중복 표시 방지)
+  bool _isHeaderTitleHidden = false;
 
   // region 라이프사이클
   @override
@@ -152,6 +158,7 @@ class _DetailScreenState extends State<DetailScreen> {
       leading: Padding(
         padding: const EdgeInsetsDirectional.only(start: 12),
         child: _buildTopBarIconButton(
+          // 뒤로가기는 Android 사용자 습관을 따라 Material 화살표를 유지한다(HIG 규칙 19 예외)
           icon: Icons.arrow_back,
           tooltip: 'Back',
           onPressed: () => Navigator.pop(context, _albumWasModified),
@@ -161,7 +168,7 @@ class _DetailScreenState extends State<DetailScreen> {
       titleSpacing: 0,
       title: AnimatedOpacity(
         duration: const Duration(milliseconds: 180),
-        opacity: _isAppBarCollapsed ? 1 : 0,
+        opacity: _isHeaderTitleHidden ? 1 : 0,
         child: Padding(
           padding: const EdgeInsetsDirectional.only(end: 8),
           child: Text(
@@ -234,36 +241,15 @@ class _DetailScreenState extends State<DetailScreen> {
                       ),
               ),
             ),
-            // 그래디언트는 순수 시각 효과이므로 히트 테스트에서 제외해 커버 탭이 통하도록 한다
-            IgnorePointer(
+            // 위쪽 버튼 가독용 그래디언트(순수 시각 효과라 히트 테스트에서 제외해 커버 탭이 통하도록 한다)
+            const IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: const [
-                      Color(0xA6000000),
-                      Color(0x33000000),
-                      Color(0x14000000),
-                      Color(0xD9000000),
-                    ],
-                    stops: const [0.0, 0.18, 0.5, 1.0],
-                  ),
-                ),
-              ),
-            ),
-            SafeArea(
-              bottom: false,
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 180),
-                      opacity: _isAppBarCollapsed ? 0 : 1,
-                      child: _buildExpandedTitle(theme),
-                    ),
+                    colors: [Color(0x73000000), Color(0x00000000)],
+                    stops: [0.0, 0.3],
                   ),
                 ),
               ),
@@ -329,6 +315,20 @@ class _DetailScreenState extends State<DetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          _primaryTitle,
+          style: textTheme.titleLarge,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (_secondaryTitle != null)
+          Text(
+            _secondaryTitle!,
+            style: textTheme.bodyMedium?.copyWith(color: context.tokens.text2),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        const SizedBox(height: 4),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: _currentAlbum.artists.asMap().entries.map((entry) {
@@ -345,8 +345,8 @@ class _DetailScreenState extends State<DetailScreen> {
               },
               child: Text(
                 entry.value + (isLast ? '' : ', '),
-                style: textTheme.displaySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
+                style: textTheme.titleMedium?.copyWith(
+                  color: context.tokens.brandText,
                 ),
               ),
             );
@@ -488,6 +488,12 @@ class _DetailScreenState extends State<DetailScreen> {
         kToolbarHeight -
         MediaQuery.paddingOf(context).top;
     final shouldCollapse = _scrollController.offset > collapseThreshold;
+    // 본문 제목까지 바 아래로 지나간 뒤에만 앱 바 제목을 보인다
+    final shouldHideHeaderTitle =
+        _scrollController.offset > collapseThreshold + _headerTitleClearance;
+    if (shouldHideHeaderTitle != _isHeaderTitleHidden) {
+      setState(() => _isHeaderTitleHidden = shouldHideHeaderTitle);
+    }
 
     if (shouldCollapse != _isAppBarCollapsed) {
       setState(() {
@@ -510,61 +516,6 @@ class _DetailScreenState extends State<DetailScreen> {
         backgroundColor: appBarStyle.actionBackgroundColor,
       ),
       icon: Icon(icon),
-    );
-  }
-
-  Widget _buildExpandedTitle(ThemeData theme) {
-    final textTheme = theme.textTheme;
-
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(maxWidth: 420),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0x33111111),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x1FFFFFFF)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _primaryTitle,
-            style: textTheme.titleLarge?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-              shadows: const [
-                Shadow(
-                  color: Color(0xAA000000),
-                  blurRadius: 16,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (_secondaryTitle != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              _secondaryTitle!,
-              style: textTheme.bodyMedium?.copyWith(
-                color: const Color(0xD9FFFFFF),
-                shadows: const [
-                  Shadow(
-                    color: Color(0xAA000000),
-                    blurRadius: 12,
-                    offset: Offset(0, 1),
-                  ),
-                ],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ],
-      ),
     );
   }
 

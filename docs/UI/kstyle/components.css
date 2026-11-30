@@ -490,3 +490,8 @@ button.row { width: 100%; text-align: left; }
 .search-loading::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: var(--r-pill); border: 2px solid var(--c-line-strong); border-right-color: transparent; animation: spin .8s linear infinite; }
 .search-none { min-height: 44px; display: flex; align-items: center; }
 .done.is-error.search-token { background: var(--c-fill); color: var(--c-text-1); }   /* 토큰 없음은 오류가 아니라 준비 안 됨: 중립 색 */
+.sheet .search { margin: 0; }   /* 시트 안 검색칸은 시트 여백을 따른다 */
+.search-clear { flex: none; width: 44px; height: 44px; margin-right: calc(var(--stack-m) * -1 + 4px); display: grid; place-items: center; background: none; border: 0; color: var(--c-text-3); }
+.search-clear svg { width: 18px; height: 18px; }
+.search > span { display: inline-flex; }
+.search-has { font-size: var(--fs-caption); }

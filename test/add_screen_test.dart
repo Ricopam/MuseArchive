@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -312,7 +313,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.qr_code_scanner));
+      await tester.tap(find.byIcon(CupertinoIcons.qrcode_viewfinder));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1100));
       await tester.pumpAndSettle();
@@ -341,7 +342,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.qr_code_scanner));
+      await tester.tap(find.byIcon(CupertinoIcons.qrcode_viewfinder));
       await tester.pumpAndSettle();
 
       expect(viewModel.barcodeSearchCalls, 0);
@@ -376,7 +377,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.qr_code_scanner));
+      await tester.tap(find.byIcon(CupertinoIcons.qrcode_viewfinder));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1100));
       await tester.pumpAndSettle();
@@ -555,7 +556,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.add_a_photo_outlined));
+      await tester.tap(find.byIcon(CupertinoIcons.camera));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Spotify에서 검색'));
       await tester.pumpAndSettle();
@@ -596,7 +597,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.add_a_photo_outlined));
+      await tester.tap(find.byIcon(CupertinoIcons.camera));
       await tester.pumpAndSettle();
       await tester.tap(find.text('사진 보관함에서 선택'));
       await tester.pumpAndSettle();
@@ -836,7 +837,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.add_a_photo_outlined));
+      await tester.tap(find.byIcon(CupertinoIcons.camera));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Discogs에서 검색').last);
       await tester.pumpAndSettle();
@@ -889,7 +890,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byIcon(Icons.add_a_photo_outlined));
+        await tester.tap(find.byIcon(CupertinoIcons.camera));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Discogs에서 검색').last);
         await tester.pumpAndSettle();
@@ -938,7 +939,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.add_a_photo_outlined));
+      await tester.tap(find.byIcon(CupertinoIcons.camera));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Discogs에서 검색').last);
       await tester.pumpAndSettle();
@@ -1763,7 +1764,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byIcon(Icons.add_a_photo_outlined));
+        await tester.tap(find.byIcon(CupertinoIcons.camera));
         await tester.pumpAndSettle();
         await tester.tap(find.text('사진 보관함에서 선택'));
         await tester.pumpAndSettle();
@@ -1845,7 +1846,7 @@ void main() {
         );
         final deleteButton = find.descendant(
           of: find.ancestor(of: firstTrackField, matching: find.byType(Card)),
-          matching: find.byIcon(Icons.remove_circle_outline),
+          matching: find.byIcon(CupertinoIcons.minus_circle),
         );
         await tester.tap(deleteButton);
         await tester.pumpAndSettle();

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -302,7 +303,7 @@ void main() {
 
       // 이미지·링크 동시 병합은 커버 이미지 선택 → 'Spotify에서 검색' 경로다
       // ('Spotify에서 링크 검색' 아이콘은 링크만 채우는 별도 검색이므로 쓰지 않는다)
-      await tester.tap(find.byIcon(Icons.add_a_photo_outlined));
+      await tester.tap(find.byIcon(CupertinoIcons.camera));
       await settle(tester);
       await tester.tap(find.widgetWithText(ListTile, 'Spotify에서 검색'));
       await settle(tester);

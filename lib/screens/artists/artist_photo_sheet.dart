@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -220,7 +221,7 @@ class _ArtistPhotoSheetState extends State<ArtistPhotoSheet> {
                             helperText: '못 찾으면 영어·일본어 이름으로 바꿔 찾아 보세요',
                             suffixIcon: IconButton(
                               tooltip: '찾기',
-                              icon: const Icon(Icons.search),
+                              icon: const Icon(CupertinoIcons.search),
                               onPressed: _applying ? null : _searchAll,
                             ),
                           ),
@@ -383,7 +384,10 @@ class _SourceSection extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: t.danger),
+                  Icon(
+                    CupertinoIcons.exclamationmark_triangle,
+                    color: t.danger,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(error, style: TextStyle(color: t.danger)),
@@ -479,7 +483,7 @@ class _PickTile extends StatelessWidget {
                         cacheWidth: 300,
                         errorBuilder: (_, _, _) => ColoredBox(
                           color: t.fill,
-                          child: Icon(Icons.broken_image, color: t.text2),
+                          child: Icon(CupertinoIcons.photo, color: t.text2),
                         ),
                       ),
                     ),
@@ -491,7 +495,11 @@ class _PickTile extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 11,
                         backgroundColor: t.brand,
-                        child: Icon(Icons.check, size: 16, color: t.onBrand),
+                        child: Icon(
+                          CupertinoIcons.checkmark,
+                          size: 16,
+                          color: t.onBrand,
+                        ),
                       ),
                     ),
                 ],

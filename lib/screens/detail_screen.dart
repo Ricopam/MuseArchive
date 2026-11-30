@@ -184,7 +184,9 @@ class _DetailScreenState extends State<DetailScreen> {
       ),
       actions: [
         _buildTopBarIconButton(
-          icon: _currentAlbum.isWishlist ? Icons.star : Icons.star_border,
+          icon: _currentAlbum.isWishlist
+              ? CupertinoIcons.star_fill
+              : CupertinoIcons.star,
           tooltip: _currentAlbum.isWishlist ? '위시리스트에서 제거' : '위시리스트에 추가',
           onPressed: () {
             HapticService.toggle();
@@ -193,7 +195,7 @@ class _DetailScreenState extends State<DetailScreen> {
           appBarStyle: appBarStyle,
         ),
         _buildTopBarIconButton(
-          icon: Icons.edit_outlined,
+          icon: CupertinoIcons.pencil,
           onPressed: () {
             HapticService.lightTap();
             _editAlbum();
@@ -202,7 +204,7 @@ class _DetailScreenState extends State<DetailScreen> {
           tooltip: '앨범 수정',
         ),
         _buildTopBarIconButton(
-          icon: Icons.delete_outline,
+          icon: CupertinoIcons.trash,
           onPressed: () {
             HapticService.warning();
             _deleteAlbum();
@@ -359,7 +361,7 @@ class _DetailScreenState extends State<DetailScreen> {
               HapticService.lightTap();
               _launchURL();
             },
-            icon: const Icon(Icons.play_circle_fill_outlined),
+            icon: const Icon(CupertinoIcons.play_circle_fill),
             label: const Text("음악 듣기"),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(double.infinity, 44),
@@ -435,7 +437,7 @@ class _DetailScreenState extends State<DetailScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
       ),
       child: child,
     );
@@ -566,7 +568,7 @@ class _DetailScreenState extends State<DetailScreen> {
           content: Text(message),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24.0),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
         ),
       );

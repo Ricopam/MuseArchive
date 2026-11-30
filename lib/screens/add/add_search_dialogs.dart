@@ -167,7 +167,7 @@ extension _AddScreenSearchDialogs on _AddScreenState {
                       _onFieldChanged();
                     }
                   },
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -178,7 +178,7 @@ extension _AddScreenSearchDialogs on _AddScreenState {
                       children: [
                         // Album Art
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(8.0),
+                          borderRadius: BorderRadius.circular(AppRadius.small),
                           child: Container(
                             width: 80,
                             height: 80,
@@ -209,14 +209,14 @@ extension _AddScreenSearchDialogs on _AddScreenState {
                                         },
                                     errorBuilder:
                                         (context, error, stackTrace) => Icon(
-                                          Icons.music_note,
+                                          CupertinoIcons.music_note,
                                           size: 40,
                                           color: theme.colorScheme.onSurface
                                               .withValues(alpha: 0.5),
                                         ),
                                   )
                                 : Icon(
-                                    Icons.music_note,
+                                    CupertinoIcons.music_note,
                                     size: 40,
                                     color: theme.colorScheme.onSurface
                                         .withValues(alpha: 0.5),
@@ -415,7 +415,7 @@ extension _AddScreenSearchDialogs on _AddScreenState {
                       _onFieldChanged();
                     }
                   },
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -426,7 +426,7 @@ extension _AddScreenSearchDialogs on _AddScreenState {
                       children: [
                         // Album Art
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(8.0),
+                          borderRadius: BorderRadius.circular(AppRadius.small),
                           child: Container(
                             width: 80,
                             height: 80,
@@ -458,14 +458,14 @@ extension _AddScreenSearchDialogs on _AddScreenState {
                                     errorBuilder:
                                         (errorContext, error, stackTrace) =>
                                             Icon(
-                                              Icons.music_note,
+                                              CupertinoIcons.music_note,
                                               size: 40,
                                               color: theme.colorScheme.onSurface
                                                   .withValues(alpha: 0.5),
                                             ),
                                   )
                                 : Icon(
-                                    Icons.music_note,
+                                    CupertinoIcons.music_note,
                                     size: 40,
                                     color: theme.colorScheme.onSurface
                                         .withValues(alpha: 0.5),

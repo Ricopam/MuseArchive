@@ -84,7 +84,11 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         // 선택 중에는 다른 작업을 숨겨 실수로 화면을 떠나지 않게 한다
         if (!isSelecting) ...[
           IconButton(
-            icon: Icon(viewModel.isSearching ? Icons.close : Icons.search),
+            icon: Icon(
+              viewModel.isSearching
+                  ? CupertinoIcons.xmark
+                  : CupertinoIcons.search,
+            ),
             onPressed: () {
               HapticService.lightTap();
               viewModel.toggleSearch();
@@ -95,10 +99,10 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             IconButton(
               icon: Icon(
                 viewModel.viewMode == ViewMode.grid2
-                    ? Icons.grid_3x3_rounded
+                    ? CupertinoIcons.square_grid_3x2
                     : viewModel.viewMode == ViewMode.grid3
-                    ? Icons.people_alt_outlined
-                    : Icons.view_list_rounded,
+                    ? CupertinoIcons.person_2
+                    : CupertinoIcons.list_bullet,
               ),
               onPressed: () {
                 HapticService.toggle();
@@ -111,7 +115,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                   : '목록과 미리보기로 보기',
             ),
           IconButton(
-            icon: const Icon(Icons.add_circle_outline),
+            icon: const Icon(CupertinoIcons.plus_circle),
             onPressed: () {
               HapticService.lightTap();
               navigateToAddScreen(context, viewModel.currentView);
@@ -154,18 +158,21 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           const PopupMenuItem(
             value: 'view',
             child: ListTile(
-              leading: Icon(Icons.grid_view_outlined),
+              leading: Icon(CupertinoIcons.square_grid_2x2),
               title: Text('2열 그리드로 보기'),
             ),
           ),
         const PopupMenuItem(
           value: 'sort',
-          child: ListTile(leading: Icon(Icons.sort), title: Text('정렬')),
+          child: ListTile(
+            leading: Icon(CupertinoIcons.arrow_up_arrow_down),
+            title: Text('정렬'),
+          ),
         ),
         PopupMenuItem(
           value: 'reorder',
           child: ListTile(
-            leading: const Icon(Icons.swap_horiz),
+            leading: const Icon(CupertinoIcons.arrow_right_arrow_left),
             title: Text(viewModel.isReorderMode ? '정렬 완료' : '순서 변경'),
           ),
         ),
@@ -173,14 +180,14 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         const PopupMenuItem(
           value: 'all_songs',
           child: ListTile(
-            leading: Icon(Icons.queue_music),
+            leading: Icon(CupertinoIcons.music_note_list),
             title: Text('모든 곡 목록'),
           ),
         ),
         const PopupMenuItem(
           value: 'settings',
           child: ListTile(
-            leading: Icon(Icons.settings_outlined),
+            leading: Icon(CupertinoIcons.gear),
             title: Text('설정'),
           ),
         ),

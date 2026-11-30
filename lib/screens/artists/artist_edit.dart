@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/artist.dart';
@@ -64,7 +65,7 @@ Future<void> showArtistInfoDialog(
                       decoration: const InputDecoration(
                         labelText: '그룹 추가',
                         hintText: '아티스트 이름 또는 별명 검색',
-                        suffixIcon: Icon(Icons.search),
+                        suffixIcon: Icon(CupertinoIcons.search),
                       ),
                       onSubmitted: (value) {
                         if (value.isNotEmpty && !groups.contains(value)) {

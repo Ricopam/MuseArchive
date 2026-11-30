@@ -107,7 +107,9 @@ class AlbumCard extends StatelessWidget {
       child: Card(
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(12)), // 기본 카드 반경
+          borderRadius: const BorderRadius.all(
+            Radius.circular(AppRadius.medium),
+          ),
           side: editionBorder(context, album.editions),
         ),
         child: Stack(
@@ -256,7 +258,11 @@ class _SelectionMark extends StatelessWidget {
           border: Border.all(color: Colors.white, width: 2),
         ),
         child: selected
-            ? const Icon(Icons.check, size: 18, color: Colors.white)
+            ? const Icon(
+                CupertinoIcons.checkmark,
+                size: 18,
+                color: Colors.white,
+              )
             : null,
       ),
     );

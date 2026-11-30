@@ -569,12 +569,12 @@ class _HomeScreenState extends State<HomeScreen> {
       // 검색 중이면 "없음"과 "결과 없음"을 구분해 안내한다
       if (viewModel.searchQuery.isNotEmpty) {
         return EmptyState(
-          icon: Icons.search_off,
+          icon: CupertinoIcons.doc_text_search,
           message: '\'${viewModel.searchQuery}\'에 대한 검색 결과가 없습니다.',
         );
       }
       return EmptyState(
-        icon: Icons.person_off_outlined,
+        icon: CupertinoIcons.person_crop_circle_badge_xmark,
         message: '등록된 아티스트가 없습니다.\n앨범을 추가하면 아티스트가 여기에 표시됩니다.',
         onAction: () => navigateToAddScreen(context, view),
         actionLabel: '앨범 추가하기',
@@ -629,7 +629,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         )
                       : Container(
                           color: Colors.grey[300],
-                          child: const Icon(Icons.person, color: Colors.white),
+                          child: const Icon(
+                            CupertinoIcons.person_fill,
+                            color: Colors.white,
+                          ),
                         ),
                 ),
               ),
@@ -650,7 +653,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               trailing: const Icon(
-                Icons.chevron_right,
+                CupertinoIcons.chevron_forward,
                 color: Colors.grey,
                 size: 20,
               ),
@@ -689,14 +692,14 @@ class _HomeScreenState extends State<HomeScreen> {
     if (albums.isEmpty && !viewModel.isLoading) {
       if (viewModel.searchQuery.isNotEmpty) {
         return EmptyState(
-          icon: Icons.search_off,
+          icon: CupertinoIcons.doc_text_search,
           message: '\'${viewModel.searchQuery}\'에 대한 검색 결과가 없습니다.',
         );
       }
       return EmptyState(
         icon: view == AlbumView.collection
-            ? Icons.music_note_outlined
-            : Icons.favorite_border,
+            ? CupertinoIcons.music_note
+            : CupertinoIcons.heart,
         message: view == AlbumView.collection
             ? '아직 저장된 앨범이 없습니다.\n첫 앨범을 추가해 컬렉션을 시작해보세요.'
             : '위시리스트가 비었습니다.\n나중에 사고 싶은 앨범을 담아보세요.',

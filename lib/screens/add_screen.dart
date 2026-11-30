@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reorderables/reorderables.dart';
@@ -10,6 +11,7 @@ import '../viewmodels/album_form_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/album/edition_widgets.dart';
 import '../services/haptic_service.dart';
+import '../utils/design_system.dart';
 import '../utils/file_utils.dart';
 import 'barcode_scanner_screen.dart';
 import 'settings_screen.dart';
@@ -265,7 +267,7 @@ class _AddScreenState extends State<AddScreen> {
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.qr_code_scanner),
+          icon: const Icon(CupertinoIcons.qrcode_viewfinder),
           onPressed: () {
             HapticService.lightTap();
             _scanBarcode(context, viewModel);
@@ -273,7 +275,7 @@ class _AddScreenState extends State<AddScreen> {
           tooltip: '바코드 스캔',
         ),
         IconButton(
-          icon: const Icon(Icons.search),
+          icon: const Icon(CupertinoIcons.search),
           onPressed: () {
             HapticService.lightTap();
             _showSearchDialog(context, viewModel);
@@ -281,7 +283,7 @@ class _AddScreenState extends State<AddScreen> {
           tooltip: 'Discogs에서 검색',
         ),
         IconButton(
-          icon: const Icon(Icons.library_music),
+          icon: const Icon(CupertinoIcons.music_mic),
           onPressed: () {
             HapticService.lightTap();
             _showVocadbSearchDialog(context, viewModel);
@@ -289,7 +291,7 @@ class _AddScreenState extends State<AddScreen> {
           tooltip: 'VocaDB에서 검색',
         ),
         IconButton(
-          icon: const Icon(Icons.album),
+          icon: const Icon(CupertinoIcons.music_albums),
           onPressed: () {
             HapticService.lightTap();
             _showMusicBrainzSearchDialog(viewModel);
@@ -335,7 +337,10 @@ class _AddScreenState extends State<AddScreen> {
                   _controllers.link,
                   '음악 듣기 링크',
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.search, color: Color(0xFF1DB954)),
+                    icon: const Icon(
+                      CupertinoIcons.search,
+                      color: Color(0xFF1DB954),
+                    ),
                     tooltip: 'Spotify에서 링크 검색',
                     onPressed: () async {
                       final messenger = ScaffoldMessenger.of(context);
@@ -398,7 +403,7 @@ class _AddScreenState extends State<AddScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         TextButton.icon(
-                          icon: const Icon(Icons.album_outlined),
+                          icon: const Icon(CupertinoIcons.music_albums),
                           label: const Text('디스크 추가'),
                           onPressed: () {
                             HapticService.lightTap();
@@ -407,7 +412,7 @@ class _AddScreenState extends State<AddScreen> {
                           },
                         ),
                         TextButton.icon(
-                          icon: const Icon(Icons.add_circle_outline),
+                          icon: const Icon(CupertinoIcons.plus_circle),
                           label: const Text('트랙 추가'),
                           onPressed: () {
                             HapticService.lightTap();
@@ -528,7 +533,7 @@ class _AddScreenState extends State<AddScreen> {
             controller: _controllers.date,
             decoration: const InputDecoration(
               labelText: '발매일',
-              suffixIcon: Icon(Icons.calendar_today),
+              suffixIcon: Icon(CupertinoIcons.calendar),
             ),
             readOnly: true,
           ),

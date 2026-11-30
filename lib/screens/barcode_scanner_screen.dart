@@ -1,3 +1,5 @@
+import '../utils/design_system.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -51,11 +53,15 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         title: const Text('바코드 스캔'),
         actions: [
           IconButton(
-            icon: Icon(_isTorchOn ? Icons.flash_on : Icons.flash_off),
+            icon: Icon(
+              _isTorchOn
+                  ? CupertinoIcons.bolt_fill
+                  : CupertinoIcons.bolt_slash_fill,
+            ),
             onPressed: _toggleTorch,
           ),
           IconButton(
-            icon: const Icon(Icons.cameraswitch),
+            icon: const Icon(CupertinoIcons.camera_rotate),
             onPressed: () => cameraController.switchCamera(),
           ),
         ],
@@ -88,7 +94,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       height: 250,
       decoration: BoxDecoration(
         border: Border.all(color: Colors.white, width: 2),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.medium),
       ),
     ),
   );
@@ -103,7 +109,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.black54,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
         child: const Text(
           '바코드를 스캔하세요',
@@ -142,6 +148,7 @@ class _ScannerError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Cupertino에 '카메라 사용 불가' 아이콘이 없어 Material을 유지한다
               const Icon(Icons.no_photography, color: Colors.white, size: 40),
               const SizedBox(height: 16),
               Text(

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../domain/media.dart';
@@ -58,15 +59,15 @@ class ModernTextField extends StatelessWidget {
         filled: true,
         fillColor: bgColor,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.small),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.small),
           borderSide: BorderSide(color: Colors.grey.withAlpha(77)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.small),
           borderSide: BorderSide(color: primaryColor),
         ),
         contentPadding: const EdgeInsets.symmetric(
@@ -178,7 +179,7 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: onAction,
-              icon: const Icon(Icons.add),
+              icon: const Icon(CupertinoIcons.plus),
               label: Text(actionLabel!),
             ),
           ],

@@ -147,7 +147,7 @@ extension _AddScreenLinkDialogs on _AddScreenState {
                       _onFieldChanged();
                     }
                   },
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -158,13 +158,13 @@ extension _AddScreenLinkDialogs on _AddScreenState {
                       children: [
                         // MusicBrainz 검색 API는 이미지를 제공하지 않음
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(8.0),
+                          borderRadius: BorderRadius.circular(AppRadius.small),
                           child: Container(
                             width: 80,
                             height: 80,
                             color: theme.colorScheme.surface,
                             child: Icon(
-                              Icons.album,
+                              CupertinoIcons.music_albums,
                               size: 40,
                               color: theme.colorScheme.onSurface.withValues(
                                 alpha: 0.3,
@@ -316,9 +316,9 @@ extension _AddScreenLinkDialogs on _AddScreenState {
                           height: 50,
                           fit: BoxFit.cover,
                           errorBuilder: (errorContext, error, stackTrace) =>
-                              const Icon(Icons.album),
+                              const Icon(CupertinoIcons.music_albums),
                         )
-                      : const Icon(Icons.album),
+                      : const Icon(CupertinoIcons.music_albums),
                   title: Text(album['title'] ?? ''),
                   subtitle: Text(
                     '${album['artist']} (${album['release_date']})',
@@ -469,9 +469,9 @@ extension _AddScreenLinkDialogs on _AddScreenState {
                         thumb,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
-                            const Icon(Icons.broken_image),
+                            const Icon(CupertinoIcons.photo),
                       )
-                    : const Icon(Icons.broken_image),
+                    : const Icon(CupertinoIcons.photo),
               );
             },
           ),
@@ -488,7 +488,7 @@ extension _AddScreenLinkDialogs on _AddScreenState {
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library),
+              leading: const Icon(CupertinoIcons.photo_on_rectangle),
               title: const Text('사진 보관함에서 선택'),
               onTap: () async {
                 Navigator.pop(sheetContext);
@@ -502,7 +502,7 @@ extension _AddScreenLinkDialogs on _AddScreenState {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.album),
+              leading: const Icon(CupertinoIcons.music_albums),
               title: const Text('Discogs에서 검색'),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -510,7 +510,10 @@ extension _AddScreenLinkDialogs on _AddScreenState {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.music_note, color: Color(0xFF1DB954)),
+              leading: const Icon(
+                CupertinoIcons.music_note,
+                color: Color(0xFF1DB954),
+              ),
               title: const Text('Spotify에서 검색'),
               onTap: () async {
                 Navigator.pop(sheetContext);
@@ -624,9 +627,9 @@ extension _AddScreenLinkDialogs on _AddScreenState {
                           height: 50,
                           fit: BoxFit.cover,
                           errorBuilder: (errorContext, error, stackTrace) =>
-                              const Icon(Icons.album),
+                              const Icon(CupertinoIcons.music_albums),
                         )
-                      : const Icon(Icons.album),
+                      : const Icon(CupertinoIcons.music_albums),
                   title: Text(album['title'] ?? ''),
                   subtitle: Text(
                     '${album['artist']} (${album['release_date']})',

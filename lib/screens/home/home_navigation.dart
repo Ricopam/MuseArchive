@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/haptic_service.dart';
@@ -64,7 +65,7 @@ void showSortOptions(BuildContext context, HomeViewModel viewModel) async {
                   ),
                   trailing: viewModel.sortOption == option
                       ? Icon(
-                          Icons.check,
+                          CupertinoIcons.checkmark,
                           color: Theme.of(context).colorScheme.primary,
                         )
                       : null,
@@ -103,15 +104,15 @@ String sortOptionText(SortOption option) {
 IconData sortOptionIcon(SortOption option) {
   switch (option) {
     case SortOption.custom:
-      return Icons.sort_by_alpha;
+      return CupertinoIcons.textformat_abc;
     case SortOption.artist:
-      return Icons.person_outline;
+      return CupertinoIcons.person;
     case SortOption.title:
-      return Icons.album_outlined;
+      return CupertinoIcons.music_albums;
     case SortOption.dateDescending:
-      return Icons.arrow_downward;
+      return CupertinoIcons.arrow_down;
     case SortOption.dateAscending:
-      return Icons.arrow_upward;
+      return CupertinoIcons.arrow_up;
   }
 }
 // endregion

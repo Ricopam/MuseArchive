@@ -51,7 +51,7 @@ class AlbumPreviewCard extends StatelessWidget {
           margin: EdgeInsets.zero,
           color: theme.colorScheme.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppRadius.medium),
             side: BorderSide(color: theme.colorScheme.outline),
           ),
           child: Padding(
@@ -87,7 +87,7 @@ class AlbumPreviewCard extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right,
+                  CupertinoIcons.chevron_forward,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ],
@@ -160,7 +160,7 @@ class AlbumPreviewRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Icon(
-                  Icons.chevron_right,
+                  CupertinoIcons.chevron_forward,
                   color: theme.colorScheme.onSurfaceVariant,
                   size: 18,
                 ),

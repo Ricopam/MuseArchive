@@ -23,7 +23,7 @@ class _ImagePicker extends StatelessWidget {
             height: 150,
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.medium),
               border: Border.all(color: theme.dividerColor, width: 2),
               image: album.imagePath != null && fileExistsSync(album.imagePath!)
                   ? DecorationImage(
@@ -39,7 +39,7 @@ class _ImagePicker extends StatelessWidget {
                 (album.imagePath == null || !fileExistsSync(album.imagePath!))
                 ? Center(
                     child: Icon(
-                      Icons.add_a_photo_outlined,
+                      CupertinoIcons.camera,
                       size: 40,
                       color: theme.colorScheme.primary,
                     ),
@@ -143,7 +143,7 @@ class _TrackListItemWidgetState extends State<_TrackListItemWidget> {
             padding: const EdgeInsets.all(8.0),
             child: Row(
               children: [
-                const Icon(Icons.drag_handle),
+                const Icon(CupertinoIcons.line_horizontal_3),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextFormField(
@@ -159,7 +159,7 @@ class _TrackListItemWidgetState extends State<_TrackListItemWidget> {
                 ),
                 IconButton(
                   icon: const Icon(
-                    Icons.remove_circle,
+                    CupertinoIcons.minus_circle_fill,
                     color: Colors.redAccent,
                   ),
                   onPressed: () {
@@ -193,7 +193,7 @@ class _TrackListItemWidgetState extends State<_TrackListItemWidget> {
             padding: const EdgeInsets.all(8.0),
             child: Row(
               children: [
-                const Icon(Icons.drag_handle),
+                const Icon(CupertinoIcons.line_horizontal_3),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -217,7 +217,7 @@ class _TrackListItemWidgetState extends State<_TrackListItemWidget> {
                 ),
                 IconButton(
                   icon: const Icon(
-                    Icons.remove_circle_outline,
+                    CupertinoIcons.minus_circle,
                     color: Colors.redAccent,
                   ),
                   onPressed: () {

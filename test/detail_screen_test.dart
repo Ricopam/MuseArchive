@@ -9,14 +9,14 @@ import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/screens/detail_screen.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
 import 'package:my_album_app/utils/file_utils.dart';
-import 'package:my_album_app/utils/theme.dart';
+import 'package:my_album_app/utils/design_system.dart';
 
 import 'fakes.dart';
 
 void main() {
   test('Detail app bar uses readable foreground when expanded', () {
     final style = DetailAppBarStyle.fromTheme(
-      AppTheme.light,
+      AppDesign.light,
       isCollapsed: false,
     );
 
@@ -27,7 +27,7 @@ void main() {
   test(
     'Detail app bar uses surface foreground when collapsed in light mode',
     () {
-      final theme = AppTheme.light;
+      final theme = AppDesign.light;
       final style = DetailAppBarStyle.fromTheme(theme, isCollapsed: true);
 
       expect(style.foregroundColor, theme.colorScheme.onSurface);
@@ -36,7 +36,7 @@ void main() {
   );
 
   test('Detail app bar keeps light system chrome in dark mode', () {
-    final theme = AppTheme.dark;
+    final theme = AppDesign.dark;
     final style = DetailAppBarStyle.fromTheme(theme, isCollapsed: true);
 
     expect(style.foregroundColor, theme.colorScheme.onSurface);

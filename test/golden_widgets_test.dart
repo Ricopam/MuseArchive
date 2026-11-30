@@ -4,7 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:my_album_app/utils/theme.dart';
+import 'package:my_album_app/utils/design_system.dart';
 import 'package:my_album_app/widgets/common_widgets.dart';
 
 import 'boogle_hook.dart';
@@ -43,7 +43,7 @@ void main() {
   testWidgets('EmptyState 기본', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: AppDesign.light,
         home: const Scaffold(
           body: EmptyState(icon: Icons.inbox, message: '비어 있습니다'),
         ),
@@ -55,7 +55,7 @@ void main() {
   testWidgets('EmptyState 액션 버튼 포함', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: AppDesign.light,
         home: Scaffold(
           body: EmptyState(
             icon: CupertinoIcons.music_albums,
@@ -72,7 +72,7 @@ void main() {
   testWidgets('EmptyState 다크 테마', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppDesign.dark,
         home: const Scaffold(
           body: EmptyState(icon: Icons.inbox, message: '비어 있습니다'),
         ),
@@ -119,7 +119,7 @@ void main() {
     }) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light,
+          theme: AppDesign.light,
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
@@ -144,7 +144,7 @@ void main() {
       await pumpAndOpen(tester, isDestructive: true);
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       final bg = button.style?.backgroundColor?.resolve(<WidgetState>{});
-      expect(bg, AppTheme.light.colorScheme.error);
+      expect(bg, AppDesign.light.colorScheme.error);
     });
 
     testWidgets('일반 확인은 테마 기본 버튼 색을 유지한다', (tester) async {

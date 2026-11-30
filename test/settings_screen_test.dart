@@ -12,7 +12,7 @@ import 'package:my_album_app/services/i_album_repository.dart';
 import 'package:my_album_app/services/spotify_service.dart';
 import 'package:my_album_app/services/theme_manager.dart';
 import 'package:my_album_app/services/update_service.dart';
-import 'package:my_album_app/utils/theme.dart';
+import 'package:my_album_app/utils/design_system.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -82,19 +82,29 @@ void main() {
         _buildTestApp(
           repository: _FakeAlbumRepository(),
           updateService: _FakeUpdateService(currentVersion: '1.2.3'),
-          theme: AppTheme.dark,
+          theme: AppDesign.dark,
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(
-        tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
-        AppTheme.dark.scaffoldBackgroundColor,
+      // 배경은 화면이 따로 칠하지 않고 앱 테마(grouped 바탕)를 따른다
+      final scaffoldBody = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(Scaffold),
+              matching: find.byType(Material),
+            )
+            .first,
       );
-      expect(
-        tester.widget<Card>(find.byType(Card).first).color,
-        AppTheme.dark.colorScheme.surface,
+      expect(scaffoldBody.color, AppTokens.dark.bg);
+      // grouped 칸은 그림자 없는 카드색 Material이다
+      final group = tester.widget<Material>(
+        find
+            .ancestor(of: find.text('다크 모드'), matching: find.byType(Material))
+            .first,
       );
+      expect(group.color, AppDesign.dark.colorScheme.surface);
+      expect(group.elevation, 0);
     });
 
     testWidgets('backup and restore actions use repository callbacks', (
@@ -114,14 +124,14 @@ void main() {
 
       expect(repository.saveBackupCalls, 1);
 
-      await _scrollUntilVisible(tester, find.byIcon(Icons.share));
-      await tester.tap(find.byIcon(Icons.share));
+      await _scrollUntilVisible(tester, find.text('백업 공유'));
+      await tester.tap(find.text('백업 공유'));
       await tester.pumpAndSettle();
 
       expect(repository.shareBackupCalls, 1);
 
-      await _scrollUntilVisible(tester, find.byIcon(Icons.restore));
-      await tester.tap(find.byIcon(Icons.restore));
+      await _scrollUntilVisible(tester, find.text('백업 복원'));
+      await tester.tap(find.text('백업 복원'));
       await tester.pumpAndSettle();
 
       final confirmButton = find.descendant(
@@ -148,8 +158,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await _scrollUntilVisible(tester, find.byIcon(Icons.restore));
-      await tester.tap(find.byIcon(Icons.restore));
+      await _scrollUntilVisible(tester, find.text('백업 복원'));
+      await tester.tap(find.text('백업 복원'));
       await tester.pumpAndSettle();
 
       final cancelButton = find.descendant(
@@ -235,7 +245,10 @@ Widget _buildTestApp({
       Provider<DiscogsService>.value(value: DiscogsService()),
       Provider<UpdateService>.value(value: updateService),
     ],
-    child: MaterialApp(theme: theme, home: const SettingsScreen()),
+    child: MaterialApp(
+      theme: theme ?? AppDesign.light,
+      home: const SettingsScreen(),
+    ),
   );
 }
 

@@ -9,6 +9,7 @@ import '../services/i_album_repository.dart';
 import '../services/spotify_service.dart';
 import '../services/theme_manager.dart';
 import '../services/update_service.dart';
+import '../utils/design_system.dart';
 import '../widgets/common_widgets.dart';
 import 'settings/setlist_fm_settings_card.dart';
 
@@ -326,347 +327,257 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bgColor = theme.scaffoldBackgroundColor;
-    final cardColor = theme.colorScheme.surface;
-    final textColor = theme.colorScheme.onSurface;
-    final subTextColor = theme.colorScheme.onSurfaceVariant;
+    final t = context.tokens;
+    final description = theme.textTheme.bodyMedium?.copyWith(color: t.text2);
 
     return Scaffold(
-      backgroundColor: bgColor,
-      appBar: AppBar(
-        title: Text(
-          '설정',
-          style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
-        ),
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: IconThemeData(color: textColor),
-      ),
+      appBar: AppBar(title: const Text('설정')),
       body: LoadingOverlay(
         isLoading: _isLoading,
         child: ListView(
           // 떠 있는 탭바에 마지막 항목이 가리지 않게 아래 여백을 둔다
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageX,
+            16,
+            AppSpacing.pageX,
+            AppSpacing.tabBarClearance,
+          ),
           children: [
-            Text(
-              '앱 설정',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              color: cardColor,
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+            const _SectionTitle('앱 설정', isFirst: true),
+            _Group(
               child: ListTile(
                 // 시안 settings: 다크 모드 = 달, 백업 = 보관 상자, 업데이트 확인 = 둥근 화살표
-                leading: Icon(
-                  CupertinoIcons.moon,
-                  color: theme.colorScheme.primary,
-                ),
-                title: Text('다크 모드', style: TextStyle(color: textColor)),
+                leading: Icon(CupertinoIcons.moon, color: t.brand),
+                title: const Text('다크 모드'),
                 trailing: Switch(
                   value: _isDarkMode,
                   onChanged: _toggleDarkMode,
                 ),
               ),
             ),
-            const SizedBox(height: 32),
-            Text(
-              'Discogs API',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Discogs API 토큰을 입력하여 앨범 정보를 검색할 수 있습니다.',
-              style: TextStyle(fontSize: 14, color: subTextColor),
-            ),
+            const _SectionTitle('Discogs API'),
+            Text('Discogs API 토큰을 입력하여 앨범 정보를 검색할 수 있습니다.', style: description),
             const SizedBox(height: 16),
-            Card(
-              color: cardColor,
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextField(
-                      controller: _apiTokenController,
-                      decoration: InputDecoration(
-                        labelText: 'Discogs API Token',
-                        hintText: '토큰을 입력하세요',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        suffixIcon: IconButton(
-                          icon: const Icon(Icons.help_outline),
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text('API 토큰 발급'),
-                                content: const Text(
-                                  '1. discogs.com에 로그인\n'
-                                  '2. Settings > Developers\n'
-                                  '3. Generate new token\n'
-                                  '4. 생성된 토큰 복사',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text('확인'),
-                                  ),
-                                ],
+            _Group(
+              padding: const EdgeInsets.all(AppSpacing.blockPad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: _apiTokenController,
+                    decoration: InputDecoration(
+                      labelText: 'Discogs API Token',
+                      hintText: '토큰을 입력하세요',
+                      suffixIcon: IconButton(
+                        tooltip: '토큰 발급 방법',
+                        icon: const Icon(CupertinoIcons.question_circle),
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('API 토큰 발급'),
+                              content: const Text(
+                                '1. discogs.com에 로그인\n'
+                                '2. Settings > Developers\n'
+                                '3. Generate new token\n'
+                                '4. 생성된 토큰 복사',
                               ),
-                            );
-                          },
-                        ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: const Text('확인'),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: _testDiscogsConnection,
-                              child: const Text('연결 확인'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: FilledButton.icon(
-                              onPressed: _saveApiToken,
-                              icon: const Icon(Icons.save),
-                              label: const Text('저장'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 12),
+                  _TestAndSaveButtons(
+                    onTest: _testDiscogsConnection,
+                    onSave: _saveApiToken,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 32),
-            Text(
-              'Spotify API',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(height: 8),
+            const _SectionTitle('Spotify API'),
             Text(
               'Spotify Client ID와 Secret을 입력하여 고화질 앨범 아트를 검색할 수 있습니다.',
-              style: TextStyle(fontSize: 14, color: subTextColor),
+              style: description,
             ),
             const SizedBox(height: 16),
-            Card(
-              color: cardColor,
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextField(
-                      controller: _spotifyClientIdController,
-                      decoration: InputDecoration(
-                        labelText: 'Client ID',
-                        hintText: 'Client ID 입력',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
+            _Group(
+              padding: const EdgeInsets.all(AppSpacing.blockPad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: _spotifyClientIdController,
+                    decoration: const InputDecoration(
+                      labelText: 'Client ID',
+                      hintText: 'Client ID 입력',
                     ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _spotifyClientSecretController,
-                      obscureText: true,
-                      decoration: InputDecoration(
-                        labelText: 'Client Secret',
-                        hintText: 'Client Secret 입력',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _spotifyClientSecretController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Client Secret',
+                      hintText: 'Client Secret 입력',
                     ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: _testSpotifyConnection,
-                              child: const Text('연결 확인'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: FilledButton.icon(
-                              onPressed: _saveSpotifyCredentials,
-                              icon: const Icon(Icons.save),
-                              label: const Text('저장'),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: const Color(
-                                  0xFF1DB954,
-                                ), // 스포티파이 그린
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 12),
+                  _TestAndSaveButtons(
+                    onTest: _testSpotifyConnection,
+                    onSave: _saveSpotifyCredentials,
+                  ),
+                ],
               ),
             ),
             // setlist.fm 키 입력(별도 위젯 — 설정 화면 크기 증가 방지)
             const SetlistFmSettingsCard(),
-            const SizedBox(height: 32),
-            Text(
-              '백업 및 복원',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '앨범 데이터를 백업하거나 복원할 수 있습니다.',
-              style: TextStyle(fontSize: 14, color: subTextColor),
-            ),
+            const _SectionTitle('백업 및 복원'),
+            Text('앨범 데이터를 백업하거나 복원할 수 있습니다.', style: description),
             const SizedBox(height: 16),
-            Card(
-              color: cardColor,
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+            _Group(
               child: Column(
                 children: [
-                  ListTile(
-                    leading: Icon(
-                      CupertinoIcons.archivebox,
-                      color: theme.colorScheme.primary,
-                    ),
-                    title: Text('백업 생성', style: TextStyle(color: textColor)),
-                    subtitle: Text(
-                      '현재 데이터를 백업 파일로 저장합니다.',
-                      style: TextStyle(color: subTextColor),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
+                  _ActionRow(
+                    icon: CupertinoIcons.archivebox,
+                    title: '백업 생성',
+                    subtitle: '현재 데이터를 백업 파일로 저장합니다.',
                     onTap: _createBackup,
                   ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.share, color: Colors.orange),
-                    title: Text('백업 공유', style: TextStyle(color: textColor)),
-                    subtitle: Text(
-                      '백업 파일을 다른 앱으로 공유합니다.',
-                      style: TextStyle(color: subTextColor),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
+                  const Divider(height: 1, indent: 56),
+                  _ActionRow(
+                    icon: CupertinoIcons.square_arrow_up,
+                    title: '백업 공유',
+                    subtitle: '백업 파일을 다른 앱으로 공유합니다.',
                     onTap: _shareBackup,
                   ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.restore, color: Colors.green),
-                    title: Text('백업 복원', style: TextStyle(color: textColor)),
-                    subtitle: Text(
-                      '백업 파일에서 데이터를 복원합니다.',
-                      style: TextStyle(color: subTextColor),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
+                  const Divider(height: 1, indent: 56),
+                  _ActionRow(
+                    icon: CupertinoIcons.arrow_counterclockwise,
+                    title: '백업 복원',
+                    subtitle: '백업 파일에서 데이터를 복원합니다.',
                     onTap: _restoreBackup,
                   ),
                 ],
               ),
             ),
-
-            const SizedBox(height: 32),
-            Text(
-              '앱 정보',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              color: cardColor,
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'MuseArchive',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: textColor,
-                      ),
+            const _SectionTitle('앱 정보'),
+            _Group(
+              padding: const EdgeInsets.all(AppSpacing.blockPad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('MuseArchive', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text('Version $_currentVersion', style: description),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _checkForUpdates,
+                    icon: const Icon(
+                      CupertinoIcons.arrow_2_circlepath,
+                      size: 18,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Version $_currentVersion',
-                      style: TextStyle(fontSize: 14, color: subTextColor),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: _checkForUpdates,
-                        icon: const Icon(
-                          CupertinoIcons.arrow_2_circlepath,
-                          size: 18,
-                        ),
-                        label: const Text('업데이트 확인'),
-                        style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '나만의 앨범 컬렉션을 관리하세요.',
-                      style: TextStyle(fontSize: 14, color: subTextColor),
-                    ),
-                  ],
-                ),
+                    label: const Text('업데이트 확인'),
+                  ),
+                  const SizedBox(height: 8),
+                  Text('나만의 앨범 컬렉션을 관리하세요.', style: description),
+                ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 설정 묶음 제목. 묶음 사이 간격(32)을 제목 위에 둔다(첫 묶음은 제외).
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title, {this.isFirst = false});
+
+  final String title;
+  final bool isFirst;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(top: isFirst ? 0 : 32, bottom: 8),
+      child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+    );
+  }
+}
+
+/// grouped 칸: 바탕 위 카드색 칸. 그림자 없이 배경 단계로만 위계를 만든다(HIG grouped 목록).
+class _Group extends StatelessWidget {
+  const _Group({required this.child, this.padding = EdgeInsets.zero});
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: context.tokens.surface,
+      borderRadius: BorderRadius.circular(AppRadius.medium),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+/// 연결 확인(보조) + 저장(주 행동) 버튼 한 줄
+class _TestAndSaveButtons extends StatelessWidget {
+  const _TestAndSaveButtons({required this.onTest, required this.onSave});
+
+  final VoidCallback onTest;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(onPressed: onTest, child: const Text('연결 확인')),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: FilledButton(onPressed: onSave, child: const Text('저장')),
+        ),
+      ],
+    );
+  }
+}
+
+/// 백업 묶음의 한 줄: 아이콘·제목·설명·펼침 표시
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return ListTile(
+      leading: Icon(icon, color: t.brand),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: Icon(CupertinoIcons.chevron_forward, size: 18, color: t.text2),
+      onTap: onTap,
     );
   }
 }
@@ -732,20 +643,19 @@ class _UpdateDialogState extends State<_UpdateDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final t = context.tokens;
 
     return AlertDialog(
-      backgroundColor: scheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Row(
         children: [
           Icon(
             _installComplete
-                ? Icons.check_circle
+                ? CupertinoIcons.checkmark_circle_fill
                 : _isDownloading
-                ? Icons.downloading
-                : Icons.system_update_alt,
-            color: _installComplete ? Colors.green : scheme.primary,
+                ? CupertinoIcons.arrow_down_circle
+                : CupertinoIcons.arrow_down_to_line,
+            color: _installComplete ? t.success : t.brand,
           ),
           const SizedBox(width: 12),
           Text(
@@ -767,33 +677,24 @@ class _UpdateDialogState extends State<_UpdateDialog> {
           ),
           if (_installComplete) ...[
             const SizedBox(height: 16),
-            const Text(
-              '업데이트가 설치되었습니다.\n앱을 재시작하면 새 버전이 적용됩니다.',
-              style: TextStyle(fontSize: 14),
-            ),
+            const Text('업데이트가 설치되었습니다.\n앱을 재시작하면 새 버전이 적용됩니다.'),
           ],
           if (!_isDownloading && !_installComplete) ...[
             const SizedBox(height: 12),
-            const Text(
-              '업데이트 내용:',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
-            ),
+            Text('업데이트 내용:', style: textTheme.bodySmall),
             const SizedBox(height: 4),
             Container(
               width: double.infinity,
               constraints: const BoxConstraints(maxHeight: 200),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+                color: t.fill,
+                borderRadius: BorderRadius.circular(AppRadius.small),
               ),
               child: SingleChildScrollView(
                 child: Text(
                   widget.info.releaseNotes,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: textTheme.bodyMedium?.copyWith(color: t.text2),
                 ),
               ),
             ),
@@ -801,20 +702,19 @@ class _UpdateDialogState extends State<_UpdateDialog> {
           if (_isDownloading) ...[
             const SizedBox(height: 20),
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               child: LinearProgressIndicator(
                 value: _progress,
                 minHeight: 8,
-                backgroundColor: scheme.outline,
+                backgroundColor: t.line,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               '${(_progress * 100).toStringAsFixed(0)}%',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: scheme.onSurfaceVariant,
+              style: textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: t.text2,
               ),
             ),
           ],
@@ -822,7 +722,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             const SizedBox(height: 12),
             Text(
               _error!,
-              style: const TextStyle(color: Colors.red, fontSize: 13),
+              style: textTheme.bodySmall?.copyWith(color: t.danger),
             ),
           ],
         ],
@@ -834,15 +734,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             child: const Text('나중에'),
           ),
         if (!_isDownloading)
-          FilledButton(
-            onPressed: _startDownload,
-            style: FilledButton.styleFrom(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text('지금 업데이트'),
-          ),
+          FilledButton(onPressed: _startDownload, child: const Text('지금 업데이트')),
       ],
     );
   }

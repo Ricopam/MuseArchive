@@ -47,7 +47,9 @@ class ConcertsScreen extends StatelessWidget {
         ),
       ],
       children: [
-        if (groups != null) const ConcertGroupsRow(),
+        // 공연이 하나도 없으면 묶을 대상이 없으므로 그룹 줄을 숨겨 첫 행동(공연 만들기)을 하나로 둔다
+        if (groups != null && (concerts.isNotEmpty || groups.groups.isNotEmpty))
+          const ConcertGroupsRow(),
         if (concerts.isEmpty)
           _EmptyConcerts(onCreate: () => openNewConcert(context))
         else

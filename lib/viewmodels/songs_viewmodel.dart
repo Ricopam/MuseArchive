@@ -13,7 +13,8 @@ import 'song_decisions_viewmodel.dart';
 enum SongFilter {
   all('전체'),
   multiAlbum('여러 앨범'),
-  versions('버전 있음'),
+  // 라이브·리믹스처럼 다른 버전이 있는 곡(이름만으로 뜻이 보이게 '다른 버전'으로 적는다)
+  versions('다른 버전 있음'),
   collection('보관함'),
   wishlistOnly('위시리스트에만'),
   concertOn('공연 켜짐');

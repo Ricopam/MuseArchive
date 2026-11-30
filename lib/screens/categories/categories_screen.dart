@@ -122,17 +122,7 @@ class CategoriesScreen extends StatelessWidget {
             children: [
               for (var i = 0; i < otherAxes.length; i++) ...[
                 if (i > 0) const Divider(height: 0.5, indent: 16),
-                ListTile(
-                  key: ValueKey('axis-${otherAxes[i].name}'),
-                  title: Text(otherAxes[i].label),
-                  subtitle: Text(
-                    // '정보 없음'은 묶음 수에 넣지 않는다
-                    '묶음 ${groupAlbums(albums, otherAxes[i]).where((g) => g.name != unknownGroupName).length}개',
-                  ),
-                  trailing: const Icon(CupertinoIcons.chevron_right, size: 18),
-                  onTap: () =>
-                      _open(context, CategoryGroupsScreen(axis: otherAxes[i])),
-                ),
+                _AxisRow(axis: otherAxes[i], albums: albums),
               ],
             ],
           ),
@@ -144,6 +134,42 @@ class CategoriesScreen extends StatelessWidget {
   static void _open(BuildContext context, Widget page) {
     HapticService.lightTap();
     Navigator.push(context, CupertinoPageRoute(builder: (_) => page));
+  }
+}
+
+/// '다른 기준으로 묶기' 한 줄. 그 기준 정보가 있는 앨범이 없으면(묶음 0개) 들어가도 '정보 없음'뿐이라
+/// 누를 수 없게 두고 이유를 적는다.
+class _AxisRow extends StatelessWidget {
+  const _AxisRow({required this.axis, required this.albums});
+
+  final CategoryAxis axis;
+  final List<Album> albums;
+
+  @override
+  Widget build(BuildContext context) {
+    // '정보 없음'은 묶음 수에 넣지 않는다
+    final count = groupAlbums(
+      albums,
+      axis,
+    ).where((g) => g.name != unknownGroupName).length;
+    final hasGroups = count > 0;
+    return ListTile(
+      key: ValueKey('axis-${axis.name}'),
+      enabled: hasGroups,
+      title: Text(axis.label),
+      subtitle: Text(
+        hasGroups ? '묶음 $count개' : '${axis.label} 정보가 있는 앨범이 아직 없어요',
+      ),
+      trailing: hasGroups
+          ? const Icon(CupertinoIcons.chevron_right, size: 18)
+          : null,
+      onTap: hasGroups
+          ? () => CategoriesScreen._open(
+              context,
+              CategoryGroupsScreen(axis: axis),
+            )
+          : null,
+    );
   }
 }
 

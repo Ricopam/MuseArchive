@@ -44,13 +44,27 @@ Widget app({required Widget home}) {
       Provider<IAlbumRepository>.value(value: repo),
       ChangeNotifierProvider(create: (_) => HomeViewModel(repo)),
       ChangeNotifierProvider(
-        create: (_) => ConcertsViewModel(
-          MemoryRecordStore<Concert>(
+        create: (_) {
+          // 공연이 하나 있어야 새 그룹 입구가 보인다(공연이 없으면 그룹 줄을 숨긴다)
+          final store = MemoryRecordStore<Concert>(
             fromMap: Concert.fromMap,
             toMap: (c) => c.toMap(),
             idOf: (c) => c.id,
-          ),
-        ),
+          );
+          store.put(
+            Concert(
+              id: 'c1',
+              name: '공연',
+              artist: 'A',
+              date: '2025-08-01',
+              venue: '',
+              songs: const [],
+              source: ConcertSource.manual,
+              createdAt: DateTime(2025),
+            ),
+          );
+          return ConcertsViewModel(store);
+        },
       ),
       ChangeNotifierProvider(
         create: (_) => ConcertGroupsViewModel(

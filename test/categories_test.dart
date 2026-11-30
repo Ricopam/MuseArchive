@@ -188,6 +188,31 @@ void main() {
       return folders;
     }
 
+    testWidgets('그 기준 정보가 있는 앨범이 없으면 줄을 누를 수 없게 두고 이유를 적는다', (tester) async {
+      await pump(tester, [
+        album('1', genres: ['Rock']),
+        album('2'),
+      ]);
+      // 기준 줄은 첫 화면 아래에 있어 내려서 본다
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('axis-style')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      final genre = tester.widget<ListTile>(
+        find.byKey(const ValueKey('axis-genre')),
+      );
+      expect(genre.enabled, isTrue);
+      expect(find.text('묶음 1개'), findsWidgets);
+
+      final style = tester.widget<ListTile>(
+        find.byKey(const ValueKey('axis-style')),
+      );
+      expect(style.enabled, isFalse);
+      expect(style.onTap, isNull);
+      expect(find.text('스타일 정보가 있는 앨범이 아직 없어요'), findsOneWidget);
+    });
+
     testWidgets('포맷 묶음과 요약 줄(위시리스트 제외)이 보인다', (tester) async {
       await pump(tester, [
         album('1', formats: ['LP']),

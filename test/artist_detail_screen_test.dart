@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -106,6 +109,45 @@ void main() {
       await tester.tap(find.text('1곡 모두'));
       await tester.pumpAndSettle();
       expect(find.byType(AllSongsScreen), findsOneWidget);
+    });
+
+    testWidgets('아티스트 사진이 없으면 대신 쓰는 앨범 커버를 흐리게 깔고, 고른 사진은 또렷하게 둔다', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('artist_cover');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final cover = File('${dir.path}/cover.png')
+        ..writeAsBytesSync(base64Decode(_onePixelPng));
+      repository = FakeAlbumRepository(
+        albums: [
+          Album(
+            id: 'c1',
+            title: 'Cover Album',
+            artists: const ['Cover Artist'],
+            imagePath: cover.path,
+          ),
+        ],
+      );
+
+      await openArtist(tester, artistName: 'Cover Artist');
+      expect(find.byType(ImageFiltered), findsOneWidget);
+
+      // 아티스트 사진을 직접 고른 경우(화면을 새로 만들어 저장소를 다시 읽는다)
+      await tester.pumpWidget(const SizedBox());
+      repository = FakeAlbumRepository(
+        albums: repository.albums,
+        artists: [
+          Artist(
+            id: 'p',
+            name: 'Cover Artist',
+            imagePath: cover.path,
+            albumIds: const ['c1'],
+          ),
+        ],
+      );
+      await openArtist(tester, artistName: 'Cover Artist');
+      expect(find.byType(ImageFiltered), findsNothing);
+      expect(find.bySemanticsLabel('Cover Artist 아티스트 사진'), findsOneWidget);
     });
 
     testWidgets('앨범이 없는 아티스트는 안내하고 빈 묶음을 숨긴다', (tester) async {
@@ -245,3 +287,7 @@ void main() {
     });
   });
 }
+
+/// 1×1 투명 PNG(커버 파일이 실제로 있어야 머리 사진을 그린다)
+const String _onePixelPng =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';

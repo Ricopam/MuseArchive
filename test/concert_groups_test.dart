@@ -183,4 +183,66 @@ void main() {
     expect(find.text('겹친 곡 1 · 같은 곡은 한 번만 세요'), findsOneWidget);
     expect(find.text('공연 2곳 · 켜짐'), findsOneWidget);
   });
+
+  testWidgets('공연이 하나도 없으면 새 그룹 입구를 숨기고 공연 만들기만 보인다', (tester) async {
+    final repo = FakeAlbumRepository();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+          ChangeNotifierProvider.value(
+            value: ConcertsViewModel(
+              MemoryRecordStore<Concert>(
+                fromMap: Concert.fromMap,
+                toMap: (c) => c.toMap(),
+                idOf: (c) => c.id,
+              ),
+            ),
+          ),
+          ChangeNotifierProvider.value(value: groupsVm()),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: const ConcertsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('group-new')), findsNothing);
+    expect(find.text('공연 만들기'), findsOneWidget);
+  });
+
+  testWidgets('공연을 모두 지워도 만들어 둔 그룹이 있으면 그룹 줄은 남는다', (tester) async {
+    final repo = FakeAlbumRepository();
+    final groups = groupsVm();
+    await groups.create('매지컬미라이 전체', const []);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+          ChangeNotifierProvider.value(
+            value: ConcertsViewModel(
+              MemoryRecordStore<Concert>(
+                fromMap: Concert.fromMap,
+                toMap: (c) => c.toMap(),
+                idOf: (c) => c.id,
+              ),
+            ),
+          ),
+          ChangeNotifierProvider.value(value: groups),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: const ConcertsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('group-new')), findsOneWidget);
+    expect(find.text('매지컬미라이 전체'), findsOneWidget);
+  });
 }

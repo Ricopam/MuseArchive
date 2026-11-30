@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -133,6 +134,8 @@ class _ArtistDetailViewState extends State<_ArtistDetailView> {
                     ? '앨범 0장'
                     : '앨범 ${summary.albums.length}장 · 내 곡 ${summary.songGroups.length}곡',
                 photoPath: photo,
+                // 아티스트 사진이 없어 앨범 커버로 대신할 때는 흐리게 깐다(커버 인쇄 글자와 이름 겹침 방지)
+                isAlbumCover: record?.imagePath == null,
               ),
             ),
           ),
@@ -249,11 +252,18 @@ class _CoverHeader extends StatelessWidget {
     required this.name,
     required this.lead,
     required this.photoPath,
+    this.isAlbumCover = false,
   });
 
   final String name;
   final String lead;
   final String? photoPath;
+
+  /// 사진 대신 앨범 커버를 쓰는지: 커버는 글자가 인쇄돼 있어 흐리게 색감만 남긴다
+  final bool isAlbumCover;
+
+  /// 커버를 흐리게 하는 정도(인쇄 글자를 알아볼 수 없을 만큼)
+  static const double _coverBlurSigma = 28;
 
   /// 사진이 없거나 불러오는 동안의 바탕: 흰 글자가 읽히는 어두운 색(테마와 상관없이 고정)
   static const _base = Color(0xFF1C1C1E);
@@ -269,12 +279,30 @@ class _CoverHeader extends StatelessWidget {
       children: [
         const ColoredBox(color: _base),
         if (path != null && fileExistsSync(path))
-          Image.file(
-            File(path),
-            fit: BoxFit.cover,
-            cacheWidth: (width * dpr).round(),
-            semanticLabel: '$name 아티스트 사진',
-          ),
+          isAlbumCover
+              // 접히는 동안 위치·투명도만 바뀌므로 흐린 결과를 한 번 그려 두고 다시 계산하지 않는다
+              ? RepaintBoundary(
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(
+                      sigmaX: _coverBlurSigma,
+                      sigmaY: _coverBlurSigma,
+                      tileMode: TileMode.clamp,
+                    ),
+                    child: Image.file(
+                      File(path),
+                      fit: BoxFit.cover,
+                      // 흐리게 깔 바탕이라 작게 읽어도 충분하다
+                      cacheWidth: (width * dpr / 4).round(),
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                )
+              : Image.file(
+                  File(path),
+                  fit: BoxFit.cover,
+                  cacheWidth: (width * dpr).round(),
+                  semanticLabel: '$name 아티스트 사진',
+                ),
         // 위쪽(앱바 아이콘)과 아래쪽(이름) 글자가 밝은 사진에서도 읽히게 막을 깐다
         const DecoratedBox(
           decoration: BoxDecoration(

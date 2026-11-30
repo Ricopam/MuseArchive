@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:my_album_app/services/discogs_service.dart';
 import 'package:my_album_app/domain/album_fill_summary.dart';
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/models/track.dart';
@@ -19,6 +21,7 @@ AlbumNameSearchViewModel _vm({
   _Search? musicBrainz,
   bool hasToken = true,
 }) => AlbumNameSearchViewModel(
+  isTokenError: (e) => e is _TokenRejected,
   searchers: {
     AlbumSearchSource.discogs: discogs ?? (q) async => _rows(2, 'd'),
     AlbumSearchSource.vocadb: vocadb ?? (q) async => _rows(1, 'v'),
@@ -27,6 +30,8 @@ AlbumNameSearchViewModel _vm({
   hasDiscogsToken: () async => hasToken,
   describeError: (e) => '$e',
 );
+
+class _TokenRejected implements Exception {}
 
 void main() {
   group('AlbumNameSearchViewModel', () {
@@ -95,6 +100,15 @@ void main() {
       expect(vm.totalCount, 13, reason: '끝난 출처만 더한다');
     });
 
+    test('Discogs가 토큰을 거절하면 다시 시도 대신 토큰 고치기 상태가 된다', () async {
+      final vm = _vm(discogs: (q) async => throw _TokenRejected());
+      await vm.search('狂言');
+
+      final state = vm.stateOf(AlbumSearchSource.discogs);
+      expect(state.status, SourceStatus.needsToken);
+      expect(state.isTokenRejected, isTrue);
+    });
+
     test('늦게 온 이전 검색 결과가 새 검색 결과를 덮지 않는다', () async {
       final slow = Completer<List<Map<String, dynamic>>>();
       var call = 0;
@@ -134,6 +148,38 @@ void main() {
       vm.selectScope(null);
       expect(vm.visibleSources, AlbumSearchSource.values);
       expect(calls, 1);
+    });
+  });
+
+  group('Discogs 토큰 판정', () {
+    Future<Object?> errorFor(int status) async {
+      final service = DiscogsService.forTesting(
+        tokenProvider: () async => 'token',
+        get: (Uri uri, {Map<String, String>? headers}) async =>
+            http.Response('{}', status),
+      );
+      try {
+        await service.searchAlbumsByTitleArtist(title: '狂言');
+      } catch (e) {
+        return e;
+      }
+      return null;
+    }
+
+    test('401·403은 토큰을 고쳐야 하는 실패, 그 밖의 오류는 다시 시도할 실패다', () async {
+      expect(
+        AlbumFormViewModel.isSearchTokenError((await errorFor(401))!),
+        isTrue,
+      );
+      expect(
+        AlbumFormViewModel.isSearchTokenError((await errorFor(403))!),
+        isTrue,
+      );
+      expect(
+        AlbumFormViewModel.isSearchTokenError((await errorFor(500))!),
+        isFalse,
+      );
+      expect(AlbumFormViewModel.isSearchTokenError(StateError('x')), isFalse);
     });
   });
 

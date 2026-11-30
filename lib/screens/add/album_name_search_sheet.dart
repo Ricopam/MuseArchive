@@ -91,6 +91,7 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
     },
     hasDiscogsToken: widget.form.hasDiscogsToken,
     describeError: AlbumFormViewModel.describeSearchError,
+    isTokenError: AlbumFormViewModel.isSearchTokenError,
   );
 
   @override
@@ -227,9 +228,11 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
         SourceStatus.needsToken => [
           _NoticeBox(
             key: const ValueKey('search-needs-token'),
-            isError: false,
-            text: 'Discogs는 토큰을 넣어야 찾을 수 있어요',
-            actionLabel: '토큰 넣기',
+            isError: state.isTokenRejected,
+            text: state.isTokenRejected
+                ? 'Discogs 토큰이 맞지 않아요'
+                : 'Discogs는 토큰을 넣어야 찾을 수 있어요',
+            actionLabel: state.isTokenRejected ? '토큰 고치기' : '토큰 넣기',
             onAction: () =>
                 Navigator.pop(context, AlbumSearchNeedsToken(_search.query)),
           ),
@@ -335,7 +338,11 @@ class _ResultRow extends StatelessWidget {
     final thumb = '${result['thumb'] ?? ''}';
 
     return Semantics(
-      label: '${source.label}의 $title 정보로 채우기',
+      label: [
+        '${source.label}의 $title',
+        if (sub.isNotEmpty) sub,
+        '이 정보로 채우기',
+      ].join(', '),
       button: true,
       excludeSemantics: true,
       onTap: onTap,
@@ -539,7 +546,7 @@ class _DiscogsTokenSheetState extends State<_DiscogsTokenSheet> {
             ],
           ),
           Text(
-            '이름으로 찾기를 잠시 닫고 열었어요. 저장하면 돌아가서 Discogs에서도 다시 찾아요.',
+            '토큰을 저장하면 같은 이름으로 Discogs에서도 바로 찾아요.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: context.tokens.text2,
             ),

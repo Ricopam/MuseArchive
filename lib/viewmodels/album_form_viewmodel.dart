@@ -545,6 +545,10 @@ class AlbumFormViewModel extends ChangeNotifier {
     return parts.isEmpty ? null : parts.join(' AND ');
   }
 
+  /// 토큰을 고쳐야 풀리는 실패인지(Discogs 토큰 없음·거절)
+  static bool isSearchTokenError(Object error) =>
+      error is DiscogsServiceException && error.isTokenProblem;
+
   /// 출처 검색 실패를 사용자 문구로 바꾼다(서비스가 만든 안내가 있으면 그대로 쓴다)
   static String describeSearchError(Object error) => switch (error) {
     DiscogsServiceException(:final message) => message,

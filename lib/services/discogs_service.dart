@@ -17,9 +17,12 @@ typedef DiscogsHttpGet =
 
 /// Discogs 요청 실패를 UI 계층까지 전달하기 위한 예외
 class DiscogsServiceException implements Exception {
-  const DiscogsServiceException(this.message);
+  const DiscogsServiceException(this.message, {this.isTokenProblem = false});
 
   final String message;
+
+  /// 토큰이 없거나 거절됨(401·403): 다시 시도가 아니라 토큰을 고쳐야 풀린다
+  final bool isTokenProblem;
 
   @override
   String toString() => message;
@@ -87,6 +90,7 @@ class DiscogsService {
       debugPrint("오류: Discogs API 토큰이 설정되지 않았습니다.");
       throw const DiscogsServiceException(
         'Discogs API 토큰이 설정되지 않았습니다. 설정에서 토큰을 입력해주세요.',
+        isTokenProblem: true,
       );
     }
 
@@ -117,7 +121,11 @@ class DiscogsService {
       return response;
     }
 
-    throw DiscogsServiceException(_messageForStatusCode(response.statusCode));
+    final status = response.statusCode;
+    throw DiscogsServiceException(
+      _messageForStatusCode(status),
+      isTokenProblem: status == 401 || status == 403,
+    );
   }
 
   // 간헐적 연결 지연은 새 요청으로 한 번 더 시도해 흡수한다

@@ -20,6 +20,7 @@ import 'package:my_album_app/services/i_album_repository.dart';
 import 'package:my_album_app/services/musicbrainz_service.dart';
 import 'package:my_album_app/services/spotify_service.dart';
 import 'package:my_album_app/services/vocadb_service.dart';
+import 'package:my_album_app/utils/design_system.dart';
 import 'package:my_album_app/viewmodels/album_form_viewmodel.dart';
 import 'package:my_album_app/viewmodels/album_name_search_viewmodel.dart';
 
@@ -827,6 +828,111 @@ void main() {
 
       expect(viewModel.lastMusicBrainzQuery, 'Kyougen');
       expect(viewModel.lastDiscogsQuery, 'Kyougen');
+    });
+
+    testWidgets('이름으로 찾기: 휴대폰 폭·글자 200%에서도 시트와 되돌리기 알림이 넘치지 않는다', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final repository = _FakeAlbumRepository();
+      final existing = Album(
+        id: 'big',
+        title: 'Before',
+        artists: const ['Ado'],
+      );
+      final viewModel = _FakeAlbumFormViewModel(
+        repository: repository,
+        discogsSearchError: 'Discogs 응답이 지연되고 있습니다. 잠시 후 다시 시도해주세요.',
+        musicBrainzSearchResults: [
+          for (var i = 0; i < 4; i++)
+            <String, dynamic>{
+              'id': 'mb-$i',
+              'title': '아주 긴 제목의 앨범 狂言 Deluxe Edition 초회한정반 $i',
+              'artist': 'Ado',
+              'year': '2022',
+              'format': 'CD',
+              'country': 'JP',
+              'trackCount': 14,
+              'catalogNumber': 'TYCT-6920$i',
+            },
+        ],
+        loadedMusicBrainzAlbumResult: existing.copyWith(
+          title: '狂言',
+          imagePath: '/cover.jpg',
+          formats: const ['CD'],
+          labels: const ['Universal'],
+          tracks: [for (var i = 0; i < 14; i++) Track(title: 't$i')],
+        ),
+      )..hasDiscogsTokenValue = true;
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AlbumFormViewModel>.value(
+          value: viewModel,
+          child: MaterialApp(
+            theme: AppDesign.light,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: AddScreen(albumToEdit: existing),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await _openNameSearch(tester);
+      expect(tester.takeException(), isNull, reason: '전체 보기(실패·결과·더 보기)');
+      // 큰 글자에서는 칩 줄이 옆으로 넘어가므로 칩을 보이게 넘긴 뒤 누른다
+      final mbChip = find.byKey(const ValueKey('search-scope-musicBrainz'));
+      await tester.ensureVisible(mbChip);
+      await tester.pumpAndSettle();
+      await tester.tap(mbChip);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '한 출처 보기');
+
+      final firstRow = find.byKey(
+        const ValueKey('search-result-musicBrainz-mb-0'),
+      );
+      await tester.ensureVisible(firstRow);
+      await tester.pumpAndSettle();
+      await tester.tap(firstRow);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '채운 뒤 되돌리기 알림');
+      expect(find.byKey(const ValueKey('fill-undo')), findsOneWidget);
+    });
+
+    testWidgets('이름으로 찾기: Discogs가 토큰을 거절하면 다시 시도 대신 토큰 고치기를 보인다', (
+      tester,
+    ) async {
+      final repository = _FakeAlbumRepository();
+      final viewModel = _FakeAlbumFormViewModel(
+        repository: repository,
+        discogsSearchError: 'Discogs 인증에 실패했습니다. 설정의 토큰을 확인해주세요.',
+      )..discogsTokenRejected = true;
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          viewModel: viewModel,
+          child: AddScreen(
+            albumToEdit: Album(id: 'x', title: '狂言', artists: const ['Ado']),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openNameSearch(tester, scope: AlbumSearchSource.discogs);
+      expect(find.text('Discogs 토큰이 맞지 않아요'), findsOneWidget);
+      expect(find.text('토큰 고치기'), findsOneWidget);
+      expect(find.text('다시 시도'), findsNothing);
+
+      await tester.tap(find.text('토큰 고치기'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('discogs-token-field')), findsOneWidget);
     });
 
     testWidgets('loads and autosaves the selected Discogs search result', (
@@ -2307,6 +2413,7 @@ class _FakeAlbumFormViewModel extends AlbumFormViewModel {
   String? lastDiscogsTitle;
   String? lastDiscogsQuery;
   bool hasDiscogsTokenValue = true;
+  bool discogsTokenRejected = false;
   int loadAlbumByIdCalls = 0;
   int? lastLoadedReleaseId;
   int updateCoverFromUrlCalls = 0;
@@ -2388,7 +2495,12 @@ class _FakeAlbumFormViewModel extends AlbumFormViewModel {
     discogsSearchCalls += 1;
     lastDiscogsQuery = query;
     final error = discogsSearchError;
-    if (error != null) throw DiscogsServiceException(error);
+    if (error != null) {
+      throw DiscogsServiceException(
+        error,
+        isTokenProblem: discogsTokenRejected,
+      );
+    }
     return discogsSearchResults;
   }
 

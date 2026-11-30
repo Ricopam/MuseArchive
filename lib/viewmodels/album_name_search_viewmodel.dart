@@ -15,7 +15,12 @@ enum SourceStatus { idle, loading, done, failed, needsToken }
 /// 출처 하나의 검색 상태
 @immutable
 class SourceSearchState {
-  const SourceSearchState._(this.status, this.results, this.message);
+  const SourceSearchState._(
+    this.status,
+    this.results,
+    this.message, {
+    this.isTokenRejected = false,
+  });
 
   const SourceSearchState.idle() : this._(SourceStatus.idle, const [], null);
   const SourceSearchState.loading()
@@ -27,11 +32,18 @@ class SourceSearchState {
   const SourceSearchState.needsToken()
     : this._(SourceStatus.needsToken, const [], null);
 
+  /// 넣어 둔 토큰을 서비스가 거절했다(다시 시도로는 풀리지 않는다)
+  const SourceSearchState.tokenRejected()
+    : this._(SourceStatus.needsToken, const [], null, isTokenRejected: true);
+
   final SourceStatus status;
   final List<Map<String, dynamic>> results;
 
   /// 실패 이유(실패일 때만)
   final String? message;
+
+  /// 토큰 필요 상태 가운데 '없음'이 아니라 '거절됨'인지
+  final bool isTokenRejected;
 }
 
 typedef AlbumSearcher = Future<List<Map<String, dynamic>>> Function(String);
@@ -43,13 +55,16 @@ class AlbumNameSearchViewModel extends ChangeNotifier {
     required Map<AlbumSearchSource, AlbumSearcher> searchers,
     required Future<bool> Function() hasDiscogsToken,
     required String Function(Object error) describeError,
+    bool Function(Object error)? isTokenError,
   }) : _searchers = searchers,
        _hasDiscogsToken = hasDiscogsToken,
-       _describeError = describeError;
+       _describeError = describeError,
+       _isTokenError = isTokenError ?? ((_) => false);
 
   final Map<AlbumSearchSource, AlbumSearcher> _searchers;
   final Future<bool> Function() _hasDiscogsToken;
   final String Function(Object error) _describeError;
+  final bool Function(Object error) _isTokenError;
 
   final Map<AlbumSearchSource, SourceSearchState> _states = {
     for (final s in AlbumSearchSource.values) s: const SourceSearchState.idle(),
@@ -125,7 +140,13 @@ class AlbumNameSearchViewModel extends ChangeNotifier {
       _set(source, SourceSearchState.done(results), generation);
     } catch (e) {
       debugPrint('${source.label} 이름 검색 실패: $e');
-      _set(source, SourceSearchState.failed(_describeError(e)), generation);
+      _set(
+        source,
+        _isTokenError(e)
+            ? const SourceSearchState.tokenRejected()
+            : SourceSearchState.failed(_describeError(e)),
+        generation,
+      );
     }
   }
 

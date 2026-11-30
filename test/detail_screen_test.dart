@@ -86,6 +86,7 @@ void main() {
         artists: const ['Detail Artist'],
         catalogNumber: 'CAT-1',
         labels: const ['Label X'],
+        description: 'Detail description',
       );
       repository = FakeAlbumRepository(albums: [album]);
       await openDetail(tester, album);
@@ -100,6 +101,10 @@ void main() {
         isSemantics(label: 'Detail Artist', isButton: true, hasTapAction: true),
       );
       final catalog = tester.getSemantics(find.text('카탈로그'));
+      // 설명 본문은 자기 글 크기만큼의 노드다(화면 전체 노드로 합쳐지지 않음)
+      final description = tester.getSemantics(find.text('Detail description'));
+      expect(description.label, 'Detail description');
+      expect(description.rect.height, lessThan(200));
       expect(catalog.label, contains('CAT-1'));
       expect(catalog.label, isNot(contains('Label X')));
     });

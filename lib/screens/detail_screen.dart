@@ -431,9 +431,13 @@ class _DetailScreenState extends State<DetailScreen> {
           child: Text('앨범 설명', style: textTheme.titleLarge),
         ),
         const SizedBox(height: 8),
+        // 경계가 없으면 본문이 상세 화면 전체 크기 노드로 합쳐져 빈 곳을 눌러도 이 글에 포커스가 간다
         _buildSectionContainer(
           context,
-          child: Text(_currentAlbum.description, style: textTheme.bodyMedium),
+          child: Semantics(
+            container: true,
+            child: Text(_currentAlbum.description, style: textTheme.bodyMedium),
+          ),
         ),
       ],
     );

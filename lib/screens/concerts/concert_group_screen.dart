@@ -13,6 +13,7 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/concert/unlock_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
 import 'concert_detail_screen.dart';
+import 'concerts_screen.dart';
 import '../../widgets/app_sheet.dart';
 
 /// 공연 탭의 '내 그룹' 줄: 그룹마다 합친 진행도 + '+ 새 그룹'
@@ -293,6 +294,47 @@ Future<void> showChooseGroupsSheet(BuildContext context, Concert concert) {
 }
 
 /// 그룹 상세: 이름(큰 제목) → 요약 → 합친 진행도 → 공연 목록 → 합친 곡 목록
+/// 그룹 안에서 공연 추가: 새로 기록하거나(그룹에 바로 들어감) 이미 기록한 공연을 넣는다.
+/// 그룹 밖 공연이 없으면 고를 것이 없으니 바로 새 공연 기록으로 간다.
+Future<void> _addConcert(BuildContext context, ConcertGroup group) async {
+  final outside = context.read<ConcertsViewModel>().concerts.where(
+    (c) => !group.concertIds.contains(c.id),
+  );
+  if (outside.isEmpty) {
+    return ConcertsScreen.openNewConcert(context, groupId: group.id);
+  }
+  final choice = await showAppSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          key: const ValueKey('group-add-new'),
+          leading: const Icon(CupertinoIcons.music_mic),
+          title: const Text('새 공연 기록하기'),
+          subtitle: Text('저장하면 ${group.name}에 바로 들어가요'),
+          onTap: () => Navigator.pop(sheet, 'new'),
+        ),
+        ListTile(
+          key: const ValueKey('group-add-existing'),
+          leading: const Icon(CupertinoIcons.square_stack),
+          title: const Text('기록한 공연 넣기'),
+          subtitle: Text('그룹 밖 공연 ${outside.length}곳에서 골라요'),
+          onTap: () => Navigator.pop(sheet, 'existing'),
+        ),
+      ],
+    ),
+  );
+  if (!context.mounted) return;
+  switch (choice) {
+    case 'new':
+      await ConcertsScreen.openNewConcert(context, groupId: group.id);
+    case 'existing':
+      await showGroupEditSheet(context, group: group);
+  }
+}
+
 class ConcertGroupScreen extends StatelessWidget {
   const ConcertGroupScreen({super.key, required this.groupId});
   final String groupId;
@@ -376,14 +418,14 @@ class ConcertGroupScreen extends StatelessWidget {
         SectionBlock(
           title: '공연 ${concerts.length}곳',
           inCard: true,
+          trailing: TextButton.icon(
+            key: const ValueKey('group-add-concert'),
+            onPressed: () => _addConcert(context, group),
+            icon: const Icon(CupertinoIcons.plus, size: 18),
+            label: const Text('공연 추가'),
+          ),
           child: concerts.isEmpty
-              ? ListTile(
-                  title: const Text('그룹에 공연을 넣어 보세요'),
-                  trailing: TextButton(
-                    onPressed: () => showGroupEditSheet(context, group: group),
-                    child: const Text('공연 넣기'),
-                  ),
-                )
+              ? const ListTile(title: Text('위 공연 추가로 공연을 넣어 보세요'))
               : Column(
                   children: [
                     for (final c in concerts)

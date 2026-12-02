@@ -138,6 +138,15 @@ class ConcertGroupsViewModel extends ChangeNotifier {
     await _store.put(group.copyWith(concertIds: [...kept, ...added]));
   }
 
+  /// 그룹 안에서 새로 기록한 공연을 그 그룹에 넣는다(이미 있으면 그대로)
+  Future<void> addConcert(String groupId, String concertId) async {
+    final group = _store.byId(groupId);
+    if (group == null || group.concertIds.contains(concertId)) return;
+    await _store.put(
+      group.copyWith(concertIds: [...group.concertIds, concertId]),
+    );
+  }
+
   Future<void> toggleConcert(String groupId, String concertId) async {
     final group = _store.byId(groupId);
     if (group == null) return;

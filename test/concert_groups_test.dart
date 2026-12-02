@@ -7,6 +7,8 @@ import 'package:my_album_app/domain/unlock.dart';
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/models/concert.dart';
 import 'package:my_album_app/models/track.dart';
+import 'package:my_album_app/screens/concerts/concert_group_screen.dart';
+import 'package:my_album_app/screens/concerts/concert_new_screen.dart';
 import 'package:my_album_app/screens/concerts/concerts_screen.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
 import 'package:my_album_app/utils/design_system.dart';
@@ -102,6 +104,14 @@ void main() {
 
       await vm.delete(g.id);
       expect(vm.groups, isEmpty);
+    });
+
+    test('그룹 안에서 새로 기록한 공연은 뒤에 붙고 두 번 넣지 않는다', () async {
+      final vm = groupsVm();
+      final g = await vm.create('원정', ['1']);
+      await vm.addConcert(g.id, '2');
+      await vm.addConcert(g.id, '2');
+      expect(vm.byId(g.id)!.concertIds, ['1', '2']);
     });
 
     test('지운 공연은 그룹에서 빠진다', () {
@@ -244,5 +254,67 @@ void main() {
 
     expect(find.byKey(const ValueKey('group-new')), findsOneWidget);
     expect(find.text('매지컬미라이 전체'), findsOneWidget);
+  });
+
+  testWidgets('그룹 안의 공연 추가: 그룹 밖 공연이 있으면 새 기록·기존 공연 넣기를 고르고, 없으면 바로 새 공연 기록', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repo = FakeAlbumRepository(albums: [mikuAlbum]);
+    final concerts = ConcertsViewModel(
+      MemoryRecordStore<Concert>(
+        fromMap: Concert.fromMap,
+        toMap: (c) => c.toMap(),
+        idOf: (c) => c.id,
+      ),
+    );
+    await concerts.update(concert('1', const [], name: '매지컬미라이 2024'));
+    await concerts.update(concert('2', const [], name: '매지컬미라이 2025'));
+    final groups = groupsVm();
+    final g = await groups.create('원정', ['1']);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+          ChangeNotifierProvider.value(value: concerts),
+          ChangeNotifierProvider.value(value: groups),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: ConcertGroupScreen(groupId: g.id),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('group-add-concert')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('group-add-new')), findsOneWidget);
+    expect(find.text('그룹 밖 공연 1곳에서 골라요'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('group-add-existing')));
+    await tester.pumpAndSettle();
+    // 기존 공연 고르기 시트(그룹 편집)가 열린다
+    expect(
+      find.byKey(const ValueKey('group-pick-매지컬미라이 2025')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('group-pick-매지컬미라이 2025')));
+    await tester.tap(find.byKey(const ValueKey('group-save')));
+    await tester.pumpAndSettle();
+    expect(groups.byId(g.id)!.concertIds, ['1', '2']);
+
+    // 이제 그룹 밖 공연이 없으니 바로 새 공연 기록 화면으로 간다
+    await tester.tap(find.byKey(const ValueKey('group-add-concert')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConcertNewScreen), findsOneWidget);
+    expect(
+      tester.widget<ConcertNewScreen>(find.byType(ConcertNewScreen)).groupId,
+      g.id,
+    );
   });
 }

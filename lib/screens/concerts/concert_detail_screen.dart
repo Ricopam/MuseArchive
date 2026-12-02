@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -18,6 +16,7 @@ import '../../viewmodels/concerts_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../artists/artist_detail_screen.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/concert/concert_photo.dart';
 import '../../widgets/concert/unlock_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
 import '../detail_screen.dart';
@@ -57,6 +56,8 @@ class ConcertDetailScreen extends StatelessWidget {
       concert.date,
       concert.venue,
     ].where((s) => s.isNotEmpty).join(' · ');
+    final photo = concert.photoPath;
+    final hasPhoto = photo != null && fileExistsSync(photo);
 
     return Scaffold(
       appBar: AppBar(
@@ -84,6 +85,22 @@ class ConcertDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
         children: [
+          // 고른 공연 사진을 맨 위에 크게 보인다(공연 카드와 같은 16:9)
+          if (hasPhoto)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 16),
+              child: ClipRRect(
+                key: const ValueKey('concert-detail-photo'),
+                borderRadius: BorderRadius.circular(AppRadius.large),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: ConcertPhoto(
+                    path: photo,
+                    semanticLabel: '${concert.name} 공연 사진',
+                  ),
+                ),
+              ),
+            ),
           if (eyebrow.isNotEmpty)
             Text(eyebrow, style: theme.textTheme.bodySmall),
           Text(
@@ -230,11 +247,7 @@ class _PhotoRow extends StatelessWidget {
           child: SizedBox.square(
             dimension: 56,
             child: hasPhoto
-                ? Image.file(
-                    File(concert.photoPath!),
-                    fit: BoxFit.cover,
-                    cacheWidth: 168,
-                  )
+                ? ConcertPhoto(path: concert.photoPath!)
                 : ColoredBox(
                     color: t.line,
                     child: Icon(CupertinoIcons.photo, color: t.text2),
@@ -242,7 +255,7 @@ class _PhotoRow extends StatelessWidget {
           ),
         ),
         title: const Text('공연 사진'),
-        subtitle: const Text('공연 카드와 저장 화면에 보여요'),
+        subtitle: const Text('공연 카드와 이 화면 맨 위에 보여요'),
         trailing: TextButton(
           key: const ValueKey('concert-photo-change'),
           onPressed: () async {

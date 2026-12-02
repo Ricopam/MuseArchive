@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +11,7 @@ import '../../utils/design_system.dart';
 import '../../utils/file_utils.dart';
 import '../../viewmodels/concerts_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
+import '../../widgets/concert/concert_photo.dart';
 import '../../widgets/concert/unlock_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
 import '../../viewmodels/concert_groups_viewmodel.dart';
@@ -65,13 +64,15 @@ class ConcertsScreen extends StatelessWidget {
     );
   }
 
-  static Future<void> openNewConcert(BuildContext context) {
+  /// 새 공연 기록. [groupId]를 주면(그룹 화면) 저장한 공연을 그 그룹에 넣는다.
+  static Future<void> openNewConcert(BuildContext context, {String? groupId}) {
     HapticService.lightTap();
     return Navigator.push(
       context,
       CupertinoPageRoute(
         fullscreenDialog: true,
         builder: (_) => ConcertNewScreen(
+          groupId: groupId,
           // 설정한 외부 불러오기만 보인다(서비스가 없으면 직접 입력만)
           sources: [
             if (context.read<SetlistFmService?>() case final setlist?)
@@ -132,11 +133,7 @@ class _ConcertCard extends StatelessWidget {
                 child: SizedBox.square(
                   dimension: 64,
                   child: hasPhoto
-                      ? Image.file(
-                          File(concert.photoPath!),
-                          fit: BoxFit.cover,
-                          cacheWidth: 192,
-                        )
+                      ? ConcertPhoto(path: concert.photoPath!)
                       : ColoredBox(
                           color: t.brandTint,
                           child: Icon(

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -6,10 +8,13 @@ import 'package:my_album_app/domain/unlock.dart';
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/models/concert.dart';
 import 'package:my_album_app/models/track.dart';
+import 'package:my_album_app/screens/concerts/concert_detail_screen.dart';
+import 'package:my_album_app/screens/concerts/concert_new_screen.dart';
 import 'package:my_album_app/screens/concerts/concerts_screen.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
 import 'package:my_album_app/utils/design_system.dart';
 import 'package:my_album_app/utils/korean_search_utils.dart';
+import 'package:my_album_app/viewmodels/concert_groups_viewmodel.dart';
 import 'package:my_album_app/viewmodels/concerts_viewmodel.dart';
 import 'package:my_album_app/viewmodels/home_viewmodel.dart';
 
@@ -199,6 +204,116 @@ void main() {
     await tester.pumpAndSettle();
     // 공연 탭은 요약 줄 없이 공연 카드의 진행도가 바로 보인다(시안 concerts)
     expect(find.text('1/3곡'), findsOneWidget);
+  });
+
+  testWidgets('그룹 화면에서 연 새 공연은 저장하면 그 그룹에 들어간다', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeAlbumRepository(
+      albums: [
+        album('book', ['群青']),
+      ],
+    );
+    final concerts = concertsVm();
+    final groups = ConcertGroupsViewModel(
+      MemoryRecordStore<ConcertGroup>(
+        fromMap: ConcertGroup.fromMap,
+        toMap: (g) => g.toMap(),
+        idOf: (g) => g.id,
+      ),
+    );
+    final g = await groups.create('원정', const []);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+          ChangeNotifierProvider.value(value: concerts),
+          ChangeNotifierProvider.value(value: groups),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: ConcertNewScreen(groupId: g.id),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('concert-name')),
+      '오사카 공연',
+    );
+    await tester.tap(find.byKey(const ValueKey('concert-manual')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('manual-songs')), '群青');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('manual-songs-done')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('match-save')));
+    await tester.pumpAndSettle();
+
+    final saved = concerts.concerts.single;
+    expect(groups.byId(g.id)!.concertIds, [saved.id]);
+  });
+
+  testWidgets('공연 사진을 고른 공연은 상세 화면 맨 위에 사진이 크게 보인다', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final dir = Directory.systemTemp.createTempSync('concert_photo_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final photo = File('${dir.path}/photo.jpg')..writeAsBytesSync([0, 1, 2]);
+
+    final repo = FakeAlbumRepository(albums: const []);
+    final concerts = concertsVm();
+    await concerts.update(
+      Concert(
+        id: 'c1',
+        name: '도쿄 공연',
+        artist: 'YOASOBI',
+        date: '2026-04-05',
+        venue: '',
+        songs: const [],
+        source: ConcertSource.manual,
+        createdAt: DateTime(2026),
+        photoPath: photo.path,
+      ),
+    );
+    await concerts.update(
+      Concert(
+        id: 'c2',
+        name: '사진 없는 공연',
+        artist: 'YOASOBI',
+        date: '',
+        venue: '',
+        songs: const [],
+        source: ConcertSource.manual,
+        createdAt: DateTime(2026),
+      ),
+    );
+    Future<void> open(String id) async {
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<IAlbumRepository>.value(value: repo),
+            ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+            ChangeNotifierProvider.value(value: concerts),
+          ],
+          child: MaterialApp(
+            theme: AppDesign.light,
+            home: ConcertDetailScreen(concertId: id),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    await open('c1');
+    expect(find.byKey(const ValueKey('concert-detail-photo')), findsOneWidget);
+    expect(find.bySemanticsLabel('도쿄 공연 공연 사진'), findsOneWidget);
+
+    await open('c2');
+    expect(find.byKey(const ValueKey('concert-detail-photo')), findsNothing);
   });
 
   testWidgets('공연이 없으면 첫 공연 추가를 안내한다', (tester) async {

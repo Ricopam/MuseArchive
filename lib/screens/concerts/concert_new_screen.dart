@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,12 +6,14 @@ import 'package:provider/provider.dart';
 import '../../models/concert.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
+import '../../viewmodels/concert_groups_viewmodel.dart';
 import '../../viewmodels/concerts_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/large_title_scaffold.dart';
 import 'concert_detail_screen.dart';
 import 'song_match_screen.dart';
 import '../../widgets/app_sheet.dart';
+import '../../widgets/concert/concert_photo.dart';
 
 /// 곡 목록을 외부에서 불러오는 방법 하나(setlist.fm·Spotify가 등록한다)
 class SongSourceOption {
@@ -60,10 +60,13 @@ class ImportedSongs {
 
 /// 새 공연: 공연 정보·사진 → 곡 목록 채우기 → 곡 맞추기 → 저장(PRD 4.4)
 class ConcertNewScreen extends StatefulWidget {
-  const ConcertNewScreen({super.key, this.sources = const []});
+  const ConcertNewScreen({super.key, this.sources = const [], this.groupId});
 
   /// 직접 입력 외에 쓸 수 있는 불러오기(설정된 서비스만)
   final List<SongSourceOption> sources;
+
+  /// 그룹 화면에서 열었으면 저장한 공연을 이 그룹에 바로 넣는다
+  final String? groupId;
 
   @override
   State<ConcertNewScreen> createState() => _ConcertNewScreenState();
@@ -173,6 +176,13 @@ class _ConcertNewScreenState extends State<ConcertNewScreen> {
         sourceUrl: sourceUrl,
         photoSourcePath: _photoPath,
       );
+      if (widget.groupId case final groupId?) {
+        if (!mounted) return;
+        await context.read<ConcertGroupsViewModel>().addConcert(
+          groupId,
+          concert.id,
+        );
+      }
       HapticService.success();
       if (!mounted) return;
       await Navigator.pushReplacement(
@@ -257,11 +267,7 @@ class _ConcertNewScreenState extends State<ConcertNewScreen> {
                                   color: t.text2,
                                 ),
                               )
-                            : Image.file(
-                                File(_photoPath!),
-                                fit: BoxFit.cover,
-                                cacheWidth: 144,
-                              ),
+                            : ConcertPhoto(path: _photoPath!),
                       ),
                     ),
                     title: const Text('공연 사진'),

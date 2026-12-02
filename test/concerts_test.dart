@@ -310,10 +310,86 @@ void main() {
 
     await open('c1');
     expect(find.byKey(const ValueKey('concert-detail-photo')), findsOneWidget);
-    expect(find.bySemanticsLabel('도쿄 공연 공연 사진'), findsOneWidget);
+    expect(find.bySemanticsLabel('도쿄 공연 공연 사진, 바꾸거나 빼기'), findsOneWidget);
+    // 사진 아래 '공연 사진' 설명 줄은 없다
+    expect(find.text('공연 사진'), findsNothing);
+    expect(find.byKey(const ValueKey('concert-photo-add')), findsNothing);
 
     await open('c2');
     expect(find.byKey(const ValueKey('concert-detail-photo')), findsNothing);
+    expect(find.byKey(const ValueKey('concert-photo-add')), findsOneWidget);
+  });
+
+  testWidgets('사진을 누르면 바꾸기·빼기 메뉴가 뜨고, 빼면 되돌릴 수 있고 되돌리지 않으면 파일을 지운다', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final dir = Directory.systemTemp.createTempSync('concert_photo_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final photo = File('${dir.path}/photo.jpg')..writeAsBytesSync([0, 1, 2]);
+
+    final removed = <String>[];
+    final concerts = ConcertsViewModel(
+      MemoryRecordStore<Concert>(
+        fromMap: Concert.fromMap,
+        toMap: (c) => c.toMap(),
+        idOf: (c) => c.id,
+      ),
+      persistPhoto: (src) async => src,
+      removePhoto: (path) async => removed.add(path),
+    );
+    await concerts.update(
+      Concert(
+        id: 'c1',
+        name: '도쿄 공연',
+        artist: '',
+        date: '',
+        venue: '',
+        songs: const [],
+        source: ConcertSource.manual,
+        createdAt: DateTime(2026),
+        photoPath: photo.path,
+      ),
+    );
+    final repo = FakeAlbumRepository(albums: const []);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+          ChangeNotifierProvider.value(value: concerts),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: const ConcertDetailScreen(concertId: 'c1'),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    Future<void> removeViaMenu() async {
+      await tester.tap(find.byKey(const ValueKey('concert-photo-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('다른 사진 고르기'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('concert-photo-remove')));
+      await tester.pumpAndSettle();
+    }
+
+    await removeViaMenu();
+    expect(concerts.byId('c1')!.photoPath, isNull);
+    expect(find.text('공연 사진을 뺐어요'), findsOneWidget);
+    await tester.tap(find.text('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(concerts.byId('c1')!.photoPath, photo.path);
+    expect(removed, isEmpty);
+
+    // 되돌리지 않고 알림이 닫히면 파일을 지운다
+    await removeViaMenu();
+    await tester.pump(const Duration(seconds: 12));
+    await tester.pumpAndSettle();
+    expect(removed, [photo.path]);
   });
 
   testWidgets('공연이 없으면 첫 공연 추가를 안내한다', (tester) async {

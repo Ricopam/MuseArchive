@@ -116,6 +116,19 @@ class Concert {
     createdAt: createdAt,
   );
 
+  /// 사진만 뺀 복사본(copyWith는 null로 지울 수 없어 따로 둔다)
+  Concert withoutPhoto() => Concert(
+    id: id,
+    name: name,
+    artist: artist,
+    date: date,
+    venue: venue,
+    songs: songs,
+    source: source,
+    sourceUrl: sourceUrl,
+    createdAt: createdAt,
+  );
+
   Map<String, dynamic> toMap() => {
     'id': id,
     'name': name,

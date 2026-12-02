@@ -140,6 +140,25 @@ class ConcertsViewModel extends ChangeNotifier {
     if (old != null && old != saved) await _removePhoto(old);
   }
 
+  /// 공연에서 사진을 뺀다. 되돌릴 수 있게 파일은 남겨 두고 뺀 사진 경로를 돌려준다.
+  Future<String?> detachPhoto(String concertId) async {
+    final concert = _store.byId(concertId);
+    final old = concert?.photoPath;
+    if (concert == null || old == null) return null;
+    await _store.put(concert.withoutPhoto());
+    return old;
+  }
+
+  /// [detachPhoto]로 뺀 사진을 되돌린다
+  Future<void> reattachPhoto(String concertId, String path) async {
+    final concert = _store.byId(concertId);
+    if (concert == null) return;
+    await _store.put(concert.copyWith(photoPath: path));
+  }
+
+  /// 되돌리지 않은 사진 파일을 지운다(되돌리기 알림이 닫힌 뒤)
+  Future<void> discardPhoto(String path) => _removePhoto(path);
+
   Future<void> delete(String concertId) async {
     final photo = _store.byId(concertId)?.photoPath;
     await _store.delete(concertId);

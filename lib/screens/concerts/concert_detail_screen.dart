@@ -85,22 +85,8 @@ class ConcertDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
         children: [
-          // 고른 공연 사진을 맨 위에 크게 보인다(공연 카드와 같은 16:9)
-          if (hasPhoto)
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 16),
-              child: ClipRRect(
-                key: const ValueKey('concert-detail-photo'),
-                borderRadius: BorderRadius.circular(AppRadius.large),
-                child: AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: ConcertPhoto(
-                    path: photo,
-                    semanticLabel: '${concert.name} 공연 사진',
-                  ),
-                ),
-              ),
-            ),
+          // 공연 사진: 있으면 맨 위에 크게(누르면 바꾸기·빼기), 없으면 제목 아래 '사진 추가'
+          if (hasPhoto) _PhotoHeader(concert: concert, path: photo),
           if (eyebrow.isNotEmpty)
             Text(eyebrow, style: theme.textTheme.bodySmall),
           Text(
@@ -121,6 +107,16 @@ class ConcertDetailScreen extends StatelessWidget {
                   ),
                 ),
                 child: Text('${concert.artist} 아티스트 페이지'),
+              ),
+            ),
+          if (!hasPhoto)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('concert-photo-add'),
+                onPressed: () => _pickPhoto(context, concert),
+                icon: const Icon(CupertinoIcons.photo, size: 18),
+                label: const Text('사진 추가'),
               ),
             ),
           const SizedBox(height: AppSpacing.blockGap),
@@ -186,8 +182,6 @@ class ConcertDetailScreen extends StatelessWidget {
                 '곡 목록 출처: ${concert.source.label}의 ${concert.artist} 셋리스트',
               ),
             ),
-          const SizedBox(height: AppSpacing.blockGap),
-          _PhotoRow(concert: concert),
         ],
       ),
       bottomNavigationBar: justSaved
@@ -228,56 +222,127 @@ class ConcertDetailScreen extends StatelessWidget {
   }
 }
 
-class _PhotoRow extends StatelessWidget {
-  const _PhotoRow({required this.concert});
+/// 공연 사진을 골라 바꾼다(없으면 넣는다)
+Future<void> _pickPhoto(BuildContext context, Concert concert) async {
+  try {
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (picked == null || !context.mounted) return;
+    await context.read<ConcertsViewModel>().changePhoto(
+      concert.id,
+      picked.path,
+    );
+  } catch (e) {
+    debugPrint('공연 사진 바꾸기 실패: $e');
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('사진을 바꾸지 못했어요. 다시 시도해 주세요')));
+    }
+  }
+}
+
+/// 사진을 뺀다. 흔하고 되돌릴 수 있는 일이라 확인 창 대신 되돌리기 알림을 주고,
+/// 알림이 닫힐 때까지 되돌리지 않으면 그때 파일을 지운다.
+Future<void> _removePhoto(BuildContext context, Concert concert) async {
+  final concerts = context.read<ConcertsViewModel>();
+  final messenger = ScaffoldMessenger.of(context);
+  HapticService.warning();
+  final old = await concerts.detachPhoto(concert.id);
+  if (old == null) return;
+  var undone = false;
+  final controller = showUndoSnackBar(
+    messenger,
+    message: '공연 사진을 뺐어요',
+    onUndo: () {
+      undone = true;
+      concerts.reattachPhoto(concert.id, old);
+    },
+  );
+  await controller.closed;
+  if (!undone) await concerts.discardPhoto(old);
+}
+
+/// 사진을 누르면 뜨는 메뉴(Apple Music 재생목록 표지처럼 사진 자체를 눌러 고친다)
+Future<void> _showPhotoMenu(BuildContext context, Concert concert) {
+  HapticService.lightTap();
+  return showAppSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          key: const ValueKey('concert-photo-change'),
+          leading: const Icon(CupertinoIcons.photo_on_rectangle),
+          title: const Text('다른 사진 고르기'),
+          onTap: () {
+            Navigator.pop(sheet);
+            _pickPhoto(context, concert);
+          },
+        ),
+        ListTile(
+          key: const ValueKey('concert-photo-remove'),
+          leading: Icon(CupertinoIcons.trash, color: sheet.tokens.danger),
+          title: Text('사진 빼기', style: TextStyle(color: sheet.tokens.danger)),
+          onTap: () {
+            Navigator.pop(sheet);
+            _removePhoto(context, concert);
+          },
+        ),
+      ],
+    ),
+  );
+}
+
+/// 맨 위 공연 사진(16:9). 사진을 누르거나 오른쪽 아래 카메라 버튼으로 바꾸기·빼기 메뉴를 연다.
+/// 사진 아래에 '공연 사진' 같은 설명 줄을 두지 않는다(사진이 곧 그 자리의 이름이다).
+class _PhotoHeader extends StatelessWidget {
+  const _PhotoHeader({required this.concert, required this.path});
   final Concert concert;
+  final String path;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    final hasPhoto =
-        concert.photoPath != null && fileExistsSync(concert.photoPath!);
-    return Material(
-      color: t.surface,
-      borderRadius: BorderRadius.circular(AppRadius.medium),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.small),
-          child: SizedBox.square(
-            dimension: 56,
-            child: hasPhoto
-                ? ConcertPhoto(path: concert.photoPath!)
-                : ColoredBox(
-                    color: t.line,
-                    child: Icon(CupertinoIcons.photo, color: t.text2),
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 16),
+      child: ClipRRect(
+        key: const ValueKey('concert-detail-photo'),
+        borderRadius: BorderRadius.circular(AppRadius.large),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Semantics(
+                button: true,
+                label: '${concert.name} 공연 사진, 바꾸거나 빼기',
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () => _showPhotoMenu(context, concert),
+                  child: ConcertPhoto(path: path),
+                ),
+              ),
+              // 사진 위에서 고칠 수 있다는 단서: 반투명 원 위 카메라
+              Positioned(
+                right: 8,
+                bottom: 8,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    key: const ValueKey('concert-photo-menu'),
+                    tooltip: '사진 바꾸기·빼기',
+                    onPressed: () => _showPhotoMenu(context, concert),
+                    icon: const Icon(
+                      CupertinoIcons.camera_fill,
+                      size: 20,
+                      color: Colors.white,
+                    ),
                   ),
+                ),
+              ),
+            ],
           ),
-        ),
-        title: const Text('공연 사진'),
-        subtitle: const Text('공연 카드와 이 화면 맨 위에 보여요'),
-        trailing: TextButton(
-          key: const ValueKey('concert-photo-change'),
-          onPressed: () async {
-            try {
-              final picked = await ImagePicker().pickImage(
-                source: ImageSource.gallery,
-              );
-              if (picked == null || !context.mounted) return;
-              await context.read<ConcertsViewModel>().changePhoto(
-                concert.id,
-                picked.path,
-              );
-            } catch (e) {
-              debugPrint('공연 사진 바꾸기 실패: $e');
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('사진을 바꾸지 못했어요. 다시 시도해 주세요')),
-                );
-              }
-            }
-          },
-          child: const Text('바꾸기'),
         ),
       ),
     );

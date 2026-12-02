@@ -36,6 +36,7 @@ body.has-cta .page, body:has(> .cta) .page { padding-bottom: calc(var(--h-btn) +
 .appbar-title { text-align: center; font-size: var(--fs-strong); font-weight: var(--fw-strong); }
 .appbar-btn { width: 44px; height: 44px; display: grid; place-items: center; color: var(--c-text-1); }
 .appbar-btn svg { width: var(--icon); height: var(--icon); }
+.appbar-end { display: flex; justify-self: end; }   /* 오른쪽 버튼이 둘일 때(예: 곡 화면 하트·메뉴) */
 
 /* 큰 제목 영역 (홈·화면 첫머리) — a.hero 로 쓰면 눌러서 이동하는 머리글 */
 .hero { padding: var(--stack-l) var(--page-x) var(--stack-m); display: flex; flex-direction: column; gap: var(--stack-s); }
@@ -499,3 +500,7 @@ button.row { width: 100%; text-align: left; }
 .done.has-action { display: flex; flex-wrap: wrap; align-items: center; gap: var(--stack-s) var(--stack-m); }
 .done.has-action > span { flex: 1 1 12em; min-width: 0; }
 .done.has-action > .btn { flex: none; margin-left: auto; }
+
+/* 즐겨찾는 곡 표시 — 줄 오른쪽 꺾쇠 앞의 작은 채운 하트. 누르는 버튼이 아니라 상태 표시(바꾸기는 길게 누르기·곡 화면 하트) */
+.row-trail .fav-mark { display: inline-flex; }
+.row-trail .fav-mark svg { width: 16px; height: 16px; color: var(--c-brand-line); fill: currentColor; }

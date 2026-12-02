@@ -80,6 +80,9 @@ class AlbumLinksViewModel extends ChangeNotifier {
 
   String? linkIdOf(String albumId) => _linkIdByAlbum[albumId];
 
+  /// 묶음이 바뀔 때마다 달라지는 값(화면의 계산 결과를 다시 쓸지 판단)
+  Object get version => _linkIdByAlbum;
+
   /// 이 앨범과 묶인 판 중 지금 있는 것(자기 포함, [albums] 순서). 묶음이 없으면 자기만.
   List<Album> membersOf(Album album, List<Album> albums) {
     final linkId = linkIdOf(album.id);

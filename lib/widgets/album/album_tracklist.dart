@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../../domain/disc_layout.dart';
 import '../../models/album.dart';
+import '../../models/song_decision.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
+import '../favorite_mark.dart';
 
 /// 수록곡: 디스크·LP 면 머리 행과 디스크마다 다시 매긴 번호.
 /// 같은 앨범으로 묶인 판이 여럿이면 판마다 수록곡을 바꿔 볼 수 있다(PRD 4.7).
@@ -13,11 +15,15 @@ class AlbumTracklist extends StatefulWidget {
     super.key,
     required this.editions,
     required this.initial,
+    this.favorites = const {},
   });
 
   /// 바꿔 볼 판(한 장이면 전환 없음)
   final List<Album> editions;
   final Album initial;
+
+  /// 즐겨찾은 곡(같은 곡 묶음 기준으로 계산해 넘긴다). 줄 오른쪽에 별로 보인다
+  final Set<SongRef> favorites;
 
   @override
   State<AlbumTracklist> createState() => _AlbumTracklistState();
@@ -119,6 +125,15 @@ class _AlbumTracklistState extends State<AlbumTracklist> {
                         ),
                       ),
                       title: Text(item.track.title),
+                      trailing:
+                          widget.favorites.contains(
+                            SongRef(
+                              albumId: _selectedId,
+                              trackId: item.track.id,
+                            ),
+                          )
+                          ? const FavoriteMark()
+                          : null,
                       subtitle:
                           (item.track.titleKr != null &&
                               item.track.titleKr!.isNotEmpty)

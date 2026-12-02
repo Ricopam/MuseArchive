@@ -5,6 +5,8 @@ import '../../domain/song_identity.dart';
 import '../../models/song_decision.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
+import '../../models/favorite_song.dart';
+import '../../viewmodels/favorite_songs_viewmodel.dart';
 import '../../viewmodels/song_decisions_viewmodel.dart';
 import '../../widgets/album/cover_thumb.dart';
 import '../../widgets/app_sheet.dart';
@@ -20,13 +22,21 @@ Future<void> _decideWithUndo(
   required String message,
 }) async {
   final decisions = context.read<SongDecisionsViewModel>();
+  final favorites = context.read<FavoriteSongsViewModel?>();
   final messenger = ScaffoldMessenger.of(context);
   final decision = await decisions.decide(kind, a, b);
+  // 따로 본 곡은 원래 묶음의 즐겨찾기를 따라가지 않는다(되돌리면 함께 되돌린다)
+  final dropped = kind == SongDecisionKind.split
+      ? await favorites?.forget(b) ?? const <FavoriteSong>[]
+      : const <FavoriteSong>[];
   messenger.hideCurrentSnackBar();
   showUndoSnackBar(
     messenger,
     message: message,
-    onUndo: () => decisions.undo(decision),
+    onUndo: () {
+      decisions.undo(decision);
+      if (dropped.isNotEmpty) favorites?.restore(dropped);
+    },
   );
 }
 

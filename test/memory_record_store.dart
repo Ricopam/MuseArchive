@@ -47,6 +47,12 @@ class MemoryRecordStore<T> extends RecordStore<T> {
   }
 
   @override
+  Future<void> deleteAll(Iterable<String> ids) async {
+    ids.forEach(_data.remove);
+    _changes.value++;
+  }
+
+  @override
   List<Map<String, dynamic>> exportRecords() => _data.values.toList();
 
   @override

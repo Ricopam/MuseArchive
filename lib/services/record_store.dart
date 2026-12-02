@@ -62,6 +62,9 @@ class RecordStore<T> implements BackupSection {
 
   Future<void> delete(String id) => _box.delete(id);
 
+  /// 여러 기록을 한 번에 지운다(중간 상태가 화면에 보이지 않게)
+  Future<void> deleteAll(Iterable<String> ids) => _box.deleteAll(ids);
+
   @override
   List<Map<String, dynamic>> exportRecords() => [
     // 형식이 깨진 기록 하나 때문에 백업 전체가 실패하지 않게 건너뛴다

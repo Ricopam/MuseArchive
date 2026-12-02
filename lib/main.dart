@@ -21,6 +21,7 @@ import 'viewmodels/concert_groups_viewmodel.dart';
 import 'viewmodels/concerts_viewmodel.dart';
 import 'viewmodels/folders_viewmodel.dart';
 import 'viewmodels/home_viewmodel.dart';
+import 'viewmodels/favorite_songs_viewmodel.dart';
 import 'viewmodels/song_decisions_viewmodel.dart';
 import 'viewmodels/global_artist_settings.dart';
 
@@ -40,6 +41,8 @@ void main() async {
   final concertGroupStore = createConcertGroupStore();
   // 같은 곡 결정(별도 Hive 박스, 백업 song_decisions.json)
   final songDecisionStore = createSongDecisionStore();
+  // 곡 즐겨찾기(별도 Hive 박스, 백업 favorite_songs.json)
+  final favoriteSongStore = createFavoriteSongStore();
   final DiscogsService discogsService = DiscogsService();
   final VocadbService vocadbService = VocadbService();
   final MusicBrainzService musicBrainzService = MusicBrainzService();
@@ -53,12 +56,14 @@ void main() async {
   await concertStore.open();
   await concertGroupStore.open();
   await songDecisionStore.open();
+  await favoriteSongStore.open();
   albumRepository.attachBackupSections([
     folderStore,
     albumLinkStore,
     concertStore,
     concertGroupStore,
     songDecisionStore,
+    favoriteSongStore,
   ]);
   await loadTheme();
 
@@ -95,6 +100,9 @@ void main() async {
         ),
         ChangeNotifierProvider(
           create: (context) => SongDecisionsViewModel(songDecisionStore),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => FavoriteSongsViewModel(favoriteSongStore),
         ),
         // 아티스트 요약: 앨범·같은 곡 결정·같은 앨범 묶음을 읽어 함께 쓴다
         ChangeNotifierProvider(

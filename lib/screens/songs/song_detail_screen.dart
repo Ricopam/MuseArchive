@@ -10,6 +10,7 @@ import '../../utils/design_system.dart';
 import '../../services/i_album_repository.dart';
 import '../../viewmodels/album_links_viewmodel.dart';
 import '../../viewmodels/concerts_viewmodel.dart';
+import '../../viewmodels/favorite_songs_viewmodel.dart';
 import '../../viewmodels/song_decisions_viewmodel.dart';
 import '../../viewmodels/songs_viewmodel.dart';
 import '../../widgets/album/album_grid.dart';
@@ -19,6 +20,7 @@ import '../artists/artist_detail_screen.dart';
 import '../concerts/concert_detail_screen.dart';
 import '../detail_screen.dart';
 import 'all_songs_screen.dart' show songCountLine;
+import 'song_favorite.dart';
 import 'song_sheets.dart';
 import '../../widgets/app_sheet.dart';
 
@@ -37,6 +39,7 @@ Future<void> openSongDetail(
           context.read<SongDecisionsViewModel>(),
           context.read<AlbumLinksViewModel>(),
           concerts: context.read<ConcertsViewModel>(),
+          favorites: context.read<FavoriteSongsViewModel?>(),
         )..load(),
         child: SongDetailScreen(
           lead: group.lead,
@@ -98,6 +101,19 @@ class SongDetailScreen extends StatelessWidget {
         if (group.versions.length > 1) '버전 ${group.versions.length}',
       ].join(' · '),
       actions: [
+        if (context.watch<FavoriteSongsViewModel?>() case final favorites?)
+          IconButton(
+            key: const ValueKey('song-favorite'),
+            // 위시리스트 별처럼 상태에 따라 할 일을 이름으로 알린다
+            tooltip: favorites.isFavorite(group) ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기',
+            isSelected: favorites.isFavorite(group),
+            icon: const Icon(CupertinoIcons.star),
+            selectedIcon: Icon(
+              CupertinoIcons.star_fill,
+              color: context.tokens.brand,
+            ),
+            onPressed: () => toggleFavoriteSong(context, group),
+          ),
         if (group.entries.length > 1)
           IconButton(
             tooltip: '곡 메뉴',

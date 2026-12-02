@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/song_identity.dart';
@@ -8,6 +9,7 @@ import '../../services/i_album_repository.dart';
 import '../../utils/design_system.dart';
 import '../../viewmodels/album_links_viewmodel.dart';
 import '../../viewmodels/concerts_viewmodel.dart';
+import '../../viewmodels/favorite_songs_viewmodel.dart';
 import '../../viewmodels/song_decisions_viewmodel.dart';
 import '../../viewmodels/songs_viewmodel.dart';
 import '../../widgets/album/cover_thumb.dart';
@@ -16,6 +18,7 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
 import '../add_screen.dart';
 import 'song_detail_screen.dart';
+import 'song_favorite.dart';
 import 'song_sheets.dart';
 import '../../widgets/app_sheet.dart';
 
@@ -36,6 +39,7 @@ class AllSongsScreen extends StatelessWidget {
         context.read<AlbumLinksViewModel>(),
         artistName: artistName,
         concerts: context.read<ConcertsViewModel>(),
+        favorites: context.read<FavoriteSongsViewModel?>(),
       )..load(),
       child: _SongsView(repository: repository, artistName: artistName),
     );
@@ -116,9 +120,13 @@ class _SongsViewState extends State<_SongsView> {
       );
     }
     final rows = vm.visible;
+    final isFavoritesView = vm.filter == SongFilter.favorites;
+    final canFavorite = context.read<FavoriteSongsViewModel?>() != null;
     return LargeTitleScaffold(
       title: _title,
-      lead: widget.artistName == null
+      lead: isFavoritesView
+          ? '즐겨찾기 ${vm.favoriteCount}곡 · 곡 ${vm.groups.length}개 중'
+          : widget.artistName == null
           ? '곡 ${vm.groups.length}개 · 여러 앨범에 실린 곡 ${vm.multiAlbumCount}개'
           : '${vm.groups.length}곡 · 앨범 ${vm.albumCount}장',
       actions: [sortButton],
@@ -126,7 +134,27 @@ class _SongsViewState extends State<_SongsView> {
       itemBuilder: (context, i) => _SongRow(
         group: rows[i],
         showArtist: widget.artistName == null,
+        // 즐겨찾기만 보는 중에는 모든 줄이 즐겨찾기라 표시를 생략한다
+        isFavorite: !isFavoritesView && vm.isFavorite(rows[i]),
         onTap: () => _openDetail(rows[i]),
+        favoriteActionLabel: canFavorite
+            ? (vm.isFavorite(rows[i]) ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기')
+            : null,
+        onToggleFavorite: canFavorite
+            ? () => toggleFavoriteSong(
+                context,
+                rows[i],
+                showUndo: isFavoritesView,
+              )
+            : null,
+        onLongPress: canFavorite
+            ? () => showSongMenu(
+                context,
+                rows[i],
+                subtitle: _menuSubtitle(rows[i]),
+                showUndo: isFavoritesView,
+              )
+            : null,
       ),
       children: [
         if (vm.suggestions.isNotEmpty)
@@ -154,7 +182,29 @@ class _SongsViewState extends State<_SongsView> {
           onSelected: vm.setFilter,
         ),
         const SizedBox(height: 8),
-        if (rows.isEmpty)
+        if (rows.isEmpty && isFavoritesView && vm.query.trim().isEmpty)
+          SizedBox(
+            height: 320,
+            child: EmptyState(
+              icon: CupertinoIcons.star,
+              message: '아직 즐겨찾기한 곡이 없어요\n곡 화면 위쪽 별을 누르거나, 목록에서 곡을 길게 눌러 넣어요',
+              actionLabel: '모든 곡 보기',
+              onAction: () => vm.setFilter(SongFilter.all),
+            ),
+          )
+        else if (rows.isEmpty && isFavoritesView)
+          // 즐겨찾기가 없는 것과 구분: 모든 곡에는 있을 수 있다
+          _Message(
+            text: '‘${vm.query.trim()}’와 맞는 즐겨찾기 곡이 없어요',
+            actionLabel: '모든 곡에서 찾기',
+            onAction: () => vm.setFilter(SongFilter.all),
+            secondaryLabel: '검색어 지우기',
+            onSecondary: () {
+              _search.clear();
+              vm.setQuery('');
+            },
+          )
+        else if (rows.isEmpty)
           _Message(
             text: vm.query.trim().isNotEmpty
                 ? '‘${vm.query.trim()}’ 검색 결과가 없어요'
@@ -172,6 +222,12 @@ class _SongsViewState extends State<_SongsView> {
       ],
     );
   }
+
+  /// 길게 누르기 메뉴 미리보기 부제(아티스트 · 앨범 수)
+  String _menuSubtitle(SongGroup group) => [
+    if (widget.artistName == null) group.lead.album.artist,
+    songCountLine(group),
+  ].join(' · ');
 
   Future<void> _openDetail(SongGroup group) async {
     HapticService.lightTap();
@@ -261,11 +317,25 @@ class _SongRow extends StatelessWidget {
     required this.group,
     required this.showArtist,
     required this.onTap,
+    this.isFavorite = false,
+    this.onLongPress,
+    this.favoriteActionLabel,
+    this.onToggleFavorite,
   });
 
   final SongGroup group;
   final bool showArtist;
   final VoidCallback onTap;
+
+  /// 꺾쇠 앞에 별 표시(즐겨찾기만 보는 중에는 끈다)
+  final bool isFavorite;
+
+  /// 길게 누르기 메뉴(즐겨찾기 넣기·빼기)
+  final VoidCallback? onLongPress;
+
+  /// 화면 읽기의 '동작' 목록에 바로 두는 즐겨찾기 넣기·빼기(길게 누르기를 찾지 않아도 되게)
+  final String? favoriteActionLabel;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -280,10 +350,20 @@ class _SongRow extends StatelessWidget {
     final line2 = songCountLine(group);
     return Semantics(
       button: true,
-      label: '${group.title}, $line2',
+      label: [group.title, if (isFavorite) '즐겨찾기', line2].join(', '),
       excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      customSemanticsActions:
+          favoriteActionLabel != null && onToggleFavorite != null
+          ? {
+              CustomSemanticsAction(label: favoriteActionLabel!):
+                  onToggleFavorite!,
+            }
+          : null,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
@@ -319,6 +399,10 @@ class _SongRow extends StatelessWidget {
                   ],
                 ),
               ),
+              if (isFavorite) ...[
+                const FavoriteMark(),
+                const SizedBox(width: 8),
+              ],
               Icon(CupertinoIcons.chevron_right, size: 18, color: t.text2),
             ],
           ),
@@ -341,11 +425,15 @@ class _Message extends StatelessWidget {
     required this.text,
     required this.actionLabel,
     required this.onAction,
+    this.secondaryLabel,
+    this.onSecondary,
   });
 
   final String text;
   final String actionLabel;
   final VoidCallback onAction;
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -360,6 +448,8 @@ class _Message extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           TextButton(onPressed: onAction, child: Text(actionLabel)),
+          if (secondaryLabel != null && onSecondary != null)
+            TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
         ],
       ),
     );

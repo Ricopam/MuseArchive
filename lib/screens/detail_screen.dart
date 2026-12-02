@@ -6,8 +6,12 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../domain/disc_layout.dart';
 import '../domain/edition.dart';
+import '../domain/song_identity.dart';
 import '../models/album.dart';
+import '../models/song_decision.dart';
 import '../viewmodels/album_links_viewmodel.dart';
+import '../viewmodels/favorite_songs_viewmodel.dart';
+import '../viewmodels/song_decisions_viewmodel.dart';
 import '../viewmodels/home_viewmodel.dart';
 import '../widgets/album/album_editions_section.dart';
 import '../widgets/album/album_tracklist.dart';
@@ -462,7 +466,44 @@ class _DetailScreenState extends State<DetailScreen> {
       key: ValueKey('tracklist-${_currentAlbum.id}'),
       editions: members,
       initial: _currentAlbum,
+      favorites: _favoriteSongs(context),
     );
+  }
+
+  /// 즐겨찾은 곡 위치: 같은 곡 묶음 기준이라 다른 앨범에서 즐겨찾은 같은 곡도 별로 보인다
+  /// 앨범·같은 곡 결정·같은 앨범 묶음·즐겨찾기가 그대로면 다시 묶지 않는다(빌드마다 전체 곡을 묶지 않게)
+  (List<Object?>, Set<SongRef>)? _favoriteSongsCache;
+
+  Set<SongRef> _favoriteSongs(BuildContext context) {
+    final favorites = context.watch<FavoriteSongsViewModel?>();
+    if (favorites == null || favorites.isEmpty) return const {};
+    final albums = _allAlbums(context);
+    final decisions =
+        context.watch<SongDecisionsViewModel?>()?.decisions ?? const [];
+    final links = context.watch<AlbumLinksViewModel?>();
+    final inputs = [albums, decisions, links?.version, favorites.version];
+    final cached = _favoriteSongsCache;
+    if (cached != null && _sameObjects(cached.$1, inputs)) return cached.$2;
+    final groups = groupSongs(
+      albums,
+      decisions: decisions,
+      albumGroupOf: links?.linkIdOf,
+    );
+    final result = {
+      for (final g in groups)
+        if (favorites.isFavorite(g))
+          for (final e in g.entries) e.ref,
+    };
+    _favoriteSongsCache = (inputs, result);
+    return result;
+  }
+
+  static bool _sameObjects(List<Object?> a, List<Object?> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!identical(a[i], b[i])) return false;
+    }
+    return true;
   }
 
   Widget _buildSectionContainer(BuildContext context, {required Widget child}) {

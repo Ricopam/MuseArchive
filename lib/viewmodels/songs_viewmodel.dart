@@ -7,11 +7,13 @@ import '../services/i_album_repository.dart';
 import '../utils/korean_search_utils.dart';
 import 'album_links_viewmodel.dart';
 import 'concerts_viewmodel.dart';
+import 'favorite_songs_viewmodel.dart';
 import 'song_decisions_viewmodel.dart';
 
 /// 곡 거르기 칩(시안 songs·artist-songs)
 enum SongFilter {
   all('전체'),
+  favorites('즐겨찾기'),
   multiAlbum('여러 앨범'),
   // 라이브·리믹스처럼 다른 버전이 있는 곡(이름만으로 뜻이 보이게 '다른 버전'으로 적는다)
   versions('다른 버전 있음'),
@@ -23,7 +25,7 @@ enum SongFilter {
   final String label;
 
   /// 모든 곡의 칩
-  static const songs = [all, multiAlbum, versions, wishlistOnly];
+  static const songs = [all, favorites, multiAlbum, versions, wishlistOnly];
 
   /// 아티스트별 내 곡의 칩
   static const artist = [all, collection, wishlistOnly, concertOn];
@@ -48,10 +50,13 @@ class SongsViewModel extends ChangeNotifier {
     this._links, {
     this.artistName,
     ConcertsViewModel? concerts,
-  }) : _concerts = concerts {
+    FavoriteSongsViewModel? favorites,
+  }) : _concerts = concerts,
+       _favorites = favorites {
     _decisions.addListener(_regroup);
     _links.addListener(_regroup);
     _concerts?.addListener(_invalidate);
+    _favorites?.addListener(_invalidate);
   }
 
   final IAlbumRepository _repository;
@@ -60,6 +65,14 @@ class SongsViewModel extends ChangeNotifier {
 
   /// '공연 켜짐' 칩: 공연 곡에 연결된 곡(없으면 칩이 아무것도 고르지 않는다)
   final ConcertsViewModel? _concerts;
+
+  /// '즐겨찾기' 칩과 곡 줄의 별 표시(없으면 즐겨찾은 곡이 없는 것으로 본다)
+  final FavoriteSongsViewModel? _favorites;
+
+  bool isFavorite(SongGroup group) => _favorites?.isFavorite(group) ?? false;
+
+  /// 즐겨찾은 곡 수(요약 줄)
+  int get favoriteCount => _groups.where(isFavorite).length;
 
   /// 아티스트별 내 곡: 이 아티스트가 앨범 아티스트 목록에 있는 곡만(null이면 모든 곡)
   final String? artistName;
@@ -176,6 +189,7 @@ class SongsViewModel extends ChangeNotifier {
         : _groups.where(_matchesQuery(_query.trim())).toList();
     final filtered = matched.where(switch (_filter) {
       SongFilter.all => (_) => true,
+      SongFilter.favorites => isFavorite,
       SongFilter.multiAlbum => (g) => g.albumCount > 1,
       SongFilter.versions => (g) => g.versions.length > 1,
       SongFilter.collection => (g) => g.collectionCount > 0,
@@ -239,6 +253,7 @@ class SongsViewModel extends ChangeNotifier {
     _decisions.removeListener(_regroup);
     _links.removeListener(_regroup);
     _concerts?.removeListener(_invalidate);
+    _favorites?.removeListener(_invalidate);
     super.dispose();
   }
 }

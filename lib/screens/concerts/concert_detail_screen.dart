@@ -8,7 +8,12 @@ import '../../domain/unlock.dart';
 import '../../models/album.dart';
 import '../../models/concert.dart';
 import '../../services/haptic_service.dart';
-import '../../services/musicbrainz_service.dart';
+import '../../services/i_album_repository.dart';
+import '../../services/song_album_finder.dart';
+import '../../domain/song_album_candidates.dart';
+import '../../widgets/animation_widgets.dart';
+import '../add/album_name_search_sheet.dart' show AlbumSearchPicked;
+import '../add_screen.dart';
 import '../../utils/design_system.dart';
 import '../../utils/file_utils.dart';
 import '../../utils/korean_search_utils.dart';
@@ -388,8 +393,8 @@ class _SongRow extends StatelessWidget {
   }
 }
 
-/// 곡의 수록 앨범: 내 앨범(보관함·위시리스트) + 다른 앨범(MusicBrainz).
-/// 무엇을 사면 해금되는지 알려 준다(PRD 4.4).
+/// 곡의 수록 앨범: 내 앨범(보관함·위시리스트) + 다른 앨범(MusicBrainz·VocaDB).
+/// 무엇을 사면 해금되는지 알려 주고, 다른 앨범을 누르면 위시리스트에 넣어 곡을 연결한다(PRD 4.4).
 Future<void> showSongAlbumsSheet(
   BuildContext context, {
   required Concert concert,
@@ -423,20 +428,100 @@ class _SongAlbumsSheet extends StatefulWidget {
 }
 
 class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
-  late Future<List<RecordingRelease>> _others = _load();
+  late Future<List<SongAlbumCandidate>> _others = _load();
 
-  Future<List<RecordingRelease>> _load() =>
-      context.read<MusicBrainzService?>()?.searchRecordingReleases(
+  /// 다른 앨범 줄을 눌러 앨범 추가 화면을 보는 중(겹쳐 열기 방지)
+  bool _isAdding = false;
+
+  Future<List<SongAlbumCandidate>> _load() =>
+      context.read<SongAlbumFinder?>()?.find(
         widget.song.link?.trackTitle ?? widget.song.title,
         artist: widget.concert.artist,
       ) ??
       Future.value(const []);
 
+  /// 고른 앨범을 그 정보로 채운 앨범 추가 화면(위시리스트)으로 연다.
+  /// 돌아왔을 때 새로 생긴 앨범이 있으면 이 공연의 연결 안 된 곡을 그 앨범에 연결하고 결과를 알린다.
+  Future<void> _addToWishlist(SongAlbumCandidate candidate) async {
+    if (_isAdding) return;
+    setState(() => _isAdding = true);
+    HapticService.lightTap();
+    final repository = context.read<IAlbumRepository>();
+    final concerts = context.read<ConcertsViewModel>();
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final before = {for (final a in await repository.getAll()) a.id};
+      // 기다리는 사이 시트를 닫았으면 앨범 추가 화면을 열지 않는다
+      if (!mounted) return;
+      await navigator.push(
+        AnimatedPageRoute(
+          page: AddScreen(
+            isWishlist: true,
+            pickOnOpen: AlbumSearchPicked(
+              candidate.source,
+              candidate.id,
+              candidate.title,
+            ),
+          ),
+        ),
+      );
+      final added = [
+        for (final a in await repository.getAll())
+          if (!before.contains(a.id)) a,
+      ];
+      // 저장하지 않고 돌아왔으면 시트를 그대로 둔다
+      if (added.isEmpty || !mounted) return;
+      final songsBefore = concerts.byId(widget.concert.id)?.songs;
+      final linked = await concerts.linkUnlinked(
+        widget.concert.id,
+        SongIndex(added),
+      );
+      if (!mounted) return;
+      navigator.pop();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              linked > 0
+                  ? '위시리스트에 넣어 $linked곡이 연결됐어요'
+                  : '위시리스트에 넣었어요. 곡 제목이 달라 연결은 하지 못했어요',
+            ),
+            // 잘못 눌러 들어갔다 나와도 자동 저장되므로, 넣은 앨범과 연결을 함께 되돌린다
+            action: SnackBarAction(
+              label: '되돌리기',
+              onPressed: () async {
+                for (final a in added) {
+                  await repository.delete(a.id);
+                }
+                final concert = concerts.byId(widget.concert.id);
+                if (concert != null && songsBefore != null && linked > 0) {
+                  await concerts.update(concert.copyWith(songs: songsBefore));
+                }
+              },
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _isAdding = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final t = context.tokens;
-    final mineTitles = widget.mine.map((a) => a.title.toLowerCase()).toSet();
+    // 이미 가진 앨범(이 곡이 실린 것 + 같은 아티스트의 내 앨범)은 다른 앨범에서 뺀다.
+    // 다른 아티스트의 같은 이름 앨범('Best' 등)은 남긴다.
+    final artist = widget.concert.artist.trim().toLowerCase();
+    final ownedTitles = {
+      for (final a in widget.mine) a.title,
+      for (final a in context.read<HomeViewModel>().allAlbums)
+        if (a.artists.any((name) => name.trim().toLowerCase() == artist))
+          a.title,
+    };
 
     return SafeArea(
       // 시스템 내비게이션 바 밑으로 버튼·마지막 줄이 깔리지 않게 한다
@@ -473,14 +558,18 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
                 ),
               ),
             const SizedBox(height: 16),
-            Text('다른 앨범(MusicBrainz)', style: theme.textTheme.bodySmall),
-            FutureBuilder<List<RecordingRelease>>(
+            Text('다른 앨범', style: theme.textTheme.bodySmall),
+            FutureBuilder<List<SongAlbumCandidate>>(
               future: _others,
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done) {
                   return const Padding(
                     padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        semanticsLabel: '다른 앨범 찾는 중',
+                      ),
+                    ),
                   );
                 }
                 if (snap.hasError) {
@@ -497,9 +586,10 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
                     ),
                   );
                 }
-                final others = snap.data!
-                    .where((r) => !mineTitles.contains(r.title.toLowerCase()))
-                    .toList();
+                final others = rankSongAlbums(
+                  snap.data!,
+                  ownedTitles: ownedTitles,
+                );
                 if (others.isEmpty) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -511,19 +601,28 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
                 }
                 return Column(
                   children: [
-                    for (final r in others)
+                    for (final c in others)
                       ListTile(
+                        key: ValueKey('song-album-${c.source.name}-${c.id}'),
                         contentPadding: EdgeInsets.zero,
-                        title: Text(r.title),
+                        enabled: !_isAdding,
+                        title: Text(c.title),
                         subtitle: Text(
                           [
-                            if (r.type.isNotEmpty) r.type,
-                            if (r.date.length >= 4) r.date.substring(0, 4),
-                          ].join(', '),
+                            c.subtitle,
+                            c.source.label,
+                          ].where((s) => s.isNotEmpty).join(' · '),
                         ),
+                        // 줄 이름에 합쳐 읽혀 무엇을 하는 줄인지 알린다
+                        trailing: Icon(
+                          CupertinoIcons.plus_circle,
+                          color: theme.colorScheme.primary,
+                          semanticLabel: '위시리스트에 추가',
+                        ),
+                        onTap: () => _addToWishlist(c),
                       ),
                     Text(
-                      'MusicBrainz에 등록된 것만 보여 전체 목록이 아닐 수 있어요',
+                      'MusicBrainz·VocaDB에 등록된 것만 보여 전체 목록이 아닐 수 있어요',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

@@ -12,6 +12,7 @@ import 'services/spotify_playlist_service.dart';
 import 'services/spotify_service.dart';
 import 'services/vocadb_service.dart';
 import 'services/musicbrainz_service.dart';
+import 'services/song_album_finder.dart';
 import 'services/update_service.dart';
 import 'utils/design_system.dart';
 import 'viewmodels/album_form_viewmodel.dart';
@@ -75,6 +76,12 @@ void main() async {
         Provider<DiscogsService>.value(value: discogsService),
         Provider<VocadbService>.value(value: vocadbService),
         Provider<MusicBrainzService>.value(value: musicBrainzService),
+        Provider<SongAlbumFinder>.value(
+          value: SongAlbumFinder(
+            musicBrainz: musicBrainzService,
+            vocadb: vocadbService,
+          ),
+        ),
         Provider<SpotifyService>.value(value: spotifyService),
         Provider<UpdateService>.value(value: updateService),
         Provider<SetlistFmService>.value(value: SetlistFmService()),

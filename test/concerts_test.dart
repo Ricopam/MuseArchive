@@ -5,6 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:my_album_app/domain/unlock.dart';
+import 'package:my_album_app/domain/song_album_candidates.dart';
+import 'package:my_album_app/services/discogs_service.dart';
+import 'package:my_album_app/services/musicbrainz_service.dart';
+import 'package:my_album_app/services/song_album_finder.dart';
+import 'package:my_album_app/services/spotify_service.dart';
+import 'package:my_album_app/services/vocadb_service.dart';
+import 'package:my_album_app/viewmodels/album_form_viewmodel.dart';
+import 'package:my_album_app/viewmodels/album_name_search_viewmodel.dart';
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/models/concert.dart';
 import 'package:my_album_app/models/track.dart';
@@ -417,4 +425,136 @@ void main() {
     expect(find.textContaining('아직 기록한 공연이 없어요'), findsOneWidget);
     expect(find.byTooltip('새 공연'), findsOneWidget);
   });
+
+  testWidgets('곡 시트의 다른 앨범을 누르면 위시리스트에 넣고 연결 안 된 곡을 연결한다', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeAlbumRepository(
+      albums: [
+        album('book', ['夜に駆ける']),
+      ],
+    );
+    final concerts = concertsVm();
+    await concerts.update(
+      Concert(
+        id: 'c1',
+        name: '도쿄 공연',
+        artist: 'YOASOBI',
+        date: '',
+        venue: '',
+        songs: const [
+          ConcertSong(id: 's1', title: '群青'),
+          ConcertSong(id: 's2', title: 'アイドル'),
+        ],
+        source: ConcertSource.manual,
+        createdAt: DateTime(2026),
+      ),
+    );
+    final form = _PickingFormViewModel(repo);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          Provider<SongAlbumFinder>.value(value: _FakeFinder()),
+          ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+          ChangeNotifierProvider.value(value: concerts),
+          ChangeNotifierProvider<AlbumFormViewModel>.value(value: form),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: const ConcertDetailScreen(concertId: 'c1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('群青'));
+    await tester.pumpAndSettle();
+    // 원래 싱글이 라이브보다 먼저, 이미 가진 앨범 제목은 빠진다
+    expect(find.text('Album book'), findsNothing);
+    final single = find.byKey(const ValueKey('song-album-musicBrainz-rel-1'));
+    final live = find.byKey(const ValueKey('song-album-vocadb-7'));
+    expect(tester.getTopLeft(single).dy, lessThan(tester.getTopLeft(live).dy));
+    expect(find.text('싱글 · 2020 · MusicBrainz'), findsOneWidget);
+
+    await tester.tap(single);
+    await tester.pumpAndSettle();
+    expect(form.lastMusicBrainzId, 'rel-1');
+    // 채운 뒤 자동 저장되고, 뒤로 가면 공연으로 돌아와 곡이 연결된다
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('위시리스트에 넣어 2곡이 연결됐어요'), findsOneWidget);
+    final songs = concerts.byId('c1')!.songs;
+    expect(songs.every((s) => s.link != null), isTrue);
+    expect(repo.albums.last.isWishlist, isTrue);
+
+    // 잘못 넣었으면 되돌리기로 앨범과 연결을 함께 거둔다
+    await tester.tap(find.text('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(repo.albums.map((a) => a.id), ['book']);
+    expect(concerts.byId('c1')!.songs.every((s) => s.link == null), isTrue);
+  });
+}
+
+/// 정해 둔 후보를 바로 돌려주는 찾기(외부 요청 없음)
+class _FakeFinder extends SongAlbumFinder {
+  _FakeFinder()
+    : super(musicBrainz: MusicBrainzService(), vocadb: VocadbService());
+
+  @override
+  Future<List<SongAlbumCandidate>> find(String title, {String artist = ''}) =>
+      Future.value(const [
+        SongAlbumCandidate(
+          source: AlbumSearchSource.vocadb,
+          id: 7,
+          title: 'Live 2024',
+          kind: 'Album',
+          extraKinds: ['Live'],
+        ),
+        SongAlbumCandidate(
+          source: AlbumSearchSource.musicBrainz,
+          id: 'rel-1',
+          title: '群青',
+          year: '2020',
+          kind: 'Single',
+        ),
+        SongAlbumCandidate(
+          source: AlbumSearchSource.musicBrainz,
+          id: 'rel-2',
+          title: 'Album book',
+        ),
+      ]);
+}
+
+/// MusicBrainz에서 고른 앨범을 불러온 것처럼 두 곡이 실린 앨범으로 채운다
+class _PickingFormViewModel extends AlbumFormViewModel {
+  _PickingFormViewModel(IAlbumRepository repo)
+    : super(
+        repo,
+        DiscogsService(),
+        SpotifyService(),
+        VocadbService(),
+        MusicBrainzService(),
+      );
+
+  String? lastMusicBrainzId;
+
+  @override
+  Future<void> loadMusicBrainzAlbumById(String mbid) async {
+    lastMusicBrainzId = mbid;
+    updateCurrentAlbum(
+      currentAlbum!.copyWith(
+        title: 'THE BOOK 3',
+        artists: const ['YOASOBI'],
+        tracks: [
+          Track(title: '群青'),
+          Track(title: 'アイドル'),
+        ],
+      ),
+    );
+  }
 }

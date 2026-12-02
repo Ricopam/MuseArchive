@@ -178,6 +178,20 @@ class ConcertsViewModel extends ChangeNotifier {
     ];
   }
 
+  /// 연결 안 된 곡 중 [index](방금 넣은 앨범)에 같은 제목이 있는 곡을 연결하고, 연결한 곡 수를 돌려준다.
+  /// 이미 연결된 곡은 건드리지 않는다(사용자가 고른 연결 유지).
+  Future<int> linkUnlinked(String concertId, SongIndex index) async {
+    final concert = byId(concertId);
+    if (concert == null) return 0;
+    final songs = suggestLinks(concert.songs, index);
+    var linked = 0;
+    for (var i = 0; i < songs.length; i++) {
+      if (concert.songs[i].link == null && songs[i].link != null) linked++;
+    }
+    if (linked > 0) await update(concert.copyWith(songs: songs));
+    return linked;
+  }
+
   /// 곡 맞추기 첫 제안: 제목 키가 같은 내 곡이 있으면 미리 연결한다
   static List<ConcertSong> suggestLinks(
     List<ConcertSong> songs,

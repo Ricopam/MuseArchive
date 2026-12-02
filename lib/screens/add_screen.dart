@@ -45,12 +45,16 @@ class AddScreen extends StatefulWidget {
   /// 새 앨범의 아티스트 칸을 미리 채운다(아티스트 페이지의 '앨범 추가')
   final String? prefillArtist;
 
+  /// 열자마자 이 앨범 정보로 채운다(공연 곡 시트의 '다른 앨범'). 이름으로 찾기에서 고른 것과 같은 경로
+  final AlbumSearchPicked? pickOnOpen;
+
   const AddScreen({
     super.key,
     this.albumToEdit,
     this.isWishlist = false,
     this.barcodeScan,
     this.prefillArtist,
+    this.pickOnOpen,
   });
 
   @override
@@ -99,6 +103,13 @@ class _AddScreenState extends State<AddScreen> {
     );
     _controllers.setupInitial(_viewModel);
     _controllers.addListener(_onFieldChanged);
+    final pick = widget.pickOnOpen;
+    if (pick != null) {
+      // 첫 화면을 그린 뒤 채워야 불러오는 표시·되돌리기 알림이 화면에 붙는다
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _fillFrom(() => _loadPicked(pick));
+      });
+    }
   }
 
   @override

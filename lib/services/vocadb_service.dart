@@ -174,6 +174,56 @@ class VocadbService {
   }
   //endregion
 
+  // region 곡의 수록 앨범
+  /// 곡 제목으로 VocaDB 곡을 찾아 그 곡이 실린 앨범을 돌려준다(공연 곡의 '다른 앨범').
+  /// 같은 제목의 다른 프로듀서 곡이 섞이므로 [artist]가 있으면 곡 아티스트에 그 이름이 든 것만 쓴다.
+  Future<List<VocadbSongAlbum>> searchSongAlbums(
+    String title, {
+    String artist = '',
+  }) async {
+    if (title.trim().isEmpty) return const [];
+    final response = await _get(
+      '/songs',
+      queryParams: {
+        'query': title.trim(),
+        'nameMatchMode': 'Exact',
+        'fields': 'Albums',
+        // 기본 순서는 커버곡이 앞을 채워 원곡이 10개 밖으로 밀린다(실측: ゴーストルール). 인기순이면 원곡이 맨 앞
+        'sort': 'RatingScore',
+        'maxResults': '10',
+      },
+    );
+    if (response.statusCode != 200) {
+      throw VocadbServiceException(_messageForStatusCode(response.statusCode));
+    }
+    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    final items = data is Map ? data['items'] : null;
+    if (items is! List) return const [];
+    final wanted = artist.trim().toLowerCase();
+    final result = <VocadbSongAlbum>[];
+    for (final song in items.whereType<Map>()) {
+      final artists = song['artistString']?.toString().toLowerCase() ?? '';
+      if (wanted.isNotEmpty && !artists.contains(wanted)) continue;
+      final albums = song['albums'];
+      if (albums is! List) continue;
+      for (final album in albums.whereType<Map>()) {
+        final id = album['id'];
+        if (id is! int) continue;
+        final date = album['releaseDate'];
+        result.add(
+          VocadbSongAlbum(
+            id: id,
+            title: album['name']?.toString() ?? '',
+            discType: album['discType']?.toString() ?? '',
+            year: date is Map ? date['year']?.toString() ?? '' : '',
+          ),
+        );
+      }
+    }
+    return result;
+  }
+  //endregion
+
   // region 앨범 상세 조회
   Future<Album?> fetchAlbumById(int id) async {
     _lastImageDownloadWarning = null;
@@ -451,4 +501,21 @@ class VocadbService {
   }
 
   //endregion
+}
+
+/// 곡이 실린 VocaDB 앨범 하나(공연 곡의 '다른 앨범')
+class VocadbSongAlbum {
+  const VocadbSongAlbum({
+    required this.id,
+    required this.title,
+    this.discType = '',
+    this.year = '',
+  });
+
+  final int id;
+  final String title;
+
+  /// VocaDB 앨범 종류(Album·Single·EP·Compilation·Video 등)
+  final String discType;
+  final String year;
 }

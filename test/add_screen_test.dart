@@ -15,6 +15,7 @@ import 'package:image_picker_platform_interface/image_picker_platform_interface.
 import 'package:my_album_app/models/album.dart';
 import 'package:my_album_app/models/artist.dart';
 import 'package:my_album_app/models/track.dart';
+import 'package:my_album_app/screens/add/album_name_search_sheet.dart';
 import 'package:my_album_app/screens/add_screen.dart';
 import 'package:my_album_app/services/discogs_service.dart';
 import 'package:my_album_app/services/i_album_repository.dart';
@@ -712,6 +713,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(repository.lastUpdatedAlbum?.title, 'Before Title');
       expect(repository.lastUpdatedAlbum?.tracks, isEmpty);
+    });
+
+    testWidgets('공연 곡 시트에서 고른 앨범으로 열면 바로 채우고 위시리스트로 저장한다', (tester) async {
+      final repository = _FakeAlbumRepository();
+      final viewModel = _FakeAlbumFormViewModel(repository: repository);
+
+      await tester.pumpWidget(
+        _buildAddScreenApp(
+          repository: repository,
+          viewModel: viewModel,
+          child: const AddScreen(
+            isWishlist: true,
+            pickOnOpen: AlbumSearchPicked(
+              AlbumSearchSource.musicBrainz,
+              'mb-9',
+              'THE BOOK',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(viewModel.lastMusicBrainzAlbumId, 'mb-9');
+      expect(viewModel.currentAlbum?.title, 'Loaded MusicBrainz Album');
+      // 채운 뒤 자동 저장: 새 기록이 위시리스트로 생긴다
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(repository.lastAddedAlbum?.title, 'Loaded MusicBrainz Album');
+      expect(repository.lastAddedAlbum?.isWishlist, isTrue);
     });
 
     testWidgets('새 앨범에서 채운 뒤 되돌리면 채우기로 저장된 기록을 버리고 빈 칸 오류도 띄우지 않는다', (

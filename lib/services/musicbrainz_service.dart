@@ -232,6 +232,17 @@ class MusicBrainzService {
   }
   //endregion
 
+  /// 같은 제목의 새 판이 남겨 둔 판보다 나은지: 정식판 우선, 같으면 더 이른 발매일(모르면 뒤로)
+  static bool _isBetterRelease(
+    bool isOfficial,
+    String date,
+    RecordingRelease kept,
+  ) {
+    if (isOfficial != kept.isOfficial) return isOfficial;
+    if (date.isEmpty) return false;
+    return kept.date.isEmpty || date.compareTo(kept.date) < 0;
+  }
+
   // region 곡의 수록 앨범
   /// 곡(녹음)이 실린 발매반 제목 목록. 공연 곡의 '다른 앨범'에 쓴다.
   /// 결과는 MusicBrainz에 등록된 것만이라 전체 목록이 아닐 수 있다(PRD 9장).
@@ -244,9 +255,11 @@ class MusicBrainzService {
     final query = artist.trim().isEmpty
         ? 'recording:"$escaped"'
         : 'recording:"$escaped" AND artist:"${artist.replaceAll('"', ' ')}"';
+    // 녹음마다 발매반이 따로 오고 라이브·영상판이 앞에 오기 쉬워(실측: 5개면 라이브만) 넉넉히 받는다.
+    // 요청 1번이라 초당 1회 한도에는 영향이 없다.
     final response = await _get(
       '/recording/',
-      queryParams: {'query': query, 'limit': '10'},
+      queryParams: {'query': query, 'limit': '50'},
     );
     if (response.statusCode != 200) {
       throw MusicBrainzServiceException(
@@ -257,23 +270,49 @@ class MusicBrainzService {
     final recordings = data is Map ? data['recordings'] : null;
     if (recordings is! List) return const [];
 
-    // 같은 제목의 발매반이 여러 판(국가·포맷)으로 겹쳐 나와 제목 기준으로 하나만 남긴다
-    final seen = <String>{};
+    // 같은 제목의 발매반이 여러 판(국가·포맷)으로 겹쳐 나와 제목 기준으로 하나만 남긴다.
+    // 남길 판은 정식판, 그중 가장 이른 발매일(원래 발매반)로 고른다
+    // (실측: Queen 'A Night at the Opera'가 2005년 DVD판으로 남아 순위·불러올 MBID가 어긋남).
+    final indexByTitle = <String, int>{};
     final result = <RecordingRelease>[];
     for (final rec in recordings.whereType<Map>()) {
       final releases = rec['releases'];
       if (releases is! List) continue;
       for (final rel in releases.whereType<Map>()) {
         final relTitle = rel['title']?.toString().trim() ?? '';
-        if (relTitle.isEmpty || !seen.add(relTitle.toLowerCase())) continue;
+        if (relTitle.isEmpty) continue;
+        final titleKey = relTitle.toLowerCase();
+        final existing = indexByTitle[titleKey];
+        final isOfficial =
+            (rel['status']?.toString() ?? 'Official') == 'Official';
+        final date = rel['date']?.toString() ?? '';
+        if (existing != null &&
+            !_isBetterRelease(isOfficial, date, result[existing])) {
+          continue;
+        }
         final group = rel['release-group'];
-        result.add(
-          RecordingRelease(
-            title: relTitle,
-            date: rel['date']?.toString() ?? '',
-            type: group is Map ? group['primary-type']?.toString() ?? '' : '',
-          ),
+        final media = rel['media'];
+        final secondary = group is Map ? group['secondary-types'] : null;
+        final release = RecordingRelease(
+          title: relTitle,
+          date: date,
+          type: group is Map ? group['primary-type']?.toString() ?? '' : '',
+          id: rel['id']?.toString() ?? '',
+          secondaryTypes: secondary is List
+              ? [for (final s in secondary) s.toString()]
+              : const [],
+          isOfficial: isOfficial,
+          format: media is List && media.isNotEmpty && media.first is Map
+              ? media.first['format']?.toString() ?? ''
+              : '',
+          country: rel['country']?.toString() ?? '',
         );
+        if (existing != null) {
+          result[existing] = release;
+        } else {
+          indexByTitle[titleKey] = result.length;
+          result.add(release);
+        }
       }
     }
     return result;
@@ -483,6 +522,11 @@ class RecordingRelease {
     required this.title,
     required this.date,
     required this.type,
+    this.id = '',
+    this.secondaryTypes = const [],
+    this.isOfficial = true,
+    this.format = '',
+    this.country = '',
   });
 
   final String title;
@@ -490,4 +534,15 @@ class RecordingRelease {
 
   /// MusicBrainz release-group 종류(Album·Single·EP 등)
   final String type;
+
+  /// 발매반 MBID(앨범 추가 화면이 이 ID로 앨범 정보를 불러온다)
+  final String id;
+
+  /// release-group 덧붙은 종류(Live·Compilation 등)
+  final List<String> secondaryTypes;
+
+  /// 정식 발매반(status Official)인지
+  final bool isOfficial;
+  final String format;
+  final String country;
 }

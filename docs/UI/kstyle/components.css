@@ -504,3 +504,10 @@ button.row { width: 100%; text-align: left; }
 /* 즐겨찾는 곡 표시 — 줄 오른쪽 꺾쇠 앞의 작은 채운 하트. 누르는 버튼이 아니라 상태 표시(바꾸기는 길게 누르기·곡 화면 하트) */
 .row-trail .fav-mark { display: inline-flex; }
 .row-trail .fav-mark svg { width: 16px; height: 16px; color: var(--c-brand-line); fill: currentColor; }
+/* 아래 되돌리기 알림 — 앱의 삭제·옮기기 되돌리기(SnackBar)와 같은 자리. 사라진 줄 가까이에서 되돌린다 */
+.snack { position: fixed; left: var(--page-x); right: var(--page-x); bottom: calc(var(--stack-m) + env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: var(--stack-s); padding: var(--stack-s) var(--stack-s) var(--stack-s) var(--block-pad); border-radius: var(--r-m); background: var(--c-text-1); color: var(--c-surface); font-size: var(--fs-sub); line-height: var(--lh-body); box-shadow: var(--shadow-2); }
+.snack > span { flex: 1; }
+.snack-action { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--stack-m); font-weight: 700; color: var(--c-surface); white-space: nowrap; }
+/* 빈 화면 아이콘 — 그림 자산이 맞지 않을 때 선 아이콘을 둥근 바탕에 둔다 */
+.empty-icon { width: 80px; height: 80px; border-radius: var(--r-pill); background: var(--c-fill); color: var(--c-text-2); display: grid; place-items: center; }
+.empty-icon svg { width: 36px; height: 36px; }

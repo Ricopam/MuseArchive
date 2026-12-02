@@ -1,4 +1,4 @@
-[CmdletBinding(SupportsShouldProcess = $true)]
+﻿[CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [string]$ProjectRoot,
     [string]$FlutterPath,
@@ -52,6 +52,7 @@ $readinessScript = Join-Path $ProjectRoot "scripts\android\Get-AndroidReleaseRea
 $keystoreScript = Join-Path $ProjectRoot "scripts\android\New-AndroidReleaseKeystore.ps1"
 $smokeScript = Join-Path $ProjectRoot "scripts\android\Invoke-AndroidDeviceSmoke.ps1"
 $keyPropertiesPath = Join-Path $ProjectRoot "android\key.properties"
+$nameScript = Join-Path $ProjectRoot "scripts\android\Copy-NamedApks.ps1"
 
 if (-not (Test-Path $readinessScript)) {
     throw "Missing readiness helper: $readinessScript"
@@ -92,10 +93,13 @@ if (-not $SkipBuild) {
     Write-Host ""
     Write-Host "Step 3/4: building release APK"
     Write-Host "Flutter: $resolvedFlutterPath"
+    $buildStartedAt = Get-Date
     & $resolvedFlutterPath build apk --release
     if ($LASTEXITCODE -ne 0) {
         throw "flutter build apk --release failed with exit code $LASTEXITCODE"
     }
+    # 이번에 만든 APK를 'MuseArchive-버전.apk' 이름으로도 남긴다
+    & $nameScript -ProjectRoot $ProjectRoot -Since $buildStartedAt
 } else {
     Write-Host ""
     Write-Host "Step 3/4: release build skipped."

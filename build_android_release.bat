@@ -54,6 +54,7 @@ if not exist "%APK_PATH%" (
 echo.
 echo [성공] Android release APK를 생성했습니다.
 echo        %APK_PATH%
+echo        프로젝트 이름으로 복사한 파일: %PROJECT_ROOT%\build\app\outputs\flutter-apk\MuseArchive-*.apk
 set "BUILD_EXIT_CODE=0"
 
 :finish

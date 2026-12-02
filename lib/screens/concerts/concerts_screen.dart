@@ -8,7 +8,6 @@ import '../../services/haptic_service.dart';
 import '../../services/setlist_fm_service.dart';
 import '../../services/spotify_playlist_service.dart';
 import '../../utils/design_system.dart';
-import '../../utils/file_utils.dart';
 import '../../viewmodels/concerts_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/concert/concert_photo.dart';
@@ -102,8 +101,6 @@ class _ConcertCard extends StatelessWidget {
             concert.venue.isEmpty
         ? '직접 입력한 셋리스트'
         : [concert.date, concert.venue].where((s) => s.isNotEmpty).join(' · ');
-    final hasPhoto =
-        concert.photoPath != null && fileExistsSync(concert.photoPath!);
 
     return Material(
       color: t.surface,
@@ -128,21 +125,7 @@ class _ConcertCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.blockPad),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.small),
-                child: SizedBox.square(
-                  dimension: 64,
-                  child: hasPhoto
-                      ? ConcertPhoto(path: concert.photoPath!)
-                      : ColoredBox(
-                          color: t.brandTint,
-                          child: Icon(
-                            CupertinoIcons.music_mic,
-                            color: t.brandText,
-                          ),
-                        ),
-                ),
-              ),
+              ConcertThumb(photoPath: concert.photoPath, size: 64),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

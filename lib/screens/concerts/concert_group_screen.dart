@@ -10,6 +10,7 @@ import '../../viewmodels/concert_groups_viewmodel.dart';
 import '../../viewmodels/concerts_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/concert/concert_photo.dart';
 import '../../widgets/concert/unlock_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
 import 'concert_detail_screen.dart';
@@ -430,6 +431,8 @@ class ConcertGroupScreen extends StatelessWidget {
                   children: [
                     for (final c in concerts)
                       ListTile(
+                        key: ValueKey('group-concert-${c.id}'),
+                        leading: ConcertThumb(photoPath: c.photoPath),
                         title: Text(c.name),
                         subtitle: Text(
                           '${concertsVm.summaryOf(c, index).on}/${c.songs.length}곡',

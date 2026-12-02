@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +18,7 @@ import 'package:my_album_app/utils/design_system.dart';
 import 'package:my_album_app/viewmodels/concert_groups_viewmodel.dart';
 import 'package:my_album_app/viewmodels/concerts_viewmodel.dart';
 import 'package:my_album_app/viewmodels/home_viewmodel.dart';
+import 'package:my_album_app/widgets/concert/concert_photo.dart';
 
 import 'fakes.dart';
 import 'memory_record_store.dart';
@@ -316,5 +320,53 @@ void main() {
       tester.widget<ConcertNewScreen>(find.byType(ConcertNewScreen)).groupId,
       g.id,
     );
+  });
+
+  testWidgets('그룹 상세 공연 줄에 공연 사진이 보이고, 사진이 없으면 마이크 아이콘이 보인다', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final dir = Directory.systemTemp.createTempSync('group_photo_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final photo = File('${dir.path}/c1.jpg')..writeAsBytesSync([0, 1, 2]);
+
+    final repo = FakeAlbumRepository(albums: [mikuAlbum]);
+    final concerts = ConcertsViewModel(
+      MemoryRecordStore<Concert>(
+        fromMap: Concert.fromMap,
+        toMap: (c) => c.toMap(),
+        idOf: (c) => c.id,
+      ),
+    );
+    await concerts.update(
+      concert('1', const [], name: '사진 있는 공연').copyWith(photoPath: photo.path),
+    );
+    await concerts.update(concert('2', const [], name: '사진 없는 공연'));
+    final groups = groupsVm();
+    final g = await groups.create('원정', ['1', '2']);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<IAlbumRepository>.value(value: repo),
+          ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+          ChangeNotifierProvider.value(value: concerts),
+          ChangeNotifierProvider.value(value: groups),
+        ],
+        child: MaterialApp(
+          theme: AppDesign.light,
+          home: ConcertGroupScreen(groupId: g.id),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    Finder inRow(String id, Finder f) => find.descendant(
+      of: find.byKey(ValueKey('group-concert-$id')),
+      matching: f,
+    );
+    expect(inRow('1', find.byType(ConcertPhoto)), findsOneWidget);
+    expect(inRow('2', find.byType(ConcertPhoto)), findsNothing);
+    expect(inRow('2', find.byIcon(CupertinoIcons.music_mic)), findsOneWidget);
   });
 }

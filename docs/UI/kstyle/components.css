@@ -511,3 +511,8 @@ button.row { width: 100%; text-align: left; }
 /* 빈 화면 아이콘 — 그림 자산이 맞지 않을 때 선 아이콘을 둥근 바탕에 둔다 */
 .empty-icon { width: 80px; height: 80px; border-radius: var(--r-pill); background: var(--c-fill); color: var(--c-text-2); display: grid; place-items: center; }
 .empty-icon svg { width: 36px; height: 36px; }
+/* 사진 위 고치기 단서 — 오른쪽 아래 반투명 원 + 카메라. 사진 아래에 '공연 사진·사진 바꾸기' 줄을 따로 두지 않는다 */
+.photo > .photo-edit { position: absolute; right: var(--stack-s); bottom: var(--stack-s); width: 44px; height: 44px; border-radius: var(--r-pill); background: rgb(0 0 0 / .45); color: #fff; display: grid; place-items: center; }
+.photo > .photo-edit svg { width: 20px; height: 20px; }
+/* 화면 맨 위 사진을 앱처럼 쪽 여백 안에 둔다(공연 상세·저장 직후) */
+.page > .photo.is-inset { margin: var(--stack-s) var(--page-x) 0; }

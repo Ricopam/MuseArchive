@@ -13,6 +13,7 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/concert/unlock_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
 import 'concert_detail_screen.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 공연 탭의 '내 그룹' 줄: 그룹마다 합친 진행도 + '+ 새 그룹'
 class ConcertGroupsRow extends StatelessWidget {
@@ -114,7 +115,7 @@ class ConcertGroupsRow extends StatelessWidget {
 
 /// 새 그룹(또는 그룹의 공연 고치기) 시트: 이름 + 공연 체크
 Future<void> showGroupEditSheet(BuildContext context, {ConcertGroup? group}) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (_) => _GroupEditSheet(group: group),
@@ -250,7 +251,7 @@ class _GroupEditSheetState extends State<_GroupEditSheet> {
 
 /// 공연 하나를 여러 그룹에 넣고 빼기(공연 길게 누르기·공연 상세 메뉴)
 Future<void> showChooseGroupsSheet(BuildContext context, Concert concert) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     builder: (sheetContext) => Consumer<ConcertGroupsViewModel>(
       builder: (context, groups, _) => SafeArea(

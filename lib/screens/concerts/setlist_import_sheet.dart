@@ -7,6 +7,7 @@ import '../../services/setlist_fm_service.dart';
 import '../../utils/design_system.dart';
 import '../settings_screen.dart';
 import 'concert_new_screen.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 새 공연의 'setlist.fm에서 불러오기' 항목
 SongSourceOption setlistFmOption(SetlistFmService service) => SongSourceOption(
@@ -14,7 +15,7 @@ SongSourceOption setlistFmOption(SetlistFmService service) => SongSourceOption(
   subtitle: '아티스트와 날짜로 찾아요',
   leading: Image.asset('assets/brand/setlistfm.png', width: 28, height: 28),
   load: (context, {required artist, required date}) =>
-      showModalBottomSheet<ImportedSongs>(
+      showAppSheet<ImportedSongs>(
         context: context,
         isScrollControlled: true,
         builder: (_) => SetlistImportSheet(

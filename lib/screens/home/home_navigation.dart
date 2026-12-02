@@ -7,6 +7,7 @@ import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/animation_widgets.dart';
 import '../add_screen.dart';
 import '../songs/all_songs_screen.dart';
+import '../../widgets/app_sheet.dart';
 
 // region 헬퍼 메서드
 // 홈 화면과 홈 위젯이 함께 쓰는 이동·정렬 도우미
@@ -28,7 +29,7 @@ void navigateToAllSongs(BuildContext context, IAlbumRepository repository) {
 }
 
 void showSortOptions(BuildContext context, HomeViewModel viewModel) async {
-  final selected = await showModalBottomSheet<SortOption>(
+  final selected = await showAppSheet<SortOption>(
     context: context,
     showDragHandle: true,
     builder: (context) {

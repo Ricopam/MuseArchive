@@ -15,6 +15,7 @@ import '../widgets/common_widgets.dart';
 import '../widgets/large_title_scaffold.dart';
 import 'settings/discogs_token_help.dart';
 import 'settings/setlist_fm_key_fields.dart';
+import '../widgets/app_sheet.dart';
 
 // region 설정 화면 메인
 /// 시안 settings: API 연결(서비스별 줄 → 시트에서 키 입력) · 데이터(백업·복원) · 앱(다크 모드·업데이트)
@@ -472,7 +473,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     bool padContent = true,
   }) {
     final result = ValueNotifier<_SheetResult?>(null);
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

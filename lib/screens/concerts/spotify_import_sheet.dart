@@ -7,6 +7,7 @@ import '../../services/spotify_playlist_service.dart';
 import '../../utils/design_system.dart';
 import '../settings_screen.dart';
 import 'concert_new_screen.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 새 공연의 'Spotify 플레이리스트 링크' 항목
 SongSourceOption spotifyOption(SpotifyPlaylistService service) =>
@@ -18,7 +19,7 @@ SongSourceOption spotifyOption(SpotifyPlaylistService service) =>
         color: AppBrandColors.spotify,
       ),
       load: (context, {required artist, required date}) =>
-          showModalBottomSheet<ImportedSongs>(
+          showAppSheet<ImportedSongs>(
             context: context,
             isScrollControlled: true,
             builder: (_) => SpotifyImportSheet(service: service),

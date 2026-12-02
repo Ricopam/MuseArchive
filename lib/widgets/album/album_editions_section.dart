@@ -12,6 +12,7 @@ import '../../utils/design_system.dart';
 import '../../viewmodels/album_links_viewmodel.dart';
 import '../common_widgets.dart';
 import 'album_grid.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 앨범 상세의 '내가 가진 판' 묶음(PRD 4.3).
 /// - 묶여 있으면: 판 목록 + 묶음 풀기
@@ -138,7 +139,7 @@ class AlbumEditionsSection extends StatelessWidget {
     AlbumLinksViewModel links,
     List<Album> candidates,
   ) async {
-    final chosen = await showModalBottomSheet<List<String>>(
+    final chosen = await showAppSheet<List<String>>(
       context: context,
       isScrollControlled: true,
       builder: (_) => _SameAlbumSheet(album: album, candidates: candidates),

@@ -7,6 +7,7 @@ import '../../models/concert.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
 import '../../viewmodels/home_viewmodel.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 곡 맞추기: 불러온 곡과 내 앨범 곡의 연결을 확인·수정한다.
 /// 앱 제안은 미리 체크되고, 사용자가 확인한 연결만 저장된다(PRD 4.4).
@@ -55,7 +56,7 @@ class _SongMatchScreenState extends State<SongMatchScreen> {
   }
 
   Future<void> _change(int i) async {
-    final picked = await showModalBottomSheet<SongLink>(
+    final picked = await showAppSheet<SongLink>(
       context: context,
       isScrollControlled: true,
       builder: (_) => _TrackPickerSheet(initialQuery: _songs[i].title),

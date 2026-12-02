@@ -20,6 +20,7 @@ import '../add_screen.dart';
 import 'artist_detail_sections.dart';
 import 'artist_edit.dart';
 import 'artist_photo_sheet.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 아티스트 상세(시안 artist-detail, PRD 4.11).
 /// 폭을 채운 사진 위에 이름을 겹치고, 스크롤하면 이름이 앱바 제목으로 넘어간다.
@@ -204,7 +205,7 @@ class _ArtistDetailViewState extends State<_ArtistDetailView> {
 
   /// 앱바 메뉴: 사진 바꾸기 · 정보 편집 · 이 아티스트 앨범 추가
   void _openMenu(ArtistViewModel vm, String name) {
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheet) => SafeArea(

@@ -24,6 +24,7 @@ import '../detail_screen.dart';
 import '../../viewmodels/concert_groups_viewmodel.dart';
 import 'concert_group_screen.dart';
 import 'song_match_screen.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 공연 상세(저장 직후면 결과 화면): 사진 · 해금 진행도 · 곡별 상태(PRD 4.4)
 class ConcertDetailScreen extends StatelessWidget {
@@ -317,7 +318,7 @@ Future<void> showSongAlbumsSheet(
   required ConcertSong song,
   required SongIndex index,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (_) => _SongAlbumsSheet(

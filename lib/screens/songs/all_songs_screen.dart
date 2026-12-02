@@ -17,6 +17,7 @@ import '../../widgets/large_title_scaffold.dart';
 import '../add_screen.dart';
 import 'song_detail_screen.dart';
 import 'song_sheets.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 모든 곡(시안 songs): 여러 앨범에 실린 같은 곡을 한 줄로 모아 몇 장에 가졌는지 본다.
 /// [artistName]을 주면 그 아티스트의 내 곡만 보인다(시안 artist-songs).
@@ -192,7 +193,7 @@ class _SongsViewState extends State<_SongsView> {
   }
 
   Future<void> _pickSort(SongsViewModel vm) async {
-    final picked = await showModalBottomSheet<SongSort>(
+    final picked = await showAppSheet<SongSort>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(

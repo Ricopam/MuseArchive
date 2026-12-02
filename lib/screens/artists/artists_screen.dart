@@ -14,6 +14,7 @@ import '../../widgets/common_widgets.dart';
 import '../../widgets/large_title_scaffold.dart';
 import '../add_screen.dart';
 import 'artist_detail_screen.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 아티스트 목록(시안 artists): 내 컬렉션의 아티스트를 앨범 장수·내 곡 수와 함께 보고 고른다
 class ArtistsScreen extends StatefulWidget {
@@ -99,7 +100,7 @@ class _ArtistsScreenState extends State<ArtistsScreen> {
   }
 
   Future<void> _pickSort(ArtistsViewModel vm) async {
-    final picked = await showModalBottomSheet<ArtistSort>(
+    final picked = await showAppSheet<ArtistSort>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(

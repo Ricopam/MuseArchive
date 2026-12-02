@@ -13,6 +13,7 @@ import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/large_title_scaffold.dart';
 import 'concert_detail_screen.dart';
 import 'song_match_screen.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 곡 목록을 외부에서 불러오는 방법 하나(setlist.fm·Spotify가 등록한다)
 class SongSourceOption {
@@ -108,7 +109,7 @@ class _ConcertNewScreenState extends State<ConcertNewScreen> {
 
   Future<void> _fillManually() async {
     if (!_checkName()) return;
-    final text = await showModalBottomSheet<String>(
+    final text = await showAppSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (_) => const _ManualSongsSheet(),

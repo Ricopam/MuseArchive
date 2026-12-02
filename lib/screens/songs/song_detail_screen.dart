@@ -20,6 +20,7 @@ import '../concerts/concert_detail_screen.dart';
 import '../detail_screen.dart';
 import 'all_songs_screen.dart' show songCountLine;
 import 'song_sheets.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 모든 곡 밖(아티스트 페이지 등)에서 곡 상세를 연다: 곡 묶음을 새로 불러와 [lead]를 따라간다
 Future<void> openSongDetail(
@@ -192,7 +193,7 @@ class SongDetailScreen extends StatelessWidget {
   }
 
   void _openMenu(BuildContext context, SongGroup group) {
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheet) => SafeArea(

@@ -7,6 +7,7 @@ import '../../utils/design_system.dart';
 import '../../viewmodels/album_form_viewmodel.dart';
 import '../../viewmodels/album_name_search_viewmodel.dart';
 import '../settings/discogs_token_help.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 이름으로 찾기 시트를 닫은 이유
 sealed class AlbumSearchOutcome {
@@ -37,7 +38,7 @@ Future<AlbumSearchOutcome?> showAlbumNameSearchSheet(
   String? initialArtist,
   String? initialTitle,
 }) {
-  return showModalBottomSheet<AlbumSearchOutcome>(
+  return showAppSheet<AlbumSearchOutcome>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -493,7 +494,7 @@ class _NoticeBox extends StatelessWidget {
 
 /// 시안 add-album-search--token: Discogs 토큰을 넣고 저장하면 true(검색 시트로 돌아가 다시 찾는다)
 Future<bool> showDiscogsTokenSheet(BuildContext context) async {
-  final saved = await showModalBottomSheet<bool>(
+  final saved = await showAppSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

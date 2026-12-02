@@ -17,6 +17,7 @@ import '../../viewmodels/home_viewmodel.dart';
 import '../../viewmodels/selection_viewmodel.dart';
 import '../animation_widgets.dart';
 import '../common_widgets.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 길게 누르기 메뉴의 항목 하나
 class AlbumMenuAction {
@@ -106,7 +107,7 @@ Future<void> showAlbumMenu(
     ),
   ];
 
-  final chosen = await showModalBottomSheet<AlbumMenuAction>(
+  final chosen = await showAppSheet<AlbumMenuAction>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => _AlbumMenuSheet(album: album, actions: actions),

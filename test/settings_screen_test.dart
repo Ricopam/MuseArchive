@@ -94,6 +94,30 @@ void main() {
       expect(find.text('API 3곳 중 1곳 설정됨'), findsOneWidget);
     });
 
+    testWidgets('3버튼 내비게이션 바가 있어도 setlist.fm 시트 저장 버튼이 바 위에 있다', (
+      tester,
+    ) async {
+      // 휴대폰 화면(393x852)에 아래 48dp 시스템 내비게이션 바
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          repository: _FakeAlbumRepository(),
+          updateService: _FakeUpdateService(currentVersion: '1.0.0'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('api-setlistfm')));
+      await tester.pumpAndSettle();
+
+      final save = tester.getRect(find.widgetWithText(FilledButton, '저장'));
+      expect(save.bottom, lessThanOrEqualTo(852 - 48));
+    });
+
     testWidgets('Discogs 시트에서 저장하면 시트가 닫히고 설정됨으로 바뀐다', (tester) async {
       await tester.pumpWidget(
         _buildTestApp(

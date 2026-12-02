@@ -260,7 +260,7 @@ extension _AddScreenLinkDialogs on _AddScreenState {
 
   void _showImageSourceSelection(BuildContext context) {
     HapticService.lightTap();
-    showModalBottomSheet(
+    showAppSheet(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Wrap(

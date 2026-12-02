@@ -9,13 +9,14 @@ import '../../utils/design_system.dart';
 import '../../viewmodels/folders_viewmodel.dart';
 import '../../viewmodels/home_viewmodel.dart';
 import '../../widgets/album/album_grid.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 새 폴더 시트: 이름 + 넣을 앨범. 만들면 폴더를, 닫으면 null을 돌려준다.
 Future<UserFolder?> showNewFolderSheet(
   BuildContext context, {
   List<String> initialAlbumIds = const [],
 }) async {
-  final folder = await showModalBottomSheet<UserFolder>(
+  final folder = await showAppSheet<UserFolder>(
     context: context,
     isScrollControlled: true,
     builder: (_) => _NewFolderSheet(initialAlbumIds: initialAlbumIds),
@@ -258,7 +259,7 @@ class _FolderPickScreenState extends State<FolderPickScreen> {
 
 /// 앨범 길게 누르기의 '폴더에 넣기': 폴더마다 넣고 빼기 + 새 폴더
 Future<void> showChooseFolderSheet(BuildContext context, Album album) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => Consumer<FoldersViewModel>(

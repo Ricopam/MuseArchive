@@ -7,6 +7,7 @@ import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
 import '../../viewmodels/song_decisions_viewmodel.dart';
 import '../../widgets/album/cover_thumb.dart';
+import '../../widgets/app_sheet.dart';
 import '../../widgets/common_widgets.dart' show showUndoSnackBar;
 import 'all_songs_screen.dart' show songCountLine;
 
@@ -36,7 +37,7 @@ Future<void> showSameSongSheet(
   BuildContext context,
   List<(SongGroup, SongGroup)> pairs,
 ) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
@@ -168,7 +169,7 @@ Future<void> showSplitSheet(
   final theme = Theme.of(context);
   final rest = group.entries.where((e) => e != entry).toList();
   final restAlbums = {for (final e in rest) e.album.id}.length;
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,

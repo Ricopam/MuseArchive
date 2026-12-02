@@ -9,6 +9,7 @@ import '../../services/artist_photo_search.dart';
 import '../../services/haptic_service.dart';
 import '../../utils/design_system.dart';
 import '../../viewmodels/artist_viewmodel.dart';
+import '../../widgets/app_sheet.dart';
 
 /// 사진 바꾸기(시안 artist-photo-find): 이름으로 VocaDB·Deezer 후보를 찾아 고르거나,
 /// 갤러리에서 고르거나, 지금 사진을 지운다.
@@ -19,7 +20,7 @@ Future<void> showArtistPhotoSheet(
 }) {
   // 시트는 화면 위 다른 경로라 위쪽 Provider를 직접 넘긴다
   final search = context.read<ArtistPhotoSearch?>();
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

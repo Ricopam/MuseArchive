@@ -368,5 +368,8 @@ void main() {
     expect(inRow('1', find.byType(ConcertPhoto)), findsOneWidget);
     expect(inRow('2', find.byType(ConcertPhoto)), findsNothing);
     expect(inRow('2', find.byIcon(CupertinoIcons.music_mic)), findsOneWidget);
+    // 시안처럼 부제는 채운 방식·곡 수, 켜진 곡 수는 오른쪽
+    expect(inRow('1', find.text('직접 입력 · 0곡')), findsOneWidget);
+    expect(inRow('1', find.text('0/0곡')), findsOneWidget);
   });
 }

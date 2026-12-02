@@ -432,14 +432,32 @@ class ConcertGroupScreen extends StatelessWidget {
                     for (final c in concerts)
                       ListTile(
                         key: ValueKey('group-concert-${c.id}'),
-                        leading: ConcertThumb(photoPath: c.photoPath),
+                        // 시안 concert-group: 사진 · 이름 / 채운 방식 · 곡 수 · 오른쪽에 켜진 곡 수
+                        leading: ConcertThumb(photoPath: c.photoPath, size: 44),
                         title: Text(c.name),
                         subtitle: Text(
-                          '${concertsVm.summaryOf(c, index).on}/${c.songs.length}곡',
+                          '${c.source.label} · ${c.songs.length}곡',
                         ),
-                        trailing: const Icon(
-                          CupertinoIcons.chevron_right,
-                          size: 18,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${concertsVm.summaryOf(c, index).on}/${c.songs.length}곡',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: t.text1,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              CupertinoIcons.chevron_right,
+                              size: 18,
+                              color: t.text2,
+                            ),
+                          ],
                         ),
                         onTap: () => Navigator.push(
                           context,

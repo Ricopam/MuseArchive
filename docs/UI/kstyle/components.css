@@ -70,6 +70,7 @@ body.has-cta .page, body:has(> .cta) .page { padding-bottom: calc(var(--h-btn) +
 .row-sub { font-size: var(--fs-sub); line-height: var(--lh-sub); color: var(--c-text-2); }
 .row-trail { flex: none; font-size: var(--fs-sub); color: var(--c-text-2); display: flex; align-items: center; gap: var(--stack-s); }
 .row-trail svg { width: 20px; height: 20px; color: var(--c-text-3); }
+.row-trail.is-action svg { width: 24px; height: 24px; color: var(--c-brand-text); }   /* 줄을 누르면 일어나는 행동(예: 위시리스트에 추가) */
 .row.is-add { color: var(--c-brand-text); }                     /* 목록 끝 "+ 추가" 행 */
 .row.is-add .row-lead { background: var(--c-brand-tint); color: var(--c-brand-tint-text); }
 .row.is-add .row-title { color: var(--c-brand-text); }

@@ -94,6 +94,7 @@ class SongAlbumFinder {
             isOfficial: r.isOfficial,
             format: r.format,
             country: r.country,
+            thumbUrl: MusicBrainzService.coverThumbUrl(r.releaseGroupId),
           ),
     ];
   }
@@ -111,6 +112,7 @@ class SongAlbumFinder {
           title: a.title,
           year: a.year,
           kind: a.discType,
+          thumbUrl: a.hasCover ? VocadbService.coverThumbUrl(a.id) : '',
         ),
     ];
   }

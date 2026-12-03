@@ -189,6 +189,72 @@ void main() {
     expect(await service.searchSongAlbums('  '), isEmpty);
   });
 
+  group('표지 썸네일', () {
+    test('찾기 결과: MusicBrainz는 묶음 표지, VocaDB는 표지가 등록된 앨범만 주소를 만든다', () async {
+      final finder = SongAlbumFinder(
+        musicBrainz: MusicBrainzService.forTesting(
+          get: (uri, {headers}) async => json({
+            'recordings': [
+              {
+                'releases': [
+                  {
+                    'id': 'rel-1',
+                    'title': 'THE BOOK',
+                    'release-group': {'id': 'rg-1'},
+                  },
+                  {'id': 'rel-2', 'title': '묶음 모름'},
+                ],
+              },
+            ],
+          }),
+        ),
+        vocadb: VocadbService.forTesting(
+          get: (uri, {headers}) async => json({
+            'items': [
+              {
+                'artistString': 'YOASOBI',
+                'albums': [
+                  {'id': 7, 'name': '표지 있음', 'coverPictureMime': 'image/png'},
+                  {'id': 8, 'name': '표지 없음'},
+                ],
+              },
+            ],
+          }),
+        ),
+      );
+      final found = await finder.find('群青', artist: 'YOASOBI');
+      final thumbs = {for (final c in found) c.title: c.thumbUrl};
+      expect(
+        thumbs['THE BOOK'],
+        'https://coverartarchive.org/release-group/rg-1/front-250',
+      );
+      expect(thumbs['묶음 모름'], '');
+      expect(thumbs['표지 있음'], 'https://vocadb.net/Album/CoverPictureThumb/7');
+      expect(thumbs['표지 없음'], '');
+    });
+
+    // 이름으로 찾기의 MusicBrainz 결과만 표지가 비어 판을 고르기 어렵던 문제
+    test('이름으로 찾기: MusicBrainz 결과에도 묶음 표지 주소를 넣는다', () async {
+      final service = MusicBrainzService.forTesting(
+        get: (uri, {headers}) async => json({
+          'releases': [
+            {
+              'id': 'rel-1',
+              'title': 'THE BOOK',
+              'release-group': {'id': 'rg-1'},
+            },
+            {'id': 'rel-2', 'title': '묶음 모름'},
+          ],
+        }),
+      );
+      final results = await service.searchAlbums('THE BOOK');
+      expect(results.map((r) => r['thumb']), [
+        'https://coverartarchive.org/release-group/rg-1/front-250',
+        '',
+      ]);
+    });
+  });
+
   group('찾기 담당', () {
     MusicBrainzService mb(Future<http.Response> Function() respond) =>
         MusicBrainzService.forTesting(get: (uri, {headers}) => respond());

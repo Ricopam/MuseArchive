@@ -59,6 +59,13 @@ class MusicBrainzService {
   // region 상수
   static const String _baseUrl = 'https://musicbrainz.org/ws/2';
   static const String _coverArtBaseUrl = 'https://coverartarchive.org';
+
+  /// 목록 썸네일용 표지 주소(Cover Art Archive 250px).
+  /// 발매반마다 표지가 없을 때가 많아 같은 앨범 묶음(release-group)의 대표 표지를 쓴다.
+  /// 표지가 없으면 404라 화면은 빈 칸으로 둔다. ID가 비면 빈 문자열.
+  static String coverThumbUrl(String releaseGroupId) => releaseGroupId.isEmpty
+      ? ''
+      : '$_coverArtBaseUrl/release-group/$releaseGroupId/front-250';
   static const String _userAgent = 'MuseArchiveApp/1.0 (museArchive@app.com)';
   static const Duration _defaultRetryDelay = Duration(seconds: 2);
   static const int _maxRetryAfterSeconds = 5;
@@ -209,7 +216,7 @@ class MusicBrainzService {
       }
     }
 
-    // 썸네일이 없는 대신 판을 가를 정보(국가·곡 수·카탈로그 번호)를 함께 넘긴다
+    // 표지는 묶음 대표라 판마다 같을 수 있어, 판을 가를 정보(국가·곡 수·카탈로그 번호)도 함께 넘긴다
     final labelInfo = item['label-info'];
     final catalogNumber = labelInfo is List
         ? labelInfo
@@ -223,7 +230,8 @@ class MusicBrainzService {
       'title': title,
       'artist': artist,
       'year': year,
-      'thumb': null, // 검색 결과에서 이미지 로드 시 연결 풀 점유로 API 타임아웃 발생
+      // 표지는 화면이 따로 불러온다(API 요청 줄과 무관한 coverartarchive.org)
+      'thumb': coverThumbUrl(_releaseGroupId(item)),
       'format': format,
       'country': item['country']?.toString() ?? '',
       'trackCount': item['track-count'] is int ? item['track-count'] : null,
@@ -231,6 +239,12 @@ class MusicBrainzService {
     };
   }
   //endregion
+
+  /// 발매반 JSON의 앨범 묶음 ID(없으면 빈 문자열)
+  static String _releaseGroupId(Map<dynamic, dynamic> release) {
+    final group = release['release-group'];
+    return group is Map ? group['id']?.toString() ?? '' : '';
+  }
 
   /// 같은 제목의 새 판이 남겨 둔 판보다 나은지: 정식판 우선, 같으면 더 이른 발매일(모르면 뒤로)
   static bool _isBetterRelease(
@@ -295,6 +309,7 @@ class MusicBrainzService {
         final secondary = group is Map ? group['secondary-types'] : null;
         final release = RecordingRelease(
           title: relTitle,
+          releaseGroupId: _releaseGroupId(rel),
           date: date,
           type: group is Map ? group['primary-type']?.toString() ?? '' : '',
           id: rel['id']?.toString() ?? '',
@@ -523,6 +538,7 @@ class RecordingRelease {
     required this.date,
     required this.type,
     this.id = '',
+    this.releaseGroupId = '',
     this.secondaryTypes = const [],
     this.isOfficial = true,
     this.format = '',
@@ -537,6 +553,9 @@ class RecordingRelease {
 
   /// 발매반 MBID(앨범 추가 화면이 이 ID로 앨범 정보를 불러온다)
   final String id;
+
+  /// 앨범 묶음 MBID(표지 썸네일 주소에 쓴다, 모르면 빈 값)
+  final String releaseGroupId;
 
   /// release-group 덧붙은 종류(Live·Compilation 등)
   final List<String> secondaryTypes;

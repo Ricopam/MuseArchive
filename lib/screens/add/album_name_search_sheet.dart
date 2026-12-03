@@ -7,6 +7,7 @@ import '../../utils/design_system.dart';
 import '../../viewmodels/album_form_viewmodel.dart';
 import '../../viewmodels/album_name_search_viewmodel.dart';
 import '../settings/discogs_token_help.dart';
+import '../../widgets/album/cover_thumb.dart';
 import '../../widgets/app_sheet.dart';
 
 /// 이름으로 찾기 시트를 닫은 이유
@@ -348,7 +349,6 @@ class _ResultRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
     final title = '${result['title'] ?? ''}';
     final trackCount = result['trackCount'];
     // 같은 제목이 여럿일 때 판을 가를 수 있게 국가·곡 수·카탈로그 번호까지 보인다
@@ -375,19 +375,7 @@ class _ResultRow extends StatelessWidget {
         key: ValueKey('search-result-${source.name}-${result['id']}'),
         contentPadding: EdgeInsets.zero,
         onTap: onTap,
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.small),
-          child: SizedBox.square(
-            dimension: 48,
-            child: thumb.startsWith('http')
-                ? Image.network(
-                    thumb,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => _placeholder(t),
-                  )
-                : _placeholder(t),
-          ),
-        ),
+        leading: RemoteCoverThumb(url: thumb),
         title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: sub.isEmpty
             ? null
@@ -395,11 +383,6 @@ class _ResultRow extends StatelessWidget {
       ),
     );
   }
-
-  static Widget _placeholder(AppTokens t) => ColoredBox(
-    color: t.line,
-    child: Icon(CupertinoIcons.music_albums, color: t.text2, size: 22),
-  );
 }
 
 class _StatusLine extends StatelessWidget {

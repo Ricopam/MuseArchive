@@ -16,6 +16,7 @@ class SongAlbumCandidate {
     this.isOfficial = true,
     this.format = '',
     this.country = '',
+    this.thumbUrl = '',
   });
 
   /// 찾은 곳(앨범 추가 화면이 이름으로 찾기와 같은 경로로 앨범 정보를 불러온다)
@@ -38,6 +39,9 @@ class SongAlbumCandidate {
   final bool isOfficial;
   final String format;
   final String country;
+
+  /// 목록 썸네일 표지 주소(없으면 빈 값 → 빈 칸)
+  final String thumbUrl;
 
   /// 목록 부제: '싱글 · 2020 · CD · JP'처럼 아는 것만 잇는다
   String get subtitle => [

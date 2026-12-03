@@ -16,7 +16,6 @@ class CoverThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final path = album.imagePath;
     return Container(
@@ -37,14 +36,60 @@ class CoverThumb extends StatelessWidget {
                 // 표시 크기에 맞춰 디코딩해 목록 스크롤 메모리를 줄인다
                 cacheWidth: (size * dpr).round(),
               )
-            : ColoredBox(
-                color: t.line,
-                child: Icon(
-                  CupertinoIcons.music_albums,
-                  color: t.text2,
-                  size: size / 2,
-                ),
-              ),
+            : _EmptyCover(size: size),
+      ),
+    );
+  }
+}
+
+/// 외부 검색 결과의 표지 썸네일(주소로 불러옴). 주소가 없거나 못 불러오면 [CoverThumb]과 같은 회색 칸.
+class RemoteCoverThumb extends StatelessWidget {
+  const RemoteCoverThumb({super.key, required this.url, this.size = 48});
+
+  final String url;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final empty = _EmptyCover(size: size);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.small),
+      child: SizedBox.square(
+        dimension: size,
+        child: url.startsWith('http')
+            ? Image.network(
+                url,
+                fit: BoxFit.cover,
+                cacheWidth: (size * dpr).round(),
+                // 불러오는 동안·표지가 없을 때(404) 모두 회색 칸을 둬 줄 높이가 흔들리지 않게 한다
+                frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
+                    frame == null && !wasSynchronouslyLoaded ? empty : child,
+                errorBuilder: (_, _, _) => empty,
+              )
+            : empty,
+      ),
+    );
+  }
+}
+
+/// 표지가 없는 앨범의 회색 칸
+class _EmptyCover extends StatelessWidget {
+  const _EmptyCover({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return ColoredBox(
+      color: t.line,
+      child: Center(
+        child: Icon(
+          CupertinoIcons.music_albums,
+          color: t.text2,
+          size: size / 2,
+        ),
       ),
     );
   }

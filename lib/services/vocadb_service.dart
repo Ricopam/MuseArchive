@@ -52,6 +52,11 @@ class VocadbService {
 
   // region 상수
   static const String _baseUrl = 'https://vocadb.net/api';
+
+  /// 목록 썸네일용 표지 주소. 곡 응답의 앨범 항목에는 이미지 주소가 없어 앨범 ID로 받는 주소를 쓴다
+  /// (실측: /Album/CoverPictureThumb/{id} → 정적 이미지로 이동, 버전 번호로 직접 만든 주소는 404).
+  static String coverThumbUrl(int albumId) =>
+      'https://vocadb.net/Album/CoverPictureThumb/$albumId';
   static const String _userAgent = 'MuseArchiveApp/1.0';
   static const String _imageDownloadWarningMessage =
       'VocaDB 앨범 정보는 불러왔지만 커버 이미지를 저장하지 못했습니다. 필요하면 이미지를 직접 선택해주세요.';
@@ -216,6 +221,8 @@ class VocadbService {
             title: album['name']?.toString() ?? '',
             discType: album['discType']?.toString() ?? '',
             year: date is Map ? date['year']?.toString() ?? '' : '',
+            // 표지가 등록된 앨범에만 표지 MIME 형식이 온다
+            hasCover: '${album['coverPictureMime'] ?? ''}'.isNotEmpty,
           ),
         );
       }
@@ -510,10 +517,14 @@ class VocadbSongAlbum {
     required this.title,
     this.discType = '',
     this.year = '',
+    this.hasCover = false,
   });
 
   final int id;
   final String title;
+
+  /// 표지가 등록됐는지(없으면 표지 주소를 만들지 않는다)
+  final bool hasCover;
 
   /// VocaDB 앨범 종류(Album·Single·EP·Compilation·Video 등)
   final String discType;

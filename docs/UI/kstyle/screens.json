@@ -1178,8 +1178,8 @@
    "role": "editor",
    "purpose": "꺼진 곡을 켜려면 어떤 앨범을 사야 하는지 본다",
    "policies": [
-    "내 앨범이 없으면 다른 앨범을 위시리스트에 담는 길을 준다",
-    "자동 후보가 없거나 틀리면 검색어로 찾기·직접 입력으로 넘어간다",
+    "시트를 열면 곡 제목으로 자동 검색하고, 검색칸에 그 검색어를 채워 둔다",
+    "결과가 없거나 틀리면 같은 시트의 검색칸에서 검색어를 바꿔 다시 찾는다",
     "외부 결과는 MusicBrainz·VocaDB 기준이며 전체 목록이 아닐 수 있다"
    ],
    "traits": {
@@ -1191,17 +1191,8 @@
    },
    "states": [
     "empty",
+    "search",
     "done"
-   ],
-   "branches": [
-    {
-     "to": "song-albums-off--search",
-     "label": "검색어로 찾기"
-    },
-    {
-     "to": "song-albums-off--manual",
-     "label": "직접 입력"
-    }
    ]
   },
   {
@@ -1209,7 +1200,7 @@
    "file": "screens/song-albums-off--empty.html",
    "group": "공연 — 모으는 재미",
    "title": "UNDEAD 수록 앨범 · 비어 있음",
-   "purpose": "자동 후보가 0건일 때 직접 찾기만 남은 모습",
+   "purpose": "자동 검색 0건일 때 검색어를 바꿔 보라고 안내하는 모습",
    "role": "editor",
    "kind": "sheet",
    "state_of": "song-albums-off",
@@ -1219,51 +1210,12 @@
    "id": "song-albums-off--search",
    "file": "screens/song-albums-off--search.html",
    "group": "공연 — 모으는 재미",
-   "title": "위시리스트에 추가 · UNDEAD 검색",
-   "kind": "form",
+   "title": "UNDEAD 수록 앨범 · 직접 검색",
+   "purpose": "검색어를 바꿔 찾은 결과에서 위시리스트에 담는다",
    "role": "editor",
-   "purpose": "곡 제목으로 채운 이름 검색에서 앨범을 골라 위시리스트에 넣는다",
-   "policies": [
-    "검색어는 아티스트+곡 제목으로 채우고 사용자가 고칠 수 있다",
-    "고르면 양식을 그 앨범으로 채우고, 저장하면 공연 곡을 연결한다",
-    "결과가 없으면 같은 시트에서 직접 입력으로 넘어간다"
-   ],
-   "branches": [
-    {
-     "to": "song-albums-off--manual",
-     "label": "찾는 앨범이 없어요"
-    }
-   ],
-   "traits": {
-    "list_first_use": false,
-    "form": true,
-    "shares": false,
-    "large_list": false,
-    "long_task": false
-   },
-   "states": []
-  },
-  {
-   "id": "song-albums-off--manual",
-   "file": "screens/song-albums-off--manual.html",
-   "group": "공연 — 모으는 재미",
-   "title": "위시리스트에 추가 · UNDEAD 직접 입력",
-   "kind": "form",
-   "role": "editor",
-   "purpose": "어디에도 없는 앨범을 적어 넣고 공연 곡을 연결한다",
-   "policies": [
-    "아티스트는 공연 아티스트, 트랙 1은 곡 제목으로 미리 채운다",
-    "위시리스트 스위치는 켜진 채로 시작한다",
-    "저장하면 트랙 제목이 같은 연결 안 된 곡을 연결한다"
-   ],
-   "traits": {
-    "list_first_use": false,
-    "form": true,
-    "shares": false,
-    "large_list": false,
-    "long_task": false
-   },
-   "states": []
+   "kind": "sheet",
+   "state_of": "song-albums-off",
+   "state": "search"
   },
   {
    "id": "song-albums-off--done",
@@ -1455,9 +1407,7 @@
    "concert-done",
    "concert-detail",
    "song-albums",
-   "song-albums-off",
-   "song-albums-off--search",
-   "song-albums-off--manual"
+   "song-albums-off"
   ],
   "4.5": [
    "home",

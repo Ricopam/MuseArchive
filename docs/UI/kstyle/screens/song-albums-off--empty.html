@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=375, initial-scale=1">
-<title>UNDEAD 수록 앨범 · 찾은 앨범 없음</title>
+<title>UNDEAD 수록 앨범 · 비어 있음</title>
 <link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script><script src="../motion.js" defer></script>
 </head>
 <body>
@@ -41,10 +41,9 @@
   <p class="label">내 앨범</p>
   <div class="row"><span class="row-art"><img src="../assets/photos/locked.jpg" alt="꺼짐"></span><div class="row-main"><p class="row-title">아직 가진 앨범이 없어요</p><p class="row-sub">위시리스트에 담으면 반쯤, 보관함에 넣으면 완전히 켜져요</p></div></div>
   <p class="label">다른 앨범</p>
-  <div class="row"><div class="row-main"><p class="row-title">찾은 앨범이 없어요</p><p class="row-sub">MusicBrainz·VocaDB에 이 곡이 실린 앨범이 아직 없어요. 아래에서 직접 찾아 보세요</p></div></div>
-  <p class="label">직접 찾기</p>
-  <a class="row is-add" href="song-albums-off--search.html"><span class="row-lead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span><div class="row-main"><p class="row-title">검색어로 찾기</p><p class="row-sub">곡 제목으로 앨범 이름을 찾아요</p></div></a>
-  <a class="row is-add" href="song-albums-off--manual.html"><span class="row-lead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><div class="row-main"><p class="row-title">직접 입력</p><p class="row-sub">어디에도 없으면 앨범 정보를 적어 넣어요</p></div></a>
+  <label class="search"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span><input type="search" value="UNDEAD" placeholder="앨범 이름·곡 제목" enterkeyhint="search" aria-label="다른 앨범 찾기"><button class="search-clear" data-stay="검색어를 지웠어요" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--c-surface)" stroke-width="1.75" stroke-linecap="round"/></svg></button></label>
+  <div class="row"><div class="row-main"><p class="row-title">'UNDEAD'로 찾은 앨범이 없어요</p><p class="row-sub">위 검색칸에 앨범 이름이나 다른 표기를 넣어 찾아 보세요</p></div></div>
+  <p class="info"><span>MusicBrainz·VocaDB 기준이라 일부 앨범이 빠질 수 있어요</span></p>
   <button class="btn secondary full" data-back>닫기</button>
 </div>
 

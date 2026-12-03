@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -28,6 +30,7 @@ import '../detail_screen.dart';
 import '../../viewmodels/concert_groups_viewmodel.dart';
 import 'concert_group_screen.dart';
 import 'song_match_screen.dart';
+import 'song_other_albums.dart';
 import '../../widgets/app_sheet.dart';
 
 /// 공연 상세(저장 직후면 결과 화면): 사진 · 해금 진행도 · 곡별 상태(PRD 4.4)
@@ -428,6 +431,9 @@ class _SongAlbumsSheet extends StatefulWidget {
 }
 
 class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
+  /// 평소 시트 높이(화면 비율)
+  static const double _heightFactor = 0.7;
+
   late Future<List<SongAlbumCandidate>> _others = _load();
 
   /// 다른 앨범 줄을 눌러 앨범 추가 화면을 보는 중(겹쳐 열기 방지)
@@ -442,7 +448,7 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
 
   /// 고른 앨범을 그 정보로 채운 앨범 추가 화면(위시리스트)으로 연다.
   /// 돌아왔을 때 새로 생긴 앨범이 있으면 이 공연의 연결 안 된 곡을 그 앨범에 연결하고 결과를 알린다.
-  Future<void> _addToWishlist(SongAlbumCandidate candidate) async {
+  Future<void> _addToWishlist(AlbumSearchPicked picked) async {
     if (_isAdding) return;
     setState(() => _isAdding = true);
     HapticService.lightTap();
@@ -456,14 +462,7 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
       if (!mounted) return;
       await navigator.push(
         AnimatedPageRoute(
-          page: AddScreen(
-            isWishlist: true,
-            pickOnOpen: AlbumSearchPicked(
-              candidate.source,
-              candidate.id,
-              candidate.title,
-            ),
-          ),
+          page: AddScreen(isWishlist: true, pickOnOpen: picked),
         ),
       );
       final added = [
@@ -516,120 +515,80 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
     // 이미 가진 앨범(이 곡이 실린 것 + 같은 아티스트의 내 앨범)은 다른 앨범에서 뺀다.
     // 다른 아티스트의 같은 이름 앨범('Best' 등)은 남긴다.
     final artist = widget.concert.artist.trim().toLowerCase();
+    final home = context.read<HomeViewModel>();
     final ownedTitles = {
       for (final a in widget.mine) a.title,
-      for (final a in context.read<HomeViewModel>().allAlbums)
+      for (final a in home.allAlbums)
         if (a.artists.any((name) => name.trim().toLowerCase() == artist))
           a.title,
     };
 
-    return SafeArea(
-      // 시스템 내비게이션 바 밑으로 버튼·마지막 줄이 깔리지 않게 한다
-      top: false,
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.7,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          children: [
-            Text(
-              '${widget.song.title} 수록 앨범',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            Text('내 앨범', style: theme.textTheme.bodySmall),
-            if (widget.mine.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text('내 앨범 없음', style: TextStyle(color: t.text2)),
-              ),
-            for (final album in widget.mine)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(album.title),
-                subtitle: Text(
-                  '${album.format} · ${album.isWishlist ? '위시리스트' : '보관함'}',
+    // 검색칸을 누르면 키보드 높이만큼 시트를 올리고 키워, 검색칸·결과가 키보드에 가리지 않게 한다
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final screen = MediaQuery.sizeOf(context).height;
+    // 키보드가 있으면 상태 표시줄·시트 손잡이(테마 showDragHandle)를 뺀 나머지를 다 쓴다. 좁은 화면에서도 음수가 되지 않게 한다
+    final keyboardOpenHeight = math.max(
+      0.0,
+      screen -
+          keyboard -
+          MediaQuery.viewPaddingOf(context).top -
+          kMinInteractiveDimension,
+    );
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: SafeArea(
+        // 시스템 내비게이션 바 밑으로 버튼·마지막 줄이 깔리지 않게 한다
+        top: false,
+        child: SizedBox(
+          height: keyboard > 0 ? keyboardOpenHeight : screen * _heightFactor,
+          // 항목이 적어 한 번에 그린다(ListView는 화면 밖으로 밀린 직접 찾기의 검색어·결과를 버린다)
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '${widget.song.title} 수록 앨범',
+                  style: theme.textTheme.titleMedium,
                 ),
-                trailing: const Icon(CupertinoIcons.chevron_right, size: 18),
-                onTap: () => Navigator.push(
-                  context,
-                  CupertinoPageRoute(
-                    builder: (_) => DetailScreen(album: album),
-                  ),
-                ),
-              ),
-            const SizedBox(height: 16),
-            Text('다른 앨범', style: theme.textTheme.bodySmall),
-            FutureBuilder<List<SongAlbumCandidate>>(
-              future: _others,
-              builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) {
-                  return const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        semanticsLabel: '다른 앨범 찾는 중',
-                      ),
-                    ),
-                  );
-                }
-                if (snap.hasError) {
-                  // 외부 조회 실패: 내 앨범은 그대로 보이고 다시 시도할 수 있다(PRD 8장)
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      '다른 앨범을 불러오지 못했어요',
-                      style: TextStyle(color: t.text2),
-                    ),
-                    trailing: TextButton(
-                      onPressed: () => setState(() => _others = _load()),
-                      child: const Text('다시 시도'),
-                    ),
-                  );
-                }
-                final others = rankSongAlbums(
-                  snap.data!,
-                  ownedTitles: ownedTitles,
-                );
-                if (others.isEmpty) {
-                  return Padding(
+                const SizedBox(height: 12),
+                Text('내 앨범', style: theme.textTheme.bodySmall),
+                if (widget.mine.isEmpty)
+                  Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      '찾은 다른 앨범이 없어요',
-                      style: TextStyle(color: t.text2),
+                    child: Text('내 앨범 없음', style: TextStyle(color: t.text2)),
+                  ),
+                for (final album in widget.mine)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(album.title),
+                    subtitle: Text(
+                      '${album.format} · ${album.isWishlist ? '위시리스트' : '보관함'}',
                     ),
-                  );
-                }
-                return Column(
-                  children: [
-                    for (final c in others)
-                      ListTile(
-                        key: ValueKey('song-album-${c.source.name}-${c.id}'),
-                        contentPadding: EdgeInsets.zero,
-                        enabled: !_isAdding,
-                        title: Text(c.title),
-                        subtitle: Text(
-                          [
-                            c.subtitle,
-                            c.source.label,
-                          ].where((s) => s.isNotEmpty).join(' · '),
-                        ),
-                        // 줄 이름에 합쳐 읽혀 무엇을 하는 줄인지 알린다
-                        trailing: Icon(
-                          CupertinoIcons.plus_circle,
-                          color: theme.colorScheme.primary,
-                          semanticLabel: '위시리스트에 추가',
-                        ),
-                        onTap: () => _addToWishlist(c),
+                    trailing: const Icon(
+                      CupertinoIcons.chevron_right,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.push(
+                      context,
+                      CupertinoPageRoute(
+                        builder: (_) => DetailScreen(album: album),
                       ),
-                    Text(
-                      'MusicBrainz·VocaDB에 등록된 것만 보여 전체 목록이 아닐 수 있어요',
-                      style: theme.textTheme.bodySmall,
                     ),
-                  ],
-                );
-              },
+                  ),
+                const SizedBox(height: 16),
+                SongOtherAlbums(
+                  songTitle: widget.song.link?.trackTitle ?? widget.song.title,
+                  autoResults: _others,
+                  onRetryAuto: () => setState(() => _others = _load()),
+                  ownedTitles: ownedTitles,
+                  myAlbums: home.allAlbums,
+                  isAdding: _isAdding,
+                  onPick: _addToWishlist,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

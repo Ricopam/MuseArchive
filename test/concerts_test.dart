@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import 'package:my_album_app/domain/unlock.dart';
@@ -498,7 +500,174 @@ void main() {
     expect(repo.albums.map((a) => a.id), ['book']);
     expect(concerts.byId('c1')!.songs.every((s) => s.link == null), isTrue);
   });
+
+  group('곡 시트 직접 찾기', () {
+    /// 群青 곡 시트를 연다. [musicBrainz]는 이름 찾기 검색을 흉내 낸다
+    Future<(FakeAlbumRepository, _PickingFormViewModel)> openSheet(
+      WidgetTester tester,
+      MusicBrainzService musicBrainz,
+    ) async {
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = FakeAlbumRepository(
+        albums: [
+          album('book', ['夜に駆ける']),
+        ],
+      );
+      final concerts = concertsVm();
+      await concerts.update(
+        Concert(
+          id: 'c1',
+          name: '도쿄 공연',
+          artist: 'YOASOBI',
+          date: '',
+          venue: '',
+          songs: const [ConcertSong(id: 's1', title: '群青')],
+          source: ConcertSource.manual,
+          createdAt: DateTime(2026),
+        ),
+      );
+      final form = _PickingFormViewModel(repo);
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<IAlbumRepository>.value(value: repo),
+            Provider<SongAlbumFinder>.value(value: _FakeFinder()),
+            Provider<MusicBrainzService>.value(value: musicBrainz),
+            ChangeNotifierProvider.value(value: HomeViewModel(repo)),
+            ChangeNotifierProvider.value(value: concerts),
+            ChangeNotifierProvider<AlbumFormViewModel>.value(value: form),
+          ],
+          child: MaterialApp(
+            theme: AppDesign.light,
+            home: const ConcertDetailScreen(concertId: 'c1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('群青'));
+      await tester.pumpAndSettle();
+      return (repo, form);
+    }
+
+    Future<void> search(WidgetTester tester, String query) async {
+      await tester.enterText(
+        find.byKey(const ValueKey('song-album-search-field')),
+        query,
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+    }
+
+    final autoRow = find.byKey(const ValueKey('song-album-musicBrainz-rel-1'));
+
+    testWidgets('앨범 이름으로 찾은 결과를 담고, 가진 앨범은 있음으로 막고, 지우면 자동 결과로 돌아간다', (
+      tester,
+    ) async {
+      final (_, form) = await openSheet(
+        tester,
+        _searchingMusicBrainz(
+          () async => [('own', 'Album book'), ('rel-9', 'THE BOOK 3')],
+        ),
+      );
+      expect(find.text("'群青' 수록 앨범 · 2건"), findsOneWidget);
+
+      await search(tester, 'book');
+      expect(autoRow, findsNothing);
+      expect(find.text("'book' 검색 결과 · 2건"), findsOneWidget);
+      expect(find.textContaining('보관함에 있음'), findsOneWidget);
+
+      // 이미 가진 앨범은 눌러도 앨범 추가 화면을 열지 않는다
+      await tester.tap(
+        find.byKey(const ValueKey('song-album-search-musicBrainz-own')),
+      );
+      await tester.pumpAndSettle();
+      expect(form.lastMusicBrainzId, isNull);
+
+      await tester.tap(
+        find.byKey(const ValueKey('song-album-search-musicBrainz-rel-9')),
+      );
+      await tester.pumpAndSettle();
+      expect(form.lastMusicBrainzId, 'rel-9');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('위시리스트에 넣어 1곡이 연결됐어요'), findsOneWidget);
+    });
+
+    testWidgets('검색어를 지우면 자동 결과로 돌아간다', (tester) async {
+      await openSheet(tester, _searchingMusicBrainz(() async => const []));
+      await search(tester, 'book');
+      expect(autoRow, findsNothing);
+      await tester.enterText(
+        find.byKey(const ValueKey('song-album-search-field')),
+        '',
+      );
+      await tester.pumpAndSettle();
+      expect(autoRow, findsOneWidget);
+    });
+
+    testWidgets('0건이면 다른 표기를 권하고, 실패하면 다시 시도할 수 있다', (tester) async {
+      var fail = false;
+      await openSheet(
+        tester,
+        _searchingMusicBrainz(() async => fail ? null : const []),
+      );
+      await search(tester, 'zzz');
+      expect(find.textContaining("'zzz'(으)로 찾은 앨범이 없어요"), findsOneWidget);
+
+      fail = true;
+      await search(tester, 'yyy');
+      // 한 곳만 실패하면 전체 오류 대신 그 출처만 다시 시도하게 한다
+      final failedLine = find.byKey(
+        const ValueKey('song-album-search-failed-musicBrainz'),
+      );
+      expect(failedLine, findsOneWidget);
+      expect(find.textContaining('MusicBrainz는 불러오지 못했어요'), findsOneWidget);
+      fail = false;
+      await tester.tap(
+        find.descendant(of: failedLine, matching: find.text('다시 시도')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining("'yyy'(으)로 찾은 앨범이 없어요"), findsOneWidget);
+    });
+
+    testWidgets('키보드가 올라와도 검색칸이 키보드 위에 보인다', (tester) async {
+      await openSheet(tester, _searchingMusicBrainz(() async => const []));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+      await tester.pumpAndSettle();
+      final field = find.byKey(const ValueKey('song-album-search-field'));
+      await tester.showKeyboard(field);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(field).dy, lessThanOrEqualTo(852 - 340));
+      expect(tester.getTopLeft(field).dy, greaterThanOrEqualTo(0));
+    });
+  });
 }
+
+/// 이름 찾기 MusicBrainz 검색을 정해 둔 발매반(ID·제목, 아티스트 YOASOBI)으로 답한다(외부 요청 없음).
+/// [respond]가 null을 돌려주면 서버 오류(500)로 답한다
+MusicBrainzService _searchingMusicBrainz(
+  Future<List<(String, String)>?> Function() respond,
+) => MusicBrainzService.forTesting(
+  get: (uri, {headers}) async {
+    final releases = await respond();
+    if (releases == null) return http.Response('x', 500);
+    final body = jsonEncode({
+      'releases': [
+        for (final (id, title) in releases)
+          {
+            'id': id,
+            'title': title,
+            'artist-credit': [
+              {'name': 'YOASOBI'},
+            ],
+          },
+      ],
+    });
+    return http.Response.bytes(utf8.encode(body), 200);
+  },
+);
 
 /// 정해 둔 후보를 바로 돌려주는 찾기(외부 요청 없음)
 class _FakeFinder extends SongAlbumFinder {

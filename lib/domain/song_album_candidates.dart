@@ -2,7 +2,9 @@
 /// 외부 연결 없이 정렬·중복 제거만 하는 순수 계산이라 화면·서비스와 따로 둔다.
 library;
 
+import '../models/album.dart';
 import '../viewmodels/album_name_search_viewmodel.dart' show AlbumSearchSource;
+import 'song_identity.dart';
 
 /// 곡이 실린 앨범 하나
 class SongAlbumCandidate {
@@ -123,4 +125,50 @@ int _rank(SongAlbumCandidate c) {
     _ => 3,
   };
   return (isDerived ? 10 : 0) + (c.isOfficial ? 0 : 5) + kind;
+}
+
+/// Discogs 검색 결과는 제목이 '아티스트 - 제목'이고 아티스트 칸이 비어 있어 둘로 나눈다.
+/// 나눌 수 없으면 그대로 둔다.
+({String title, String artist}) splitDiscogsTitle(String title, String artist) {
+  const separator = ' - ';
+  final at = title.indexOf(separator);
+  if (artist.trim().isNotEmpty || at <= 0) {
+    return (title: title, artist: artist);
+  }
+  return (
+    title: title.substring(at + separator.length).trim(),
+    artist: title.substring(0, at).trim(),
+  );
+}
+
+/// 직접 찾은 앨범이 이미 내 앨범(보관함·위시리스트)인지 찾는 색인.
+/// 제목 키와 아티스트가 모두 맞을 때만 같다고 본다. 아티스트를 모르면 막지 않는다
+/// (다른 아티스트의 같은 이름 앨범을 '있음'으로 잘못 막지 않게).
+class OwnedAlbumIndex {
+  OwnedAlbumIndex(Iterable<Album> albums) {
+    for (final album in albums) {
+      final key = songKey(album.title);
+      if (key.isEmpty) continue;
+      (_byTitle[key] ??= []).add(album);
+    }
+  }
+
+  final Map<String, List<Album>> _byTitle = {};
+
+  /// 아티스트 문자열을 이름 하나씩(소문자)으로 나눈다('A, B', 'A & B', 'A / B')
+  static Set<String> _names(String artists) => {
+    for (final name in artists.split(RegExp(r'\s*[,&/]\s*')))
+      if (name.trim().isNotEmpty) name.trim().toLowerCase(),
+  };
+
+  Album? match(String title, String artist) {
+    final key = songKey(title);
+    final wanted = _names(artist);
+    if (key.isEmpty || wanted.isEmpty) return null;
+    for (final album in _byTitle[key] ?? const <Album>[]) {
+      final mine = {for (final a in album.artists) ..._names(a)};
+      if (mine.any(wanted.contains)) return album;
+    }
+    return null;
+  }
 }

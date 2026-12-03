@@ -1,0 +1,396 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../domain/song_album_candidates.dart';
+import '../../models/album.dart';
+import '../../services/discogs_service.dart';
+import '../../services/musicbrainz_service.dart';
+import '../../services/vocadb_service.dart';
+import '../../utils/design_system.dart';
+import '../../viewmodels/album_form_viewmodel.dart';
+import '../../viewmodels/album_name_search_viewmodel.dart';
+import '../../widgets/album/cover_thumb.dart';
+import '../add/album_name_search_sheet.dart' show AlbumSearchPicked;
+
+/// 곡 시트의 '다른 앨범': 곡 제목으로 자동으로 찾은 앨범을 보이고,
+/// 틀리거나 없으면 같은 자리의 검색칸에서 앨범 이름으로 직접 찾는다(이름으로 찾기와 같은 검색).
+/// 줄을 누르면 [onPick]으로 그 앨범을 넘긴다(위시리스트에 넣고 곡을 잇는 것은 시트가 한다).
+class SongOtherAlbums extends StatefulWidget {
+  const SongOtherAlbums({
+    super.key,
+    required this.songTitle,
+    required this.autoResults,
+    required this.onRetryAuto,
+    required this.ownedTitles,
+    required this.myAlbums,
+    required this.isAdding,
+    required this.onPick,
+  });
+
+  /// 자동 찾기에 쓴 곡 제목(결과 제목에 보인다)
+  final String songTitle;
+  final Future<List<SongAlbumCandidate>> autoResults;
+  final VoidCallback onRetryAuto;
+
+  /// 자동 결과에서 뺄 내 앨범 제목
+  final Set<String> ownedTitles;
+
+  /// 직접 찾기 결과에서 '이미 있음'을 표시할 내 앨범(보관함·위시리스트)
+  final List<Album> myAlbums;
+  final bool isAdding;
+  final ValueChanged<AlbumSearchPicked> onPick;
+
+  @override
+  State<SongOtherAlbums> createState() => _SongOtherAlbumsState();
+}
+
+class _SongOtherAlbumsState extends State<SongOtherAlbums> {
+  final _query = TextEditingController();
+  late final AlbumNameSearchViewModel _search = _createSearch();
+  late OwnedAlbumIndex _owned = OwnedAlbumIndex(widget.myAlbums);
+
+  @override
+  void didUpdateWidget(SongOtherAlbums oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 내 앨범이 바뀔 때만 색인을 다시 만든다(줄마다·빌드마다 비교하지 않게)
+    if (!identical(oldWidget.myAlbums, widget.myAlbums)) {
+      _owned = OwnedAlbumIndex(widget.myAlbums);
+    }
+  }
+
+  /// 직접 찾기 중인지(검색어를 지우면 자동 결과로 돌아간다)
+  bool get _isManual => _search.query.isNotEmpty;
+
+  AlbumNameSearchViewModel _createSearch() {
+    // 시험 화면처럼 서비스가 없으면 0건으로 둔다
+    final discogs = context.read<DiscogsService?>();
+    final vocadb = context.read<VocadbService?>();
+    final musicBrainz = context.read<MusicBrainzService?>();
+    Future<List<Map<String, dynamic>>> none(String _) async => const [];
+    return AlbumNameSearchViewModel(
+      searchers: {
+        AlbumSearchSource.discogs: discogs == null
+            ? none
+            : (q) => discogs.searchAlbumsByTitleArtist(title: q),
+        AlbumSearchSource.vocadb: vocadb?.searchAlbums ?? none,
+        AlbumSearchSource.musicBrainz: musicBrainz?.searchAlbums ?? none,
+      },
+      hasDiscogsToken: discogs?.hasApiToken ?? () async => false,
+      describeError: AlbumFormViewModel.describeSearchError,
+      isTokenError: AlbumFormViewModel.isSearchTokenError,
+    )..addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _submit(String value) {
+    if (value.trim().isEmpty) return _clear();
+    _search.search(value);
+  }
+
+  /// 검색어를 지우면 자동 결과로 돌아간다
+  void _clear() {
+    if (_isManual) _search.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('다른 앨범', style: theme.textTheme.bodySmall),
+        const SizedBox(height: 8),
+        CupertinoSearchTextField(
+          key: const ValueKey('song-album-search-field'),
+          controller: _query,
+          placeholder: '앨범 이름으로 직접 찾기',
+          onSubmitted: _submit,
+          onChanged: (value) {
+            if (value.isEmpty) _clear();
+          },
+          style: theme.textTheme.bodyLarge,
+        ),
+        const SizedBox(height: 4),
+        // 자동 결과는 직접 찾는 동안에도 트리에 남겨, 검색어를 지웠을 때 '찾는 중'이 깜빡이지 않게 한다
+        Visibility(
+          visible: !_isManual,
+          maintainState: true,
+          child: _autoResults(context),
+        ),
+        if (_isManual) ..._manualResults(context),
+      ],
+    );
+  }
+
+  Widget _autoResults(BuildContext context) {
+    return FutureBuilder<List<SongAlbumCandidate>>(
+      future: widget.autoResults,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return _StatusLine(
+            leading: const CupertinoActivityIndicator(),
+            text: "'${widget.songTitle}' 수록 앨범 찾는 중",
+          );
+        }
+        if (snap.hasError) {
+          // 외부 조회 실패: 내 앨범은 그대로 보이고 다시 시도할 수 있다(PRD 8장)
+          return _ErrorLine(
+            text: '다른 앨범을 불러오지 못했어요',
+            onRetry: widget.onRetryAuto,
+          );
+        }
+        final others = rankSongAlbums(
+          snap.data!,
+          ownedTitles: widget.ownedTitles,
+        );
+        if (others.isEmpty) {
+          return _StatusLine(
+            text:
+                "'${widget.songTitle}' 수록 앨범을 찾지 못했어요. "
+                '앨범 이름을 알면 위 검색칸에서 찾아 보세요',
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Heading("'${widget.songTitle}' 수록 앨범 · ${others.length}건"),
+            for (final c in others)
+              _ResultRow(
+                key: ValueKey('song-album-${c.source.name}-${c.id}'),
+                thumbUrl: c.thumbUrl,
+                title: c.title,
+                subtitle: [
+                  c.subtitle,
+                  c.source.label,
+                ].where((s) => s.isNotEmpty).join(' · '),
+                enabled: !widget.isAdding,
+                onTap: () =>
+                    widget.onPick(AlbumSearchPicked(c.source, c.id, c.title)),
+              ),
+            const _Footnote('MusicBrainz·VocaDB에 등록된 것만 보여 전체 목록이 아닐 수 있어요'),
+          ],
+        );
+      },
+    );
+  }
+
+  List<Widget> _manualResults(BuildContext context) {
+    final query = _search.query;
+    SourceStatus status(AlbumSearchSource s) => _search.stateOf(s).status;
+    final rows = [
+      for (final source in AlbumSearchSource.values)
+        for (final result in _search.stateOf(source).results)
+          (source: source, result: result),
+    ];
+    // Discogs 토큰이 없으면 그곳은 찾지 않은 것으로 본다
+    final searched = [
+      for (final source in AlbumSearchSource.values)
+        if (status(source) != SourceStatus.needsToken) source,
+    ];
+    final failed = [
+      for (final source in searched)
+        if (status(source) == SourceStatus.failed) source,
+    ];
+    final finished = [
+      for (final source in searched)
+        if (status(source) == SourceStatus.done) source,
+    ];
+    final needsDiscogsToken =
+        status(AlbumSearchSource.discogs) == SourceStatus.needsToken;
+
+    if (rows.isEmpty && _search.isSearching) {
+      return [
+        _StatusLine(
+          leading: const CupertinoActivityIndicator(),
+          text: "'$query' 찾는 중",
+        ),
+      ];
+    }
+    // 찾은 곳이 모두 실패했을 때만 전체 오류로 알린다(한 곳 실패 + 나머지 0건은 아래 출처별 줄)
+    if (rows.isEmpty &&
+        searched.isNotEmpty &&
+        failed.length == searched.length) {
+      return [
+        _ErrorLine(
+          text: "'$query'(으)로 찾지 못했어요. 인터넷 연결을 확인해 주세요",
+          onRetry: () => _search.search(query),
+        ),
+      ];
+    }
+    return [
+      if (rows.isEmpty)
+        _StatusLine(text: "'$query'(으)로 찾은 앨범이 없어요. 제목만 또는 원제(일본어·영어)로 바꿔 보세요")
+      else ...[
+        _Heading("'$query' 검색 결과 · ${rows.length}건"),
+        for (final row in rows) _manualRow(row.source, row.result),
+      ],
+      if (_search.isSearching)
+        const _StatusLine(
+          leading: CupertinoActivityIndicator(),
+          text: '다른 곳에서 더 찾는 중',
+        ),
+      for (final source in failed)
+        _ErrorLine(
+          key: ValueKey('song-album-search-failed-${source.name}'),
+          text: '${source.label}는 불러오지 못했어요',
+          onRetry: () => _search.retry(source),
+        ),
+      if (finished.isNotEmpty)
+        _Footnote(
+          [
+            '${finished.map((s) => s.label).join('·')}에서 찾았어요',
+            if (needsDiscogsToken) 'Discogs는 설정에서 토큰을 넣으면 함께 찾아요',
+          ].join('. '),
+        ),
+    ];
+  }
+
+  Widget _manualRow(AlbumSearchSource source, Map<String, dynamic> result) {
+    final raw = (
+      title: '${result['title'] ?? ''}',
+      artist: '${result['artist'] ?? ''}',
+    );
+    final (:title, :artist) = source == AlbumSearchSource.discogs
+        ? splitDiscogsTitle(raw.title, raw.artist)
+        : raw;
+    final owned = _owned.match(title, artist);
+    final id = result['id'];
+    return _ResultRow(
+      key: ValueKey('song-album-search-${source.name}-$id'),
+      thumbUrl: '${result['thumb'] ?? ''}',
+      title: title,
+      subtitle: [
+        artist,
+        '${result['year'] ?? ''}',
+        source.label,
+        if (owned != null) owned.isWishlist ? '위시리스트에 있음' : '보관함에 있음',
+      ].where((s) => s.trim().isNotEmpty).join(' · '),
+      isOwned: owned != null,
+      enabled: !widget.isAdding && id != null,
+      onTap: () =>
+          widget.onPick(AlbumSearchPicked(source, id as Object, raw.title)),
+    );
+  }
+}
+
+/// 결과 한 줄: 표지 · 제목 · 부제 · 오른쪽 추가 아이콘(이미 있으면 체크)
+class _ResultRow extends StatelessWidget {
+  const _ResultRow({
+    super.key,
+    required this.thumbUrl,
+    required this.title,
+    required this.subtitle,
+    required this.enabled,
+    required this.onTap,
+    this.isOwned = false,
+  });
+
+  final String thumbUrl;
+  final String title;
+  final String subtitle;
+  final bool enabled;
+  final bool isOwned;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final t = context.tokens;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      enabled: enabled && !isOwned,
+      leading: RemoteCoverThumb(url: thumbUrl),
+      title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: subtitle.isEmpty
+          ? null
+          : Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+      // 줄 이름에 합쳐 읽혀 무엇을 하는 줄인지 알린다
+      trailing: isOwned
+          ? Icon(
+              CupertinoIcons.checkmark_circle,
+              color: t.text2,
+              semanticLabel: '이미 있음',
+            )
+          : Icon(
+              CupertinoIcons.plus_circle,
+              color: theme.colorScheme.primary,
+              semanticLabel: '위시리스트에 추가',
+            ),
+      onTap: onTap,
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12, bottom: 4),
+    child: Semantics(
+      header: true,
+      headingLevel: 2,
+      liveRegion: true,
+      child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+    ),
+  );
+}
+
+class _Footnote extends StatelessWidget {
+  const _Footnote(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+  );
+}
+
+/// 찾는 중·0건 안내 한 줄(화면 읽기가 바뀐 내용을 알린다)
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({required this.text, this.leading});
+  final String text;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 8)],
+          Expanded(
+            child: Text(text, style: TextStyle(color: context.tokens.text2)),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ErrorLine extends StatelessWidget {
+  const _ErrorLine({super.key, required this.text, required this.onRetry});
+  final String text;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(text, style: TextStyle(color: context.tokens.text2)),
+    trailing: TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+  );
+}

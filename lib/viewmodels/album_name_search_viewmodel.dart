@@ -119,6 +119,16 @@ class AlbumNameSearchViewModel extends ChangeNotifier {
     );
   }
 
+  /// 검색어와 결과를 비운다. 늦게 오는 진행 중 검색 결과는 버린다
+  void clear() {
+    _generation++;
+    _query = '';
+    for (final s in AlbumSearchSource.values) {
+      _states[s] = const SourceSearchState.idle();
+    }
+    _notify();
+  }
+
   /// 실패한(또는 토큰을 넣은) 출처 하나만 다시 찾는다
   Future<void> retry(AlbumSearchSource source) {
     if (_query.isEmpty) return Future.value();

@@ -595,6 +595,26 @@ void main() {
       expect(find.text('위시리스트에 넣어 1곡이 연결됐어요'), findsOneWidget);
     });
 
+    testWidgets('같은 이름의 다른 가수 앨범보다 공연 아티스트(YOASOBI) 앨범을 먼저 보인다', (
+      tester,
+    ) async {
+      await openSheet(
+        tester,
+        _searchingMusicBrainz(
+          () async => [('other', 'THE BOOK'), ('mine', 'THE BOOK')],
+          artistOf: const {'other': 'Someone Else'},
+        ),
+      );
+      await search(tester, 'THE BOOK');
+      final mine = find.byKey(
+        const ValueKey('song-album-search-musicBrainz-mine'),
+      );
+      final other = find.byKey(
+        const ValueKey('song-album-search-musicBrainz-other'),
+      );
+      expect(tester.getTopLeft(mine).dy, lessThan(tester.getTopLeft(other).dy));
+    });
+
     testWidgets('검색어를 지우면 자동 결과로 돌아간다', (tester) async {
       await openSheet(tester, _searchingMusicBrainz(() async => const []));
       await search(tester, 'book');
@@ -645,11 +665,13 @@ void main() {
   });
 }
 
-/// 이름 찾기 MusicBrainz 검색을 정해 둔 발매반(ID·제목, 아티스트 YOASOBI)으로 답한다(외부 요청 없음).
+/// 이름 찾기 MusicBrainz 검색을 정해 둔 발매반(ID·제목)으로 답한다(외부 요청 없음).
+/// 아티스트는 [artistOf]에 ID가 있으면 그것, 없으면 YOASOBI.
 /// [respond]가 null을 돌려주면 서버 오류(500)로 답한다
 MusicBrainzService _searchingMusicBrainz(
-  Future<List<(String, String)>?> Function() respond,
-) => MusicBrainzService.forTesting(
+  Future<List<(String, String)>?> Function() respond, {
+  Map<String, String> artistOf = const {},
+}) => MusicBrainzService.forTesting(
   get: (uri, {headers}) async {
     final releases = await respond();
     if (releases == null) return http.Response('x', 500);
@@ -660,7 +682,7 @@ MusicBrainzService _searchingMusicBrainz(
             'id': id,
             'title': title,
             'artist-credit': [
-              {'name': 'YOASOBI'},
+              {'name': artistOf[id] ?? 'YOASOBI'},
             ],
           },
       ],

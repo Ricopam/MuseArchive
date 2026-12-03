@@ -41,4 +41,35 @@ void main() {
       expect(index.match('', '누군가'), isNull);
     });
   });
+  group('공연 아티스트 우선 정렬', () {
+    List<String> order(List<(String, String)> rows, String concertArtist) =>
+        concertArtistFirst(
+          rows,
+          (row) => row.$2,
+          concertArtist,
+        ).map((row) => row.$1).toList();
+
+    test('공연 아티스트 앨범을 앞으로 옮기고 나머지 순서는 지킨다', () {
+      expect(
+        order([
+          ('a', 'Bruce Springsteen'),
+          ('b', 'Queen'),
+          ('c', 'Garbage'),
+          ('d', 'queen'),
+        ], 'Queen'),
+        ['b', 'd', 'a', 'c'],
+      );
+    });
+
+    test('함께 부른 앨범(A, B)도 공연 아티스트 앨범으로 본다', () {
+      expect(order([('a', 'X'), ('b', 'YOASOBI, ikura')], 'YOASOBI'), [
+        'b',
+        'a',
+      ]);
+    });
+
+    test('공연 아티스트를 모르면 순서를 바꾸지 않는다', () {
+      expect(order([('a', 'X'), ('b', 'Queen')], ''), ['a', 'b']);
+    });
+  });
 }

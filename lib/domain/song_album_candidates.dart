@@ -155,20 +155,38 @@ class OwnedAlbumIndex {
 
   final Map<String, List<Album>> _byTitle = {};
 
-  /// 아티스트 문자열을 이름 하나씩(소문자)으로 나눈다('A, B', 'A & B', 'A / B')
-  static Set<String> _names(String artists) => {
-    for (final name in artists.split(RegExp(r'\s*[,&/]\s*')))
-      if (name.trim().isNotEmpty) name.trim().toLowerCase(),
-  };
-
   Album? match(String title, String artist) {
     final key = songKey(title);
-    final wanted = _names(artist);
+    final wanted = _artistNames(artist);
     if (key.isEmpty || wanted.isEmpty) return null;
     for (final album in _byTitle[key] ?? const <Album>[]) {
-      final mine = {for (final a in album.artists) ..._names(a)};
+      final mine = {for (final a in album.artists) ..._artistNames(a)};
       if (mine.any(wanted.contains)) return album;
     }
     return null;
   }
+}
+
+/// 아티스트 문자열을 이름 하나씩(소문자)으로 나눈다('A, B', 'A & B', 'A / B')
+Set<String> _artistNames(String artists) => {
+  for (final name in artists.split(RegExp(r'\s*[,&/]\s*')))
+    if (name.trim().isNotEmpty) name.trim().toLowerCase(),
+};
+
+/// 직접 찾은 결과를 공연 아티스트의 앨범이 먼저 오게 둔다.
+/// 같은 이름의 다른 가수 앨범이 앞을 채워 원하는 앨범이 아래로 밀리지 않게 한다.
+/// 나머지 순서(출처·검색 점수)는 그대로 둔다. 공연 아티스트를 모르면 바꾸지 않는다.
+List<T> concertArtistFirst<T>(
+  List<T> items,
+  String Function(T item) artistOf,
+  String concertArtist,
+) {
+  final wanted = _artistNames(concertArtist);
+  if (wanted.isEmpty) return items;
+  bool isConcertArtist(T item) =>
+      _artistNames(artistOf(item)).any(wanted.contains);
+  return [
+    ...items.where(isConcertArtist),
+    ...items.where((item) => !isConcertArtist(item)),
+  ];
 }

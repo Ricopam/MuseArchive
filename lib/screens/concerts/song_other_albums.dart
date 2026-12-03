@@ -20,6 +20,7 @@ class SongOtherAlbums extends StatefulWidget {
   const SongOtherAlbums({
     super.key,
     required this.songTitle,
+    this.concertArtist = '',
     required this.autoResults,
     required this.onRetryAuto,
     required this.ownedTitles,
@@ -30,6 +31,9 @@ class SongOtherAlbums extends StatefulWidget {
 
   /// 자동 찾기에 쓴 곡 제목(결과 제목에 보인다)
   final String songTitle;
+
+  /// 공연 아티스트(직접 찾기 결과에서 이 아티스트의 앨범을 먼저 보인다)
+  final String concertArtist;
   final Future<List<SongAlbumCandidate>> autoResults;
   final VoidCallback onRetryAuto;
 
@@ -188,11 +192,15 @@ class _SongOtherAlbumsState extends State<SongOtherAlbums> {
   List<Widget> _manualResults(BuildContext context) {
     final query = _search.query;
     SourceStatus status(AlbumSearchSource s) => _search.stateOf(s).status;
-    final rows = [
-      for (final source in AlbumSearchSource.values)
-        for (final result in _search.stateOf(source).results)
-          (source: source, result: result),
-    ];
+    final rows = concertArtistFirst(
+      [
+        for (final source in AlbumSearchSource.values)
+          for (final result in _search.stateOf(source).results)
+            _ManualRow.from(source, result),
+      ],
+      (row) => row.artist,
+      widget.concertArtist,
+    );
     // Discogs 토큰이 없으면 그곳은 찾지 않은 것으로 본다
     final searched = [
       for (final source in AlbumSearchSource.values)
@@ -233,7 +241,7 @@ class _SongOtherAlbumsState extends State<SongOtherAlbums> {
         _StatusLine(text: "'$query'(으)로 찾은 앨범이 없어요. 제목만 또는 원제(일본어·영어)로 바꿔 보세요")
       else ...[
         _Heading("'$query' 검색 결과 · ${rows.length}건"),
-        for (final row in rows) _manualRow(row.source, row.result),
+        for (final row in rows) _manualRow(row),
       ],
       if (_search.isSearching)
         const _StatusLine(
@@ -256,14 +264,8 @@ class _SongOtherAlbumsState extends State<SongOtherAlbums> {
     ];
   }
 
-  Widget _manualRow(AlbumSearchSource source, Map<String, dynamic> result) {
-    final raw = (
-      title: '${result['title'] ?? ''}',
-      artist: '${result['artist'] ?? ''}',
-    );
-    final (:title, :artist) = source == AlbumSearchSource.discogs
-        ? splitDiscogsTitle(raw.title, raw.artist)
-        : raw;
+  Widget _manualRow(_ManualRow row) {
+    final _ManualRow(:source, :result, :title, :artist) = row;
     final owned = _owned.match(title, artist);
     final id = result['id'];
     return _ResultRow(
@@ -279,9 +281,30 @@ class _SongOtherAlbumsState extends State<SongOtherAlbums> {
       isOwned: owned != null,
       enabled: !widget.isAdding && id != null,
       onTap: () =>
-          widget.onPick(AlbumSearchPicked(source, id as Object, raw.title)),
+          widget.onPick(AlbumSearchPicked(source, id as Object, row.rawTitle)),
     );
   }
+}
+
+/// 직접 찾기 결과 한 건과 화면에 보일 제목·아티스트(Discogs는 '아티스트 - 제목'을 나눈다)
+class _ManualRow {
+  _ManualRow.from(this.source, this.result)
+    : rawTitle = '${result['title'] ?? ''}',
+      _rawArtist = '${result['artist'] ?? ''}';
+
+  final AlbumSearchSource source;
+  final Map<String, dynamic> result;
+
+  /// 서비스가 준 제목 그대로(앨범을 불러올 때 쓴다)
+  final String rawTitle;
+  final String _rawArtist;
+
+  late final ({String title, String artist}) _shown =
+      source == AlbumSearchSource.discogs
+      ? splitDiscogsTitle(rawTitle, _rawArtist)
+      : (title: rawTitle, artist: _rawArtist);
+  String get title => _shown.title;
+  String get artist => _shown.artist;
 }
 
 /// 결과 한 줄: 표지 · 제목 · 부제 · 오른쪽 추가 아이콘(이미 있으면 체크)

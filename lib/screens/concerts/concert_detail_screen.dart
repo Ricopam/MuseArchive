@@ -579,6 +579,7 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
                 const SizedBox(height: 16),
                 SongOtherAlbums(
                   songTitle: widget.song.link?.trackTitle ?? widget.song.title,
+                  concertArtist: widget.concert.artist,
                   autoResults: _others,
                   onRetryAuto: () => setState(() => _others = _load()),
                   ownedTitles: ownedTitles,

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=375, initial-scale=1">
+<title>위시리스트에 추가 · UNDEAD 검색</title>
+<link id="tokens" rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../components.css"><script src="../palette.js"></script><script src="../scrollbar.js" defer></script><script src="../motion.js" defer></script>
+</head>
+<body class="plain has-cta">
+<header class="appbar"><a class="appbar-btn" href="song-albums-off.html" data-back aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a><h1 class="appbar-title">위시리스트에 추가</h1><span></span></header>
+<main class="page">
+  <div class="field"><span class="label">앨범 찾기</span>
+    <button class="btn secondary full" data-stay="바코드를 인식했어요">바코드 스캔</button>
+    <a class="btn secondary full" href="song-albums-off--search.html">이름으로 검색</a>
+  </div>
+  <div class="row"><div class="row-main"><p class="row-title">위시리스트에 추가</p></div><button class="switch" role="switch" aria-checked="true" aria-label="위시리스트에 추가"></button></div>
+  <div class="field"><label class="label" for="t">원제</label><input class="input" id="t" value=""></div>
+  <div class="field"><label class="label" for="a">아티스트</label><input class="input" id="a" value="YOASOBI"></div>
+</main>
+<div class="cta"><a class="btn primary full" href="song-albums-off--done.html">위시리스트에 추가하기</a></div>
+<div class="dim" data-back data-href="song-albums-off--manual.html"></div>
+<div class="sheet is-tall" role="dialog" aria-label="이름으로 찾기">
+  <span class="sheet-grip"></span>
+  <div class="sheet-head"><p class="h2">이름으로 찾기</p><button class="appbar-btn" data-back aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="search"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span><input type="search" value="YOASOBI UNDEAD" placeholder="앨범 제목·아티스트" enterkeyhint="search" aria-label="앨범 제목·아티스트로 찾기"><button class="search-clear" data-stay="검색어를 지웠어요" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--c-surface)" stroke-width="1.75" stroke-linecap="round"/></svg></button></label>
+  <p class="row-sub">공연 곡 제목으로 채웠어요. 앨범 이름을 알면 바꿔서 찾아 보세요</p>
+  <div class="chips" role="group" aria-label="찾을 곳"><button class="chip is-selected" aria-pressed="true">전체 3</button><button class="chip" aria-pressed="false" data-stay="Discogs에서만 찾아요">Discogs 2</button><button class="chip" aria-pressed="false" data-stay="VocaDB에서만 찾아요">VocaDB 0</button><button class="chip" aria-pressed="false" data-stay="MusicBrainz에서만 찾아요">MusicBrainz 1</button></div>
+  <div class="field"><span class="label">Discogs · 2건</span></div>
+  <a class="row" href="song-albums-off--done.html" aria-label="Discogs의 UNDEAD 정보로 채우기"><span class="thumb"><img src="../assets/photos/single-undead.jpg" alt=""></span><div class="row-main"><p class="row-title">UNDEAD</p><p class="row-sub">YOASOBI · 2024 · CD · 일본</p><p class="row-sub search-has">수록곡 2곡 · 커버 있음</p></div></a>
+  <a class="row" href="song-albums-off--done.html" aria-label="Discogs의 UNDEAD (완전생산한정반) 정보로 채우기"><span class="thumb"><img src="../assets/photos/single-undead.jpg" alt=""></span><div class="row-main"><p class="row-title">UNDEAD (완전생산한정반)</p><p class="row-sub">YOASOBI · 2024 · CD+BD · 일본</p><p class="row-sub search-has">수록곡 3곡 · 커버 있음</p></div></a>
+  <div class="field"><span class="label">MusicBrainz · 1건</span></div>
+  <a class="row" href="song-albums-off--done.html" aria-label="MusicBrainz의 UNDEAD 정보로 채우기"><span class="thumb"><img src="../assets/photos/single-undead.jpg" alt=""></span><div class="row-main"><p class="row-title">UNDEAD</p><p class="row-sub">YOASOBI · 2024-07-24 · 디지털 · JP</p><p class="row-sub search-has">수록곡 1곡 · 커버 없음</p></div></a>
+  <a class="row is-add" href="song-albums-off--manual.html"><span class="row-lead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><div class="row-main"><p class="row-title">찾는 앨범이 없어요</p><p class="row-sub">검색을 닫고 직접 입력해요</p></div></a>
+</div>
+</body></html>

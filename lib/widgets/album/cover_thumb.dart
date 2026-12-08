@@ -73,6 +73,54 @@ class RemoteCoverThumb extends StatelessWidget {
   }
 }
 
+/// 곡 정보 표지: 이미지 주소면 불러오고, 앱 폴더 사진이면 파일로 보인다(없으면 회색 칸).
+/// [grayscale]이면 흑백으로 보여 곡이 아직 꺼져 있음을 나타낸다.
+class InfoCoverThumb extends StatelessWidget {
+  const InfoCoverThumb({
+    super.key,
+    required this.cover,
+    this.size = 48,
+    this.grayscale = false,
+  });
+
+  final String cover;
+  final double size;
+  final bool grayscale;
+
+  /// 채도를 없애는 색 행렬(ITU-R BT.709 밝기 가중치)
+  static const ColorFilter _grayscale = ColorFilter.matrix([
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0, 0, 0, 1, 0,
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final Widget image = cover.startsWith('http')
+        ? RemoteCoverThumb(url: cover, size: size)
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.small),
+            child: SizedBox.square(
+              dimension: size,
+              child: cover.isNotEmpty && fileExistsSync(cover)
+                  ? Image.file(
+                      File(cover),
+                      fit: BoxFit.cover,
+                      cacheWidth: (size * dpr).round(),
+                    )
+                  : _EmptyCover(size: size),
+            ),
+          );
+    if (!grayscale) return image;
+    return Opacity(
+      opacity: 0.55,
+      child: ColorFiltered(colorFilter: _grayscale, child: image),
+    );
+  }
+}
+
 /// 표지가 없는 앨범의 회색 칸
 class _EmptyCover extends StatelessWidget {
   const _EmptyCover({required this.size});

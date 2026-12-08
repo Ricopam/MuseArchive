@@ -480,8 +480,7 @@ void main() {
     expect(tester.getTopLeft(single).dy, lessThan(tester.getTopLeft(live).dy));
     expect(find.text('싱글 · 2020 · MusicBrainz'), findsOneWidget);
 
-    await tester.tap(single);
-    await tester.pumpAndSettle();
+    await _pickRow(tester, single);
     expect(form.lastMusicBrainzId, 'rel-1');
     // 채운 뒤 자동 저장되고, 뒤로 가면 공연으로 돌아와 곡이 연결된다
     await tester.pump(const Duration(seconds: 2));
@@ -575,20 +574,23 @@ void main() {
 
       await search(tester, 'book');
       expect(autoRow, findsNothing);
-      expect(find.text("'book' 검색 결과 · 2건"), findsOneWidget);
+      expect(find.text('MusicBrainz · 2건'), findsOneWidget);
       expect(find.textContaining('보관함에 있음'), findsOneWidget);
 
       // 이미 가진 앨범은 눌러도 앨범 추가 화면을 열지 않는다
-      await tester.tap(
-        find.byKey(const ValueKey('song-album-search-musicBrainz-own')),
+      final own = find.byKey(
+        const ValueKey('song-album-search-musicBrainz-own'),
       );
+      await tester.ensureVisible(own);
+      await tester.pumpAndSettle();
+      await tester.tap(own);
       await tester.pumpAndSettle();
       expect(form.lastMusicBrainzId, isNull);
 
-      await tester.tap(
+      await _pickRow(
+        tester,
         find.byKey(const ValueKey('song-album-search-musicBrainz-rel-9')),
       );
-      await tester.pumpAndSettle();
       expect(form.lastMusicBrainzId, 'rel-9');
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -615,6 +617,38 @@ void main() {
       expect(tester.getTopLeft(mine).dy, lessThan(tester.getTopLeft(other).dy));
     });
 
+    testWidgets('결과를 출처별 구역으로 나누고, 더 보기·찾을 곳 칩으로 한 곳만 본다', (tester) async {
+      await openSheet(
+        tester,
+        _searchingMusicBrainz(
+          () async => [for (var i = 1; i <= 5; i++) ('r$i', 'BOOK $i')],
+        ),
+      );
+      await search(tester, 'BOOK');
+      // 출처마다 구역 머리가 있고, Discogs는 토큰이 없어 안내만 보인다
+      expect(find.text('MusicBrainz · 5건'), findsOneWidget);
+      expect(find.text('VocaDB · 0건'), findsOneWidget);
+      expect(find.textContaining('Discogs는 설정에서 토큰을'), findsOneWidget);
+      expect(find.text('전체 5'), findsOneWidget);
+      expect(find.text('BOOK 4'), findsNothing);
+
+      final more = find.byKey(
+        const ValueKey('song-album-search-more-musicBrainz'),
+      );
+      await tester.ensureVisible(more);
+      await tester.pumpAndSettle();
+      expect(find.text('MusicBrainz 결과 2건 더 보기'), findsOneWidget);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      // 그 출처만 모두 보이고 다른 구역은 숨는다
+      expect(find.text('BOOK 5'), findsOneWidget);
+      expect(find.text('VocaDB · 0건'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('search-scope-all')));
+      await tester.pumpAndSettle();
+      expect(find.text('VocaDB · 0건'), findsOneWidget);
+    });
+
     testWidgets('검색어를 지우면 자동 결과로 돌아간다', (tester) async {
       await openSheet(tester, _searchingMusicBrainz(() async => const []));
       await search(tester, 'book');
@@ -634,7 +668,7 @@ void main() {
         _searchingMusicBrainz(() async => fail ? null : const []),
       );
       await search(tester, 'zzz');
-      expect(find.textContaining("'zzz'(으)로 찾은 앨범이 없어요"), findsOneWidget);
+      expect(find.textContaining('MusicBrainz에는 맞는 앨범이 없어요'), findsOneWidget);
 
       fail = true;
       await search(tester, 'yyy');
@@ -645,11 +679,15 @@ void main() {
       expect(failedLine, findsOneWidget);
       expect(find.textContaining('MusicBrainz는 불러오지 못했어요'), findsOneWidget);
       fail = false;
-      await tester.tap(
-        find.descendant(of: failedLine, matching: find.text('다시 시도')),
+      final retry = find.descendant(
+        of: failedLine,
+        matching: find.text('다시 시도'),
       );
+      await tester.ensureVisible(retry);
       await tester.pumpAndSettle();
-      expect(find.textContaining("'yyy'(으)로 찾은 앨범이 없어요"), findsOneWidget);
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('MusicBrainz에는 맞는 앨범이 없어요'), findsOneWidget);
     });
 
     testWidgets('키보드가 올라와도 검색칸이 키보드 위에 보인다', (tester) async {
@@ -668,6 +706,20 @@ void main() {
 /// 이름 찾기 MusicBrainz 검색을 정해 둔 발매반(ID·제목)으로 답한다(외부 요청 없음).
 /// 아티스트는 [artistOf]에 ID가 있으면 그것, 없으면 YOASOBI.
 /// [respond]가 null을 돌려주면 서버 오류(500)로 답한다
+/// 결과 줄을 눌러 뜨는 선택에서 [action](기본: 위시리스트에 담기)을 고른다
+Future<void> _pickRow(
+  WidgetTester tester,
+  Finder row, {
+  String action = 'song-pick-wishlist',
+}) async {
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey(action)));
+  await tester.pumpAndSettle();
+}
+
 MusicBrainzService _searchingMusicBrainz(
   Future<List<(String, String)>?> Function() respond, {
   Map<String, String> artistOf = const {},

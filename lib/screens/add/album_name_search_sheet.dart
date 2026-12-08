@@ -172,7 +172,7 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
             ),
           ),
           const SizedBox(height: 12),
-          _ScopeChips(search: _search),
+          AlbumSearchScopeChips(search: _search),
           const SizedBox(height: 4),
           Expanded(
             child: ListView(
@@ -266,7 +266,8 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
         SourceStatus.done when state.results.isEmpty => [
           _StatusLine(
             key: ValueKey('search-empty-${source.name}'),
-            text: '${source.label}에는 맞는 앨범이 없어요. ${_emptyTip(source)}',
+            text:
+                '${source.label}에는 맞는 앨범이 없어요. ${albumSearchEmptyTip(source)}',
           ),
         ],
         SourceStatus.done => [
@@ -289,19 +290,27 @@ class _AlbumNameSearchSheetState extends State<_AlbumNameSearchSheet> {
       },
     ];
   }
-
-  static String _emptyTip(AlbumSearchSource source) => switch (source) {
-    AlbumSearchSource.vocadb => '원제(일본어·영어)로 바꿔 보세요.',
-    AlbumSearchSource.musicBrainz => '아티스트를 빼고 제목만으로 찾아 보세요.',
-    AlbumSearchSource.discogs => '철자를 바꾸거나 제목만으로 찾아 보세요.',
-  };
 }
 
+/// 출처별 0건일 때 권할 다른 표기(공연 곡 시트의 직접 찾기도 같은 안내를 쓴다)
+String albumSearchEmptyTip(AlbumSearchSource source) => switch (source) {
+  AlbumSearchSource.vocadb => '원제(일본어·영어)로 바꿔 보세요.',
+  AlbumSearchSource.musicBrainz => '아티스트를 빼고 제목만으로 찾아 보세요.',
+  AlbumSearchSource.discogs => '철자를 바꾸거나 제목만으로 찾아 보세요.',
+};
+
 /// 찾을 곳: 개수가 붙은 가로 칩(글자를 키워도 단어가 끊기지 않게 옆으로 넘긴다)
-class _ScopeChips extends StatelessWidget {
-  const _ScopeChips({required this.search});
+class AlbumSearchScopeChips extends StatelessWidget {
+  const AlbumSearchScopeChips({
+    super.key,
+    required this.search,
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.pageX),
+  });
 
   final AlbumNameSearchViewModel search;
+
+  /// 칩 줄 양 끝 여백(이미 여백이 있는 곳에 넣으면 0)
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -323,7 +332,7 @@ class _ScopeChips extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageX),
+      padding: padding,
       child: Row(
         children: [
           chip(null, label('전체', search.totalCount)),

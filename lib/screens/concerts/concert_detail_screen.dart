@@ -13,6 +13,7 @@ import '../../services/haptic_service.dart';
 import '../../services/i_album_repository.dart';
 import '../../services/song_album_finder.dart';
 import '../../domain/song_album_candidates.dart';
+import '../../widgets/album/cover_thumb.dart';
 import '../../widgets/animation_widgets.dart';
 import '../add/album_name_search_sheet.dart' show AlbumSearchPicked;
 import '../add_screen.dart';
@@ -30,6 +31,7 @@ import '../detail_screen.dart';
 import '../../viewmodels/concert_groups_viewmodel.dart';
 import 'concert_group_screen.dart';
 import 'song_match_screen.dart';
+import 'song_info_section.dart';
 import 'song_other_albums.dart';
 import '../../widgets/app_sheet.dart';
 
@@ -373,7 +375,10 @@ class _SongRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    // 보관함·위시리스트 앨범에 이어졌으면 그 앨범을, 꺼진 곡이면 붙인 곡 정보를 보인다
+    final info = state == UnlockState.off ? song.info : null;
     final sub = switch (state) {
+      UnlockState.off when info != null => '${info.album} · 곡 정보만',
       UnlockState.off => '연결된 앨범 없음',
       _ =>
         '${album?.title ?? song.link?.trackTitle ?? ''} · ${state == UnlockState.on ? '보관함' : '위시리스트'}',
@@ -381,11 +386,22 @@ class _SongRow extends StatelessWidget {
     return ListTile(
       key: ValueKey('song-${song.title}'),
       onTap: onTap,
-      leading: SongStateBadge(
-        state: state,
-        coverPath: album?.imagePath,
-        editions: album?.editions ?? const [],
-      ),
+      leading: info != null && info.hasCover
+          // 곡 정보 표지는 흑백으로 보여 아직 꺼진 곡임을 나타낸다
+          ? Semantics(
+              key: const ValueKey('song-info-cover-gray'),
+              label: SongStateBadge.labelOf(state),
+              child: InfoCoverThumb(
+                cover: info.cover,
+                size: 44,
+                grayscale: true,
+              ),
+            )
+          : SongStateBadge(
+              state: state,
+              coverPath: album?.imagePath,
+              editions: album?.editions ?? const [],
+            ),
       title: Text(
         song.title,
         style: TextStyle(color: state == UnlockState.off ? t.text2 : t.text1),
@@ -445,6 +461,27 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
         artist: widget.concert.artist,
       ) ??
       Future.value(const []);
+
+  /// 결과 줄을 누르면 위시리스트에 담을지, 곡 정보로만 붙일지 고른다
+  Future<void> _onPick(SongAlbumChoice choice) async {
+    if (_isAdding) return;
+    final action = await showSongAlbumChoice(context, info: choice.info);
+    if (!mounted) return;
+    switch (action) {
+      case SongAlbumAction.wishlist:
+        await _addToWishlist(choice.picked);
+      case SongAlbumAction.infoOnly:
+        await replaceSongInfoWithUndo(
+          context,
+          concertId: widget.concert.id,
+          songId: widget.song.id,
+          info: choice.info,
+          message: '${widget.song.title}에 곡 정보를 붙였어요',
+        );
+      case null:
+        return;
+    }
+  }
 
   /// 고른 앨범을 그 정보로 채운 앨범 추가 화면(위시리스트)으로 연다.
   /// 돌아왔을 때 새로 생긴 앨범이 있으면 이 공연의 연결 안 된 곡을 그 앨범에 연결하고 결과를 알린다.
@@ -552,6 +589,8 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 12),
+                SongInfoSection(concert: widget.concert, song: widget.song),
+                const SizedBox(height: 16),
                 Text('내 앨범', style: theme.textTheme.bodySmall),
                 if (widget.mine.isEmpty)
                   Padding(
@@ -585,7 +624,7 @@ class _SongAlbumsSheetState extends State<_SongAlbumsSheet> {
                   ownedTitles: ownedTitles,
                   myAlbums: home.allAlbums,
                   isAdding: _isAdding,
-                  onPick: _addToWishlist,
+                  onPick: _onPick,
                 ),
               ],
             ),

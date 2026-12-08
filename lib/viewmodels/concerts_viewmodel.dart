@@ -27,9 +27,14 @@ typedef PersistPhoto = Future<String> Function(String sourcePath);
 /// 앱 폴더에 복사해 둔 사진을 지운다(바꾸거나 공연을 지울 때)
 typedef RemovePhoto = Future<void> Function(String path);
 
+/// 곡 정보 표지로 고른 사진을 복사해 두는 앱 폴더(공연 사진 폴더와 따로 둔다)
+const songCoverFolder = 'concert_song_covers';
+
 Future<void> _deleteAppPhoto(String path) async {
-  // 앱이 복사한 사진만 지운다(사용자 갤러리 원본은 건드리지 않음)
-  if (!path.contains('concert_images')) return;
+  // 앱이 복사한 사진만 지운다(사용자 갤러리 원본·이미지 주소는 건드리지 않음)
+  if (!path.contains('concert_images') && !path.contains(songCoverFolder)) {
+    return;
+  }
   try {
     final file = File(path);
     if (await file.exists()) await file.delete();
@@ -39,9 +44,15 @@ Future<void> _deleteAppPhoto(String path) async {
   }
 }
 
-Future<String> _copyIntoAppFolder(String sourcePath) async {
+Future<String> _copyIntoAppFolder(String sourcePath) =>
+    _copyInto('concert_images', sourcePath);
+
+Future<String> _copySongCover(String sourcePath) =>
+    _copyInto(songCoverFolder, sourcePath);
+
+Future<String> _copyInto(String folder, String sourcePath) async {
   final appDir = await getApplicationDocumentsDirectory();
-  final dir = Directory(path.join(appDir.path, 'concert_images'));
+  final dir = Directory(path.join(appDir.path, folder));
   await dir.create(recursive: true);
   final target = path.join(
     dir.path,
@@ -56,14 +67,17 @@ class ConcertsViewModel extends ChangeNotifier {
   ConcertsViewModel(
     this._store, {
     PersistPhoto? persistPhoto,
+    PersistPhoto? persistSongCover,
     RemovePhoto? removePhoto,
   }) : _persistPhoto = persistPhoto ?? _copyIntoAppFolder,
+       _persistSongCover = persistSongCover ?? _copySongCover,
        _removePhoto = removePhoto ?? _deleteAppPhoto {
     _store.listenable.addListener(notifyListeners);
   }
 
   final RecordStore<Concert> _store;
   final PersistPhoto _persistPhoto;
+  final PersistPhoto _persistSongCover;
   final RemovePhoto _removePhoto;
 
   SongIndex? _index;
@@ -160,10 +174,60 @@ class ConcertsViewModel extends ChangeNotifier {
   Future<void> discardPhoto(String path) => _removePhoto(path);
 
   Future<void> delete(String concertId) async {
-    final photo = _store.byId(concertId)?.photoPath;
+    final concert = _store.byId(concertId);
     await _store.delete(concertId);
+    final photo = concert?.photoPath;
     if (photo != null) await _removePhoto(photo);
+    for (final song in concert?.songs ?? const <ConcertSong>[]) {
+      await _discardLocalCover(song.info);
+    }
   }
+
+  /// 곡에 곡 정보를 붙이거나(null이면) 뺀다. 되돌릴 수 있게 이전 곡 정보를 돌려준다.
+  /// 이전 표지 파일은 지우지 않는다(되돌리기 알림이 닫힌 뒤 [discardSongCover]).
+  Future<SongInfo?> setSongInfo(
+    String concertId,
+    String songId,
+    SongInfo? info,
+  ) async {
+    final concert = _store.byId(concertId);
+    if (concert == null) return null;
+    final index = concert.songs.indexWhere((s) => s.id == songId);
+    if (index < 0) return null;
+    final previous = concert.songs[index].info;
+    final songs = [...concert.songs]
+      ..[index] = concert.songs[index].withInfo(info);
+    await update(concert.copyWith(songs: songs));
+    return previous;
+  }
+
+  /// 사진 보관함에서 고른 표지를 앱 폴더로 복사하고 새 경로를 돌려준다
+  Future<String> persistSongCover(String sourcePath) =>
+      _persistSongCover(sourcePath);
+
+  /// 더는 쓰지 않는 곡 정보의 표지 파일을 지운다(이미지 주소면 아무것도 하지 않는다).
+  /// 같은 표지를 지금 곡 정보가 아직 쓰면 남긴다.
+  Future<void> discardSongCover(SongInfo? old, {SongInfo? current}) async {
+    if (old == null || old.cover == current?.cover) return;
+    await _discardLocalCover(old);
+  }
+
+  /// 지금 저장된 곡 정보(없는 공연·곡이면 null)
+  SongInfo? songInfoOf(String concertId, String songId) => _store
+      .byId(concertId)
+      ?.songs
+      .where((s) => s.id == songId)
+      .firstOrNull
+      ?.info;
+
+  /// 저장하지 않게 된 표지 사본을 지운다(이미지 주소·빈 값이면 아무것도 하지 않는다)
+  Future<void> discardCoverCopy(String cover) async {
+    if (cover.isEmpty || cover.startsWith('http')) return;
+    await _removePhoto(cover);
+  }
+
+  Future<void> _discardLocalCover(SongInfo? info) =>
+      discardCoverCopy(info?.cover ?? '');
 
   /// 곡 제목 목록(한 줄에 한 곡)을 공연 곡으로 바꾼다. 빈 줄·앞 번호는 버린다.
   static List<ConcertSong> songsFromLines(String text) {

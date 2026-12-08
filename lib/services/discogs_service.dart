@@ -204,6 +204,8 @@ class DiscogsService {
               'artist': result['artist'] ?? '',
               'year': result['year']?.toString() ?? '',
               'thumb': result['thumb'] ?? '',
+              // 큰 표지(곡 정보 표지 찾기에서 쓴다)
+              'coverImage': result['cover_image'] ?? '',
               'format': (result['format'] as List?)?.join(', ') ?? '',
               'country': result['country']?.toString() ?? '',
               'catalogNumber': result['catno']?.toString() ?? '',

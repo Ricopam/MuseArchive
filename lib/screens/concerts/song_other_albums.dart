@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../domain/song_album_candidates.dart';
 import '../../models/album.dart';
+import '../../models/concert.dart';
 import '../../services/discogs_service.dart';
 import '../../services/musicbrainz_service.dart';
 import '../../services/vocadb_service.dart';
@@ -11,11 +12,12 @@ import '../../utils/design_system.dart';
 import '../../viewmodels/album_form_viewmodel.dart';
 import '../../viewmodels/album_name_search_viewmodel.dart';
 import '../../widgets/album/cover_thumb.dart';
-import '../add/album_name_search_sheet.dart' show AlbumSearchPicked;
+import '../add/album_name_search_sheet.dart'
+    show AlbumSearchPicked, AlbumSearchScopeChips, albumSearchEmptyTip;
 
 /// 곡 시트의 '다른 앨범': 곡 제목으로 자동으로 찾은 앨범을 보이고,
 /// 틀리거나 없으면 같은 자리의 검색칸에서 앨범 이름으로 직접 찾는다(이름으로 찾기와 같은 검색).
-/// 줄을 누르면 [onPick]으로 그 앨범을 넘긴다(위시리스트에 넣고 곡을 잇는 것은 시트가 한다).
+/// 줄을 누르면 [onPick]으로 그 앨범을 넘긴다(위시리스트에 담을지 곡 정보로만 붙일지는 시트가 묻는다).
 class SongOtherAlbums extends StatefulWidget {
   const SongOtherAlbums({
     super.key,
@@ -43,7 +45,7 @@ class SongOtherAlbums extends StatefulWidget {
   /// 직접 찾기 결과에서 '이미 있음'을 표시할 내 앨범(보관함·위시리스트)
   final List<Album> myAlbums;
   final bool isAdding;
-  final ValueChanged<AlbumSearchPicked> onPick;
+  final ValueChanged<SongAlbumChoice> onPick;
 
   @override
   State<SongOtherAlbums> createState() => _SongOtherAlbumsState();
@@ -179,8 +181,17 @@ class _SongOtherAlbumsState extends State<SongOtherAlbums> {
                   c.source.label,
                 ].where((s) => s.isNotEmpty).join(' · '),
                 enabled: !widget.isAdding,
-                onTap: () =>
-                    widget.onPick(AlbumSearchPicked(c.source, c.id, c.title)),
+                onTap: () => widget.onPick((
+                  picked: AlbumSearchPicked(c.source, c.id, c.title),
+                  // 자동 결과에는 아티스트가 없어 공연 아티스트를 쓴다
+                  info: SongInfo(
+                    album: c.title,
+                    artist: widget.concertArtist,
+                    year: c.year,
+                    cover: c.thumbUrl,
+                    from: c.source.label,
+                  ),
+                )),
               ),
             const _Footnote('MusicBrainz·VocaDB에 등록된 것만 보여 전체 목록이 아닐 수 있어요'),
           ],
@@ -189,78 +200,80 @@ class _SongOtherAlbumsState extends State<SongOtherAlbums> {
     );
   }
 
-  List<Widget> _manualResults(BuildContext context) {
-    final query = _search.query;
-    SourceStatus status(AlbumSearchSource s) => _search.stateOf(s).status;
+  /// 전체 보기에서 출처마다 먼저 보일 결과 수(나머지는 'N건 더 보기')
+  static const int _previewCount = 3;
+
+  /// 직접 찾기: 찾을 곳 칩 + 출처별 구역(앨범 추가의 이름으로 찾기와 같은 구성)
+  List<Widget> _manualResults(BuildContext context) => [
+    const SizedBox(height: 8),
+    AlbumSearchScopeChips(search: _search, padding: EdgeInsets.zero),
+    for (final source in _search.visibleSources) ..._sourceSection(source),
+  ];
+
+  List<Widget> _sourceSection(AlbumSearchSource source) {
+    final state = _search.stateOf(source);
+    final count = _search.countOf(source);
+    // 출처 안에서는 공연 아티스트 앨범을 먼저 보인다
     final rows = concertArtistFirst(
-      [
-        for (final source in AlbumSearchSource.values)
-          for (final result in _search.stateOf(source).results)
-            _ManualRow.from(source, result),
-      ],
+      [for (final result in state.results) _ManualRow.from(source, result)],
       (row) => row.artist,
       widget.concertArtist,
     );
-    // Discogs 토큰이 없으면 그곳은 찾지 않은 것으로 본다
-    final searched = [
-      for (final source in AlbumSearchSource.values)
-        if (status(source) != SourceStatus.needsToken) source,
-    ];
-    final failed = [
-      for (final source in searched)
-        if (status(source) == SourceStatus.failed) source,
-    ];
-    final finished = [
-      for (final source in searched)
-        if (status(source) == SourceStatus.done) source,
-    ];
-    final needsDiscogsToken =
-        status(AlbumSearchSource.discogs) == SourceStatus.needsToken;
+    final shown = _search.scope == null
+        ? rows.take(_previewCount).toList()
+        : rows;
+    final hidden = rows.length - shown.length;
 
-    if (rows.isEmpty && _search.isSearching) {
-      return [
-        _StatusLine(
-          leading: const CupertinoActivityIndicator(),
-          text: "'$query' 찾는 중",
-        ),
-      ];
-    }
-    // 찾은 곳이 모두 실패했을 때만 전체 오류로 알린다(한 곳 실패 + 나머지 0건은 아래 출처별 줄)
-    if (rows.isEmpty &&
-        searched.isNotEmpty &&
-        failed.length == searched.length) {
-      return [
-        _ErrorLine(
-          text: "'$query'(으)로 찾지 못했어요. 인터넷 연결을 확인해 주세요",
-          onRetry: () => _search.search(query),
-        ),
-      ];
-    }
     return [
-      if (rows.isEmpty)
-        _StatusLine(text: "'$query'(으)로 찾은 앨범이 없어요. 제목만 또는 원제(일본어·영어)로 바꿔 보세요")
-      else ...[
-        _Heading("'$query' 검색 결과 · ${rows.length}건"),
-        for (final row in rows) _manualRow(row),
-      ],
-      if (_search.isSearching)
-        const _StatusLine(
-          leading: CupertinoActivityIndicator(),
-          text: '다른 곳에서 더 찾는 중',
-        ),
-      for (final source in failed)
-        _ErrorLine(
-          key: ValueKey('song-album-search-failed-${source.name}'),
-          text: '${source.label}는 불러오지 못했어요',
-          onRetry: () => _search.retry(source),
-        ),
-      if (finished.isNotEmpty)
-        _Footnote(
-          [
-            '${finished.map((s) => s.label).join('·')}에서 찾았어요',
-            if (needsDiscogsToken) 'Discogs는 설정에서 토큰을 넣으면 함께 찾아요',
-          ].join('. '),
-        ),
+      _Heading(
+        count == null ? source.label : '${source.label} · $count건',
+        key: ValueKey('song-album-search-header-${source.name}'),
+        // 결과가 오면 '· N건'이 붙는 것을 알린다(실패·0건은 아래 줄이 알린다)
+        announce: (count ?? 0) > 0,
+      ),
+      ...switch (state.status) {
+        SourceStatus.idle || SourceStatus.loading => [
+          _StatusLine(
+            key: ValueKey('song-album-search-loading-${source.name}'),
+            leading: const CupertinoActivityIndicator(),
+            text: '${source.label}에서 찾는 중',
+          ),
+        ],
+        SourceStatus.failed => [
+          _ErrorLine(
+            key: ValueKey('song-album-search-failed-${source.name}'),
+            text: '${source.label}는 불러오지 못했어요',
+            onRetry: () => _search.retry(source),
+          ),
+        ],
+        SourceStatus.needsToken => [
+          _StatusLine(
+            text: state.isTokenRejected
+                ? 'Discogs 토큰이 맞지 않아요. 설정에서 고쳐 주세요'
+                : 'Discogs는 설정에서 토큰을 넣으면 함께 찾아요',
+          ),
+        ],
+        SourceStatus.done when rows.isEmpty => [
+          _StatusLine(
+            key: ValueKey('song-album-search-empty-${source.name}'),
+            text:
+                '${source.label}에는 맞는 앨범이 없어요. '
+                '${albumSearchEmptyTip(source)}',
+          ),
+        ],
+        SourceStatus.done => [
+          for (final row in shown) _manualRow(row),
+          if (hidden > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: ValueKey('song-album-search-more-${source.name}'),
+                onPressed: () => _search.selectScope(source),
+                child: Text('${source.label} 결과 $hidden건 더 보기'),
+              ),
+            ),
+        ],
+      },
     ];
   }
 
@@ -280,11 +293,22 @@ class _SongOtherAlbumsState extends State<SongOtherAlbums> {
       ].where((s) => s.trim().isNotEmpty).join(' · '),
       isOwned: owned != null,
       enabled: !widget.isAdding && id != null,
-      onTap: () =>
-          widget.onPick(AlbumSearchPicked(source, id as Object, row.rawTitle)),
+      onTap: () => widget.onPick((
+        picked: AlbumSearchPicked(source, id as Object, row.rawTitle),
+        info: SongInfo(
+          album: title,
+          artist: artist,
+          year: '${result['year'] ?? ''}',
+          cover: row.cover,
+          from: source.label,
+        ),
+      )),
     );
   }
 }
+
+/// 결과 줄에서 고른 앨범: 위시리스트에 담을 때 쓸 검색 정보와 곡 정보로만 붙일 때 쓸 정보
+typedef SongAlbumChoice = ({AlbumSearchPicked picked, SongInfo info});
 
 /// 직접 찾기 결과 한 건과 화면에 보일 제목·아티스트(Discogs는 '아티스트 - 제목'을 나눈다)
 class _ManualRow {
@@ -305,6 +329,12 @@ class _ManualRow {
       : (title: rawTitle, artist: _rawArtist);
   String get title => _shown.title;
   String get artist => _shown.artist;
+
+  /// 곡 정보로 붙일 표지(Discogs는 큰 표지가 있으면 그것을 쓴다)
+  String get cover {
+    final large = '${result['coverImage'] ?? ''}';
+    return large.startsWith('http') ? large : '${result['thumb'] ?? ''}';
+  }
 }
 
 /// 결과 한 줄: 표지 · 제목 · 부제 · 오른쪽 추가 아이콘(이미 있으면 체크)
@@ -348,7 +378,7 @@ class _ResultRow extends StatelessWidget {
           : Icon(
               CupertinoIcons.plus_circle,
               color: theme.colorScheme.primary,
-              semanticLabel: '위시리스트에 추가',
+              semanticLabel: '담기 또는 곡 정보로 붙이기',
             ),
       onTap: onTap,
     );
@@ -356,8 +386,11 @@ class _ResultRow extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.text);
+  const _Heading(this.text, {super.key, this.announce = true});
   final String text;
+
+  /// 글이 바뀔 때 화면 읽기가 알릴지
+  final bool announce;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -365,7 +398,7 @@ class _Heading extends StatelessWidget {
     child: Semantics(
       header: true,
       headingLevel: 2,
-      liveRegion: true,
+      liveRegion: announce,
       child: Text(text, style: Theme.of(context).textTheme.bodySmall),
     ),
   );
@@ -384,7 +417,7 @@ class _Footnote extends StatelessWidget {
 
 /// 찾는 중·0건 안내 한 줄(화면 읽기가 바뀐 내용을 알린다)
 class _StatusLine extends StatelessWidget {
-  const _StatusLine({required this.text, this.leading});
+  const _StatusLine({super.key, required this.text, this.leading});
   final String text;
   final Widget? leading;
 

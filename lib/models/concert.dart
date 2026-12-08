@@ -90,6 +90,10 @@ class SongInfo {
   final String from;
 
   bool get hasCover => cover.isNotEmpty;
+
+  /// 검색 결과의 발매일('2017.5.24'·'2021-03-01' 등)에서 네 자리 연도만 뽑는다(없으면 빈 값)
+  static String yearOf(String released) =>
+      RegExp(r'\d{4}').firstMatch(released)?.group(0) ?? '';
   bool get isRemoteCover => cover.startsWith('http');
 
   SongInfo withCover(String cover) => SongInfo(

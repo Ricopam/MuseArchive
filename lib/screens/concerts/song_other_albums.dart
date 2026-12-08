@@ -187,7 +187,7 @@ class _SongOtherAlbumsState extends State<SongOtherAlbums> {
                   info: SongInfo(
                     album: c.title,
                     artist: widget.concertArtist,
-                    year: c.year,
+                    year: SongInfo.yearOf(c.year),
                     cover: c.thumbUrl,
                     from: c.source.label,
                   ),
@@ -298,7 +298,7 @@ class _SongOtherAlbumsState extends State<SongOtherAlbums> {
         info: SongInfo(
           album: title,
           artist: artist,
-          year: '${result['year'] ?? ''}',
+          year: SongInfo.yearOf('${result['year'] ?? ''}'),
           cover: row.cover,
           from: source.label,
         ),

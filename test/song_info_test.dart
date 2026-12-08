@@ -44,6 +44,12 @@ void main() {
       expect(SongInfo.fromMap({'album': 'A', 'year': 2024})?.year, '2024');
     });
 
+    test('발매일에서 네 자리 연도만 뽑는다', () {
+      expect(SongInfo.yearOf('2017.5.24'), '2017');
+      expect(SongInfo.yearOf('2021-03-01'), '2021');
+      expect(SongInfo.yearOf(''), '');
+    });
+
     test('곡을 앨범에 연결해도 붙인 곡 정보는 남는다', () {
       const song = ConcertSong(id: 's', title: 'UNDEAD', info: _info);
       final linked = song.withLink(

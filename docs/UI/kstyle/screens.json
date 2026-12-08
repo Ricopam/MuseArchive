@@ -1184,6 +1184,7 @@
     "결과 줄을 누르면 '위시리스트에 담기'와 '곡 정보로만 붙이기' 중 고른다. 이미 가진 앨범은 '위시리스트에 있음'으로 막는다",
     "곡 정보로만 붙이면 표지·앨범 이름·아티스트·연도만 공연 곡에 남고 해금 상태는 바뀌지 않는다",
     "곡 정보 구역에서 직접 입력(사진·앨범 이름·아티스트·연도)하고, 붙인 정보는 고치거나 뺄 수 있다",
+    "곡 정보 표지는 앨범 추가처럼 사진 보관함·Spotify·Discogs에서 바꾸거나 뺀다(Spotify는 설정에 키가 있을 때)",
     "보관함·위시리스트 앨범에 연결되면 그 앨범 정보를 곡 정보보다 먼저 보인다",
     "키보드가 올라오면 시트를 키워 검색칸과 결과가 가려지지 않게 한다"
    ],
@@ -1203,7 +1204,9 @@
     "pick",
     "info",
     "attached",
-    "manual"
+    "manual",
+    "cover",
+    "cover-find"
    ]
   },
   {
@@ -1304,6 +1307,28 @@
    "kind": "sheet",
    "state_of": "song-albums-off",
    "state": "manual"
+  },
+  {
+   "id": "song-albums-off--cover",
+   "file": "screens/song-albums-off--cover.html",
+   "group": "공연 — 모으는 재미",
+   "title": "UNDEAD 수록 앨범 · 표지 바꾸기",
+   "purpose": "앨범 추가와 같은 세 곳에서 곡 정보 표지를 고르거나 뺀다",
+   "role": "editor",
+   "kind": "sheet",
+   "state_of": "song-albums-off",
+   "state": "cover"
+  },
+  {
+   "id": "song-albums-off--cover-find",
+   "file": "screens/song-albums-off--cover-find.html",
+   "group": "공연 — 모으는 재미",
+   "title": "UNDEAD 수록 앨범 · Spotify 표지 찾기",
+   "purpose": "곡 정보의 아티스트·앨범으로 Spotify 표지를 찾아 고른다",
+   "role": "editor",
+   "kind": "sheet",
+   "state_of": "song-albums-off",
+   "state": "cover-find"
   },
   {
    "id": "settings",
